@@ -7,7 +7,7 @@ AgentArena checks whether a tool-using agent changed the right thing exactly onc
 1. Download the **AgentArena-v0.2** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
-4. Switch to **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
+4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
 
 | Default faults | Baseline | Recovery |
 | --- | --- | --- |

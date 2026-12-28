@@ -28,6 +28,8 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Inspect' }).count(), 2)
     await click('Close')
     await click('Refunds')
+    assert.equal(await page.getByRole('switch',{name:'Auto-recovery'}).isChecked(),false)
+    assert.equal(await page.getByRole('switch',{name:'Stale approval'}).isChecked(),true)
     await click('Run simulation')
     await page.getByText('1 of 3 refunds match approvals', {exact:true}).waitFor({timeout:6500})
     await page.getByText(/90 excess credits/).waitFor()

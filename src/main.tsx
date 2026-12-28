@@ -262,7 +262,7 @@ function App() {
           <div>
             <div className="scenarios" role="group" aria-label="Scenario">
               {(['airline','refunds'] as ScenarioId[]).map(id=>
-                <button key={id} aria-pressed={scenario===id} onClick={()=>{if(id!==scenario)reset({...config,scenario:id})}}>
+                <button key={id} aria-pressed={scenario===id} onClick={()=>{if(id!==scenario)reset({...initial,scenario:id})}}>
                   {id==='airline'?<Plane/>:<ReceiptText/>}{id==='airline'?'Airline':'Refunds'}
                 </button>)}
               <button onClick={()=>open('Audit trace')}><FileJson/>Audit trace</button>
@@ -489,7 +489,7 @@ function App() {
                 <>
                   <h3>Run a controlled experiment</h3>
                   <p>
-                    Three scripted agents reserve seats or issue simulated refunds. Switch scenarios to reset the run. Each credit balance shows the amount issued versus approved. No real transactions occur.
+                    Three scripted agents reserve seats or issue simulated refunds. Switching scenarios restores the default faults with recovery off. Each credit balance shows the amount issued versus approved. No real transactions occur.
                   </p>
                   <h3>Choose what breaks</h3>
                   <p>
