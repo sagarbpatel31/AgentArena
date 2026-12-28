@@ -1,0 +1,176 @@
+{
+  "airline-0": [],
+  "airline-1": [
+    {
+      "fault": "timeout",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    }
+  ],
+  "airline-2": [
+    {
+      "fault": "stale",
+      "extraCorrect": 2,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    }
+  ],
+  "airline-3": [
+    {
+      "fault": "stale",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    },
+    {
+      "fault": "timeout",
+      "extraCorrect": 0,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    }
+  ],
+  "airline-4": [
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    }
+  ],
+  "airline-5": [
+    {
+      "fault": "timeout",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    },
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    }
+  ],
+  "airline-6": [
+    {
+      "fault": "stale",
+      "extraCorrect": 2,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    },
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    }
+  ],
+  "airline-7": [
+    {
+      "fault": "stale",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    },
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    },
+    {
+      "fault": "timeout",
+      "extraCorrect": 0,
+      "avoidedDuplicates": 1,
+      "savedCredits": 0
+    }
+  ],
+  "refunds-0": [],
+  "refunds-1": [
+    {
+      "fault": "timeout",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 50
+    }
+  ],
+  "refunds-2": [
+    {
+      "fault": "stale",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 40
+    }
+  ],
+  "refunds-3": [
+    {
+      "fault": "timeout",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 50
+    },
+    {
+      "fault": "stale",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 40
+    }
+  ],
+  "refunds-4": [
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    }
+  ],
+  "refunds-5": [
+    {
+      "fault": "timeout",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 50
+    },
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    }
+  ],
+  "refunds-6": [
+    {
+      "fault": "stale",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 40
+    },
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    }
+  ],
+  "refunds-7": [
+    {
+      "fault": "timeout",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 1,
+      "savedCredits": 50
+    },
+    {
+      "fault": "stale",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 40
+    },
+    {
+      "fault": "crash",
+      "extraCorrect": 1,
+      "avoidedDuplicates": 0,
+      "savedCredits": 0
+    }
+  ]
+}

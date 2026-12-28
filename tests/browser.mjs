@@ -28,17 +28,35 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Inspect' }).count(), 2)
     await click('Close')
     await click('Refunds')
-    assert.equal(await page.getByRole('switch',{name:'Auto-recovery'}).isChecked(),false)
-    assert.equal(await page.getByRole('switch',{name:'Stale approval'}).isChecked(),true)
+    assert.equal(
+      await page.getByRole('switch', { name: 'Auto-recovery' }).isChecked(),
+      false,
+    )
+    assert.equal(
+      await page.getByRole('switch', { name: 'Stale approval' }).isChecked(),
+      true,
+    )
     await click('Run simulation')
-    await page.getByText('1 of 3 refunds match approvals', {exact:true}).waitFor({timeout:6500})
+    await page
+      .getByText('1 of 3 refunds match approvals', { exact: true })
+      .waitFor({ timeout: 6500 })
     await page.getByText(/90 excess credits/).waitFor()
+    await click('Explain failures')
+    await page.getByText('50 credits saved').waitFor()
+    await page.getByText('40 credits saved').waitFor()
     await click('Run recovery')
-    await page.getByText('All refunds match approvals',{exact:true}).waitFor({timeout:6500})
+    await page
+      .getByText('All refunds match approvals', { exact: true })
+      .waitFor({ timeout: 6500 })
     await click('Audit trace')
     await click('Load example')
-    await page.getByText('Failed · 2/4 tasks correct',{exact:true}).waitFor()
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+    await page
+      .getByText('Failed · 2/4 tasks correct', { exact: true })
+      .waitFor()
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    )
     assert.deepEqual(errors, [])
     await page.close()
   }

@@ -931,3 +931,16 @@ h3 {
 @media(max-width:365px){
  .scenarios svg{display:none}
 }
+.sharing,.sharing strong,.watchLink,.diagnosis>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sharing{margin:-6px 0 20px;gap:13px}
+.sharing small,.diagnosis small{margin:0}
+.sharing .outline,.diagnosis .outline{height:35px;font-size:13px}
+.sharing .outline:first-child{color:var(--mint)}
+.watchLink{font-weight:600;color:var(--mint);text-decoration:none}
+.watchLink:hover{text-decoration:underline}
+.diagnosis{border-top:1px solid var(--line);padding-top:16px;width:100%}
+.diagnosis>div{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:#ccd6e0}
+.diagnosis>div strong:first-child{min-width:160px}
+.diagnosis>div strong:last-child{margin-left:auto}
+.diagnosis small{margin-top:8px}
+@media(max-width:610px){.diagnosis>div{flex-direction:column;align-items:start}.diagnosis>div strong:last-child{margin:0}}

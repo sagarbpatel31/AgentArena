@@ -10,7 +10,23 @@ const metrics = v.object({
   retries: v.number(),
   duration: v.number(),
 })
+export const snapshot = v.object({
+  config: v.object({
+    scenario: v.union(v.literal('airline'), v.literal('refunds')),
+    timeout: v.boolean(),
+    stale: v.boolean(),
+    crash: v.boolean(),
+    recovery: v.boolean(),
+  }),
+  index: v.number(),
+  playing: v.boolean(),
+})
 export default defineSchema({
+  rooms: defineTable({
+    state: snapshot,
+    control: v.string(),
+    expires: v.number(),
+  }),
   benchmarks: defineTable({
     scenario: v.string(),
     baseline: metrics,

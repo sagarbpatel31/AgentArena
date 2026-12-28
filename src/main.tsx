@@ -1,3 +1,4 @@
+import {Broadcast, Spectator, Diagnosis} from './Live'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -248,7 +249,7 @@ function App() {
           <span className="local right">
             <i />
             {import.meta.env.VITE_CONVEX_URL
-              ? 'Cloud verification'
+              ? 'Convex enabled'
               : 'Local mode'}
           </span>
           <button className="guide" onClick={() => open('Guide')}>
@@ -295,6 +296,7 @@ function App() {
             </button>
           </div>
         </div>
+        <Broadcast config={config} index={index} playing={playing}/>
         <div className="grid">
           <Arena
             {...{ scenario, frame, time, duration, playing, speed }}
@@ -384,6 +386,7 @@ function App() {
                 Run {compareLabel}
                 <ChevronRight />
               </button>
+              <Diagnosis config={config}/>
             </section>
           )}
           <section className="panel log">
@@ -562,4 +565,5 @@ function App() {
     </>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+const viewerId=new URLSearchParams(location.hash.slice(1)).get('watch')
+createRoot(document.getElementById('root')!).render(viewerId?<Spectator id={viewerId}/>:<App />)

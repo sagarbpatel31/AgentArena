@@ -160,11 +160,12 @@ type Props = {
   time: number
   duration: number
   playing: boolean
-  speed: number
-  onSpeed: (v: number) => void
-  onSeek: (v: number) => void
-  onPlay: () => void
-  onStep: () => void
+  readOnly?:boolean
+  speed?: number
+  onSpeed?: (v: number) => void
+  onSeek?: (v: number) => void
+  onPlay?: () => void
+  onStep?: () => void
 }
 export function Arena({
   scenario,
@@ -172,6 +173,7 @@ export function Arena({
   time,
   duration,
   playing,
+  readOnly,
   speed,
   onSpeed,
   onSeek,
@@ -311,7 +313,7 @@ export function Arena({
           })}
         </div>
       </div>
-      <footer>
+      {!readOnly && <footer>
         <button
           className="icon"
           title={playing ? 'Pause' : 'Play'}
@@ -339,7 +341,7 @@ export function Arena({
           max={duration}
           step="50"
           value={time}
-          onChange={(e) => onSeek(+e.target.value)}
+          onChange={(e) => onSeek?.(+e.target.value)}
           style={{
             background:
               'linear-gradient(to right,var(--mint) ' +
@@ -351,7 +353,7 @@ export function Arena({
         <select
           value={speed}
           aria-label="Playback speed"
-          onChange={(e) => onSpeed(+e.target.value)}
+          onChange={(e) => onSpeed?.(+e.target.value)}
         >
           {[0.5, 1, 2, 4].map((v) => (
             <option value={v} key={v}>
@@ -359,7 +361,7 @@ export function Arena({
             </option>
           ))}
         </select>
-      </footer>
+      </footer>}
     </section>
   )
 }

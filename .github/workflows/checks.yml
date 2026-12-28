@@ -10,15 +10,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.19.0'
+          node-version: '22.x'
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix cloud
+      - run: npm --prefix cloud run check
+      - run: npm --prefix cloud run reports && git diff --exit-code -- src/impact.json
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v0.2
+          name: AgentArena-v0.3
           path: dist/AgentArena.html
           if-no-files-found: error

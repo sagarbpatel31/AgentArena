@@ -4,9 +4,9 @@ AgentArena checks whether a tool-using agent changed the right thing exactly onc
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v0.2** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v0.3** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
-3. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
+3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
 
 | Default faults | Baseline | Recovery |
@@ -57,20 +57,36 @@ npm run dev
 Run `npm run build` to type-check and build the Vite app plus the standalone file in `dist/AgentArena.html`. To run the end-to-end browser checks after building, install the Playwright browser with `npx playwright install chromium` and run `npm run test:ui`.
 
 
-## Optional Convex verifier
+## Live rooms with Convex
 
-The UI works without this service. From the project root, run the following in an environment with npm access and an authorized Convex development account.
+The downloadable demo runs locally and includes fault reports. To enable shared rooms, use Node 22.22 or newer and install the backend from the repository root.
 
 ```sh
+npm ci --prefix cloud
 cd cloud
-npm install
-npm run dev
+CONVEX_AGENT_MODE=anonymous npm run dev
 ```
 
-Use the development deployment URL to set `VITE_CONVEX_URL` in the project root's `.env.local`, then restart Vite from the root. Keep credentials out of browser variables. Finish a run and select **Verify on Convex**. The client sends the scenario ID and three fault flags. The server computes both outcomes using the same engine and caches one row per scenario and fault combination in an indexed table. The client compares every metric. Increment the scenario version in `cloud/convex/benchmarks.ts` when changing the engine.
+Leave Convex running and open a second terminal in the repository root. Substitute the actual local URL printed by Convex if its port differs.
 
-The cloud project has its own dependencies. The root build does not type-check it. The verifier is intended for local development. Test it against a real development deployment and add abuse controls before making the mutation public.
+```sh
+VITE_CONVEX_URL=http://127.0.0.1:3210 npm run dev
+```
 
-## Build Break progress
+Choose **Share live**, then **Watch in a new tab**. Select Refunds and run the baseline. The viewer subscribes to the server-computed event, ledger and score. Change faults or replay recovery to see both tabs update. The owner can end the room. Anyone with its viewer link can watch until the room ends or expires after one hour. Refreshing the host drops its in-memory control key. Local URLs work on the same computer. Sharing across devices needs a hosted frontend and Convex deployment.
 
-See `hackathon.md` for the build log. Remaining milestones include exercising the Convex backend, integrating a model-driven agent through a partner such as Mastra, and preparing a live demo.
+The client publishes the built-in scenario settings, playback status and event index. Convex calculates the result rather than accepting client-supplied scores. Imported traces remain in the browser. **Verify on Convex** checks both policies against the cached server benchmark. Before public hosting, add room-creation quotas and production access controls.
+
+## How the diagnosis works
+
+A Mastra workflow enumerates 16 scenario and fault combinations. It reruns each baseline once per active fault, dropping one fault at a time, then ranks the effects by excess credits, correct tasks and duplicates. The browser reads this precomputed report, including when offline. Effects can overlap. This is a controlled simulation, with no paid model requests.
+
+```sh
+npm --prefix cloud run check
+npm --prefix cloud run reports
+npm test
+npm run build
+VITE_CONVEX_URL=http://127.0.0.1:3210 node tests/live.mjs
+```
+
+The last command requires the local backend. It checks host and viewer updates, rejected controls, benchmark results and room cleanup. CI regenerates the reports and checks for stale outputs. See [the Build Break log](hackathon.md) for implementation evidence.

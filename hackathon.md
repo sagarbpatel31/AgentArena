@@ -8,16 +8,17 @@
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** none
-- **Partner stack:** convex
-- **Convex features:** schema, tables, indexes, mutations
+- **Partner stack:** convex, mastra
+- **Convex features:** schema, tables, indexes, queries, mutations, scheduling, realtime subscriptions
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-28T10:56:17Z
+- **Last updated:** 2026-12-28T21:12:50Z
 
 ## Partner evidence
 
-- **Convex:** Optional server-side recomputation of paired outcomes, cached by fault combination. Off by default and unverified against a live deployment (`cloud/convex/schema.ts`, `cloud/convex/benchmarks.ts`, `src/Verification.tsx`).
+- **Convex:** Local backend tested with two clients. Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
+- **Mastra:** Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
 
 ## Log
 
@@ -30,3 +31,8 @@ Times come from local work before the first commit.
 ### 2026-12-28 - b4d8783
 Added a refund scenario with stale approvals and duplicate writes. One evaluator now checks simulated and imported actions (`src/scenarios.ts`, `src/trace.mjs`).
 Added a local JSON importer and CLI, extended the optional Convex cache by scenario and added browser checks (`src/TraceAudit.tsx`, `scripts/audit.mjs`, `cloud/convex/benchmarks.ts`, `tests/browser.mjs`).
+
+### 2026-12-28 - working tree
+Added read-only live rooms backed by Convex and tested host and viewer clients against a local backend.
+Used a Mastra workflow to generate 16 fault reports for the Explain failures control.
+The simulated refund case isolates 50 excess credits from the lost confirmation and 40 from the outdated approval.
