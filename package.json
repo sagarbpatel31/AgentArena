@@ -1,12 +1,13 @@
 {
   "name": "agentarena",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/standalone.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "audit:trace": "node scripts/audit.mjs",
     "test:ui": "node tests/browser.mjs",
     "preview": "vite preview"
   },

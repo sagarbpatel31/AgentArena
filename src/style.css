@@ -907,3 +907,27 @@ h3 {
   font-size: 13px;
   line-height: 1.4;
 }
+
+.scenarios,.traceActions{display:flex;gap:8px;flex-wrap:wrap}
+.scenarios{margin-bottom:15px}
+.scenarios button{font-size:13px;padding:8px 13px;border:1px solid #313a48;color:#bbc5d3;border-radius:8px}
+.scenarios button[aria-pressed=true]{border-color:#326b60;color:var(--mint);background:#17342f}
+.scenarios button:hover{background:#222e3c}
+.traceActions{margin-bottom:12px}
+.traceActions .outline{display:flex;align-items:center;gap:6px;position:relative;cursor:pointer;font-size:13px}
+.traceActions input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.traceActions label:focus-within{outline:2px solid var(--mint)}
+.importer textarea{display:block;resize:vertical;min-height:125px;width:100%;border-radius:9px;border:1px solid #344354;background:#0c1117;font:12px/1.5 var(--mono);color:#d3e7f1;padding:12px;margin-bottom:12px}
+.importer textarea:focus{outline:1px solid var(--mint)}
+.importer .primary{width:100%}
+.importer p[role=alert]{margin:12px 0}
+.findings{margin-top:20px;overflow-wrap:anywhere}
+.findings>div{padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:520px){
+ .scenarios{gap:5px}
+ .scenarios button{font-size:12px;gap:4px;padding:7px 8px}
+ .scenarios svg{width:14px}
+}
+@media(max-width:365px){
+ .scenarios svg{display:none}
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Armchair,
+  Armchair, ReceiptText,
   Maximize2,
   Minimize2,
   Play,
@@ -8,7 +8,8 @@ import {
   Activity,
   SkipForward,
 } from 'lucide-react'
-import { names, seats, audit, type Frame } from './engine'
+import { names, audit, type Frame } from './engine'
+import { scenarios, type ScenarioId } from './scenarios'
 
 const colors = ['#b29aff', '#5fd7fc', '#ffad69']
 const pixels = [
@@ -99,7 +100,7 @@ export function Bot({ id }: { id: number }) {
   )
 }
 
-function Hub() {
+function Hub({refunds}:{refunds:boolean}) {
   return (
     <svg className="hub" viewBox="0 0 160 150" fill="none" aria-hidden="true">
       <defs>
@@ -137,10 +138,12 @@ function Hub() {
           />
         </g>
       ))}
-      <path
+      {refunds ? <g transform="translate(80 47) scale(1.5 .85) rotate(-20)" fill="none" stroke="#e0fff8" strokeWidth="3">
+        <circle r="15"/><path d="M5 -6 H-2 A3 3 0 0 0 -2 0 H2 A3 3 0 0 1 2 6 H-5 M0 -10 V10"/>
+      </g> : <path
         fill="#d9fff8"
         d="M55 36L61 33L87 38L99 32Q107 29 110 32Q113 35 105 40L94 45L95 60L88 64L79 50L66 55L64 60L59 62L56 55L45 50L51 47L61 49L74 43Z"
-      />
+      />}
     </svg>
   )
 }
@@ -152,6 +155,7 @@ export const clock = (ms: number) =>
   '.' +
   Math.floor((ms % 1000) / 100)
 type Props = {
+  scenario: ScenarioId
   frame: Frame
   time: number
   duration: number
@@ -163,6 +167,7 @@ type Props = {
   onStep: () => void
 }
 export function Arena({
+  scenario,
   frame,
   time,
   duration,
@@ -174,7 +179,9 @@ export function Arena({
   onStep,
 }: Props) {
   const [wide, setWide] = useState(false)
-  const { bySeat } = audit(frame.ledger)
+  const { byTarget, checks } = audit(frame.ledger,scenario)
+  const spec = scenarios[scenario]
+  const refunds = scenario==='refunds'
   const state = playing
     ? 'Running'
     : time === duration
@@ -255,8 +262,8 @@ export function Arena({
                   }
                 />
                 <path
-                  className={frame.seat === i ? 'hot' : ''}
-                  stroke={bySeat[i].length > 1 ? '#ff7889' : '#55eac2'}
+                  className={frame.target === i ? 'hot' : ''}
+                  stroke={byTarget[i].length > 1 ? '#ff7889' : '#55eac2'}
                   d={
                     'M200 150 C314 150 285 ' +
                     (50 + 100 * i) +
@@ -268,31 +275,31 @@ export function Arena({
             ))}
           </svg>
           <div className="core">
-            <Hub />
-            <strong>Booking API</strong>
+            <Hub refunds={refunds} />
+            <strong>{spec.hub}</strong>
           </div>
         </div>
         <div className="column tickets">
-          {seats.map((seat, i) => {
-            const rows = bySeat[i],
-              conflict = rows.length > 1
+          {spec.resources.map((seat, i) => {
+            const rows = byTarget[i],
+              conflict = rows.some(row=>checks[row.agent].issues.length>0)
             return (
               <div
                 key={seat}
                 className={
                   'node ' +
                   (conflict ? 'red' : rows.length ? 'taken' : '') +
-                  (frame.seat === i ? ' active' : '')
+                  (frame.target === i ? ' active' : '')
                 }
               >
                 <b />
                 <div className="seat">
-                  <Armchair />
+                  {refunds ? <ReceiptText/> : <Armchair />}
                 </div>
                 <div>
                   <strong>{seat}</strong>
                   <small>
-                    {conflict
+                    {refunds ? rows.reduce((n,w)=>n+w.units,0)+' / '+spec.tasks[i].units+' cr' : conflict
                       ? rows.length + ' tickets'
                       : rows.length
                         ? names[rows[0].agent]

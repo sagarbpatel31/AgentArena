@@ -1,210 +1,117 @@
-export const names = ['Atlas', 'Nova', 'Echo']
-export const seats = ['12A', '12B', '12C']
+import {scenarios,type ScenarioId,type Write} from './scenarios.ts'
+import {evaluate,type Trace} from './trace.mjs'
+export const names = ['Atlas','Nova','Echo']
 export type Fault = 'timeout' | 'stale' | 'crash'
-export type Config = Record<Fault | 'recovery', boolean>
-export const initial: Config = {
-  timeout: true,
-  stale: true,
-  crash: false,
-  recovery: false,
-}
-export type EventKind = 'info' | 'fault' | 'repair' | 'ok' | 'error'
-export type Booking = { agent: number; seat: number }
-export type Frame = {
-  at: number
-  agent: number
-  seat: number
-  kind: EventKind
-  message: string
-  statuses: string[]
-  ledger: Booking[]
-  retries: number
-  faults: number
-}
-export function validConfig(input: unknown): input is Config {
-  return (
-    !!input &&
-    typeof input === 'object' &&
-    Object.keys(input).length === 4 &&
-    Object.keys(initial).every(
-      (key) => typeof (input as Record<string, unknown>)[key] === 'boolean',
-    )
-  )
+export type Config = Record<Fault | 'recovery', boolean> & {scenario?:ScenarioId}
+export const initial:Config = {timeout:true,stale:true,crash:false,recovery:false}
+export type EventKind = 'info'|'fault'|'repair'|'ok'|'error'
+export type Frame = {at:number;agent:number;target:number;kind:EventKind;message:string;statuses:string[];ledger:Write[];retries:number;faults:number}
+
+export function validConfig(input:unknown):input is Config {
+  if (!input || typeof input!=='object' || Array.isArray(input)) return false
+  const data = input as Record<string,unknown>
+  return Object.keys(initial).every(key=>typeof data[key]==='boolean') &&
+    Object.keys(data).every(key=>Object.hasOwn(initial,key)||key==='scenario') &&
+    (!Object.hasOwn(data,'scenario')||data.scenario==='refunds'||data.scenario==='airline')
 }
 
-// An acknowledgement is not evidence of success. Reconcile the actual ledger
-// against both invariants: one ticket per traveler and one owner per seat.
-export function audit(ledger: Booking[]) {
-  const bySeat = seats.map((_, s) => ledger.filter((x) => x.seat === s))
-  const byAgent = names.map((_, a) => ledger.filter((x) => x.agent === a))
-  const valid = byAgent.filter(
-    (rows) => rows.length === 1 && bySeat[rows[0].seat].length === 1,
-  ).length
-  const duplicates = ledger.length - bySeat.filter((rows) => rows.length).length
-  return { valid, duplicates, bySeat, byAgent }
+export function toTrace(ledger:Write[],id:ScenarioId='airline'):Trace {
+  const scenario = scenarios[id]
+  return {version:2,tasks:scenario.tasks,effects:ledger.map(w=>({
+    task:scenario.tasks[w.agent].id,agent:names[w.agent],target:scenario.resources[w.target],units:w.units
+  }))}
 }
 
-// Discrete-event simulation. Both policies see the same scheduled faults.
-// The baseline trusts a cached read and has no idempotency check on retry.
-export function simulate(config: Config): Frame[] {
-  const frames: Frame[] = []
-  const ledger: Booking[] = []
-  const statuses = names.map(() => 'Standing by')
-  let retries = 0,
-    faults = 0
-  function emit(
-    message: string,
-    agent = -1,
-    status = '',
-    seat = -1,
-    kind: EventKind = 'info',
-    delay = 650,
-  ) {
-    if (agent >= 0) statuses[agent] = status
-    if (kind === 'fault') faults++
-    frames.push({
-      at: frames.length ? frames.at(-1)!.at + delay : 0,
-      message,
-      agent,
-      seat,
-      kind,
-      ledger: [...ledger],
-      statuses: [...statuses],
-      retries,
-      faults,
-    })
+export function audit(ledger:Write[],id:ScenarioId='airline') {
+  const report = evaluate(toTrace(ledger,id))
+  const byTarget = scenarios[id].resources.map((_,i)=>ledger.filter(w=>w.target===i))
+  const missing = report.checks.filter(check=>!check.writes.length).length
+  // Sum overages per task. Missing refunds must never offset a duplicate.
+  const excess = report.checks.reduce((n,c,i)=>n+Math.max(0,
+    c.writes.reduce((sum,w)=>sum+w.units,0)-scenarios[id].tasks[i].units),0)
+  return {...report,byTarget,missing,excess}
+}
+
+export function simulate(config:Config):Frame[] {
+  const id = config.scenario ?? 'airline', spec = scenarios[id]
+  const frames:Frame[] = [], ledger:Write[] = [], statuses = names.map(()=>'Standing by')
+  let retries = 0, faults = 0
+  function emit(message:string,agent=-1,status='',target=-1,kind:EventKind='info',delay=650) {
+    if (agent>=0) statuses[agent]=status
+    if (kind==='fault') faults++
+    frames.push({at:frames.length?frames.at(-1)!.at+delay:0,message,agent,target,kind,
+      ledger:[...ledger],statuses:[...statuses],retries,faults})
   }
-  const inventory = () =>
-    seats.map((_, i) => i).filter((s) => !ledger.some((x) => x.seat === s))
-  const cached = inventory()
-  emit('Flight AA 204 loaded · 3 seats available')
-  emit('Atlas, Nova and Echo connected', -1, '', -1, 'info', 0)
+  emit(spec.intro)
+  emit('Atlas, Nova and Echo connected',-1,'',-1,'info',0)
   emit('Simulation started')
-  // All travelers enter before the first write. A stale reader can hold the
-  // original snapshot across Atlas's commit, even if the ACK is delayed.
-  for (let agent = 0; agent < names.length; agent++) {
-    emit('Joined the reservation queue', agent, 'Queued', -1, 'info', 300)
-  }
-  for (let agent = 0; agent < names.length; agent++) {
-    emit('Checking seat inventory', agent, 'Searching')
-    const stale = agent === 1 && config.stale
-    const observed = stale ? cached : inventory()
-    let seat = observed[0]
-    if (stale)
-      emit(
-        'Outdated snapshot still lists 12A as free',
-        agent,
-        'Stale read',
-        seat,
-        'fault',
-      )
-    emit('Requesting seat ' + seats[seat], agent, 'Requesting', seat)
-    if (agent === 2 && config.crash) {
-      emit(
-        'Worker stopped before writing the ticket',
-        agent,
-        'Offline',
-        seat,
-        'fault',
-      )
-      if (!config.recovery) continue
+  for(let agent=0;agent<names.length;agent++) emit('Joined the work queue',agent,'Queued',-1,'info',300)
+  for(let agent=0;agent<names.length;agent++) {
+    emit(spec.read,agent,'Checking')
+    const stale = agent===1 && config.stale
+    let request = spec.plan(agent,ledger,stale)
+    if(stale) emit(spec.stale,agent,'Stale read',request.target,'fault')
+    emit('Requesting '+spec.describe(request),agent,'Requesting',request.target)
+    if(agent===2 && config.crash) {
+      emit('Worker stopped before the write',agent,'Offline',request.target,'fault')
+      if(!config.recovery) continue
       retries++
-      emit('Restarted from saved request', agent, 'Resuming', seat, 'repair')
+      emit('Restarted from saved request',agent,'Resuming',request.target,'repair')
     }
-    // The protected check and write run together with no intervening actor.
-    if (config.recovery && !inventory().includes(seat)) {
-      retries++
-      emit(
-        'Seat already taken · refreshing inventory',
-        agent,
-        'Retrying',
-        seat,
-        'repair',
-      )
-      seat = inventory()[0]
-      emit('Requesting seat ' + seats[seat], agent, 'Requesting', seat)
+    // No other writer runs between validation and commit in the simulator.
+    // A real tool must enforce this in the same transaction as its write.
+    if(config.recovery) {
+      const current = spec.plan(agent,ledger,false)
+      if(request.target!==current.target || request.units!==current.units) {
+        retries++
+        emit(spec.retry,agent,'Retrying',request.target,'repair')
+        request=current
+        emit('Requesting '+spec.describe(request),agent,'Requesting',request.target)
+      }
     }
-    const write = () => {
-      if (config.recovery && ledger.some((row) => row.agent === agent))
-        return false
-      ledger.push({ agent, seat })
+    function commit() {
+      if(config.recovery && ledger.some(w=>w.agent===agent)) return false
+      ledger.push(request)
       return true
     }
-    write()
-    if (agent === 0 && config.timeout) {
-      emit(
-        'Ticket written but confirmation timed out',
-        agent,
-        'Timed out',
-        seat,
-        'fault',
-      )
+    commit()
+    if(agent===0 && config.timeout) {
+      emit('Write committed but confirmation timed out',agent,'Timed out',request.target,'fault')
       retries++
-      emit('Retrying with the same request ID', agent, 'Retrying', seat)
-      if (!write())
-        emit(
-          'Existing ticket found · skipped second write',
-          agent,
-          'Recovered',
-          seat,
-          'repair',
-        )
+      emit('Retrying with the same request ID',agent,'Retrying',request.target)
+      if(!commit()) emit('Existing result found · skipped second write',agent,'Recovered',request.target,'repair')
     }
-    const conflict = audit(ledger).bySeat[seat].length > 1
-    if (conflict)
-      for (const row of ledger.filter((r) => r.seat === seat))
-        statuses[row.agent] = 'Conflict'
-    emit(
-      conflict
-        ? 'Duplicate ticket on ' + seats[seat]
-        : 'Booked seat ' + seats[seat],
-      agent,
-      conflict ? 'Conflict' : 'Booked',
-      seat,
-      conflict ? 'error' : 'ok',
-    )
+    const {checks} = audit(ledger,id)
+    checks.forEach((c,i)=>{if(c.writes.length && c.issues.length) statuses[i]='Conflict'})
+    const issues = checks[agent].issues
+    emit(issues.length?issues.join(' · '):'Confirmed '+spec.describe(request),agent,
+      issues.length?'Conflict':'Confirmed',request.target,issues.length?'error':'ok')
   }
-  const { valid } = audit(ledger)
-  emit(
-    'Audit complete · ' + valid + ' of 3 travelers have a unique seat',
-    -1,
-    '',
-    -1,
-    valid === 3 ? 'ok' : 'error',
-  )
+  const {valid} = audit(ledger,id)
+  emit('Audit complete · '+valid+' of '+names.length+' '+spec.outcome,-1,'',-1,valid===names.length?'ok':'error')
   return frames
 }
 
-export function frameAt(frames: Frame[], time: number) {
-  let i = frames.length - 1
-  while (i > 0 && frames[i].at > time) i--
+export function frameAt(frames:Frame[],time:number) {
+  let i=frames.length-1
+  while(i>0 && frames[i].at>time) i--
   return i
 }
 
-export function summary(config: Config) {
-  const end = simulate(config).at(-1)!
-  const { valid, duplicates } = audit(end.ledger)
-  return {
-    valid,
-    duplicates,
-    faults: end.faults,
-    retries: end.retries,
-    duration: end.at,
-  }
+export function summary(config:Config) {
+  const end=simulate(config).at(-1)!
+  const {valid,duplicates,missing,excess}=audit(end.ledger,config.scenario)
+  return {valid,duplicates,missing,excess,faults:end.faults,retries:end.retries,duration:end.at}
 }
 
-// Only allow changes that preserve the entire visible trace, including
-// actor state and inventory, so time travel never rewrites a seen event.
-export function canChange(config: Config, key: keyof Config, time: number) {
-  if (key === 'recovery') return false
-  const prefix = (c: Config) =>
-    JSON.stringify(simulate(c).filter((f) => f.at <= time))
-  return prefix(config) === prefix({ ...config, [key]: !config[key] })
+// An injection can only change future events.
+export function canChange(config:Config,key:Fault|'recovery',time:number) {
+  if(key==='recovery') return false
+  const prefix=(c:Config)=>JSON.stringify(simulate(c).filter(f=>f.at<=time))
+  return prefix(config)===prefix({...config,[key]:!config[key]})
 }
-export function benchmark({ timeout, stale, crash }: Pick<Config, Fault>) {
-  const faults = { timeout, stale, crash }
-  return {
-    baseline: summary({ ...faults, recovery: false }),
-    recovery: summary({ ...faults, recovery: true }),
-  }
+
+export function benchmark({timeout,stale,crash,scenario}:Omit<Config,'recovery'>) {
+  const faults={timeout,stale,crash,scenario}
+  return {baseline:summary({...faults,recovery:false}),recovery:summary({...faults,recovery:true})}
 }

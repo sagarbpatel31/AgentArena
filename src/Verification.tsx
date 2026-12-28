@@ -16,7 +16,7 @@ export function Verification({ config }: { config: Config }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           path: 'benchmarks:verify',
-          args: { timeout, stale, crash },
+          args: { scenario:config.scenario??'airline', timeout, stale, crash },
           format: 'json',
         }),
         signal: AbortSignal.timeout(8000),

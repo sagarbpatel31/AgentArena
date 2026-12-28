@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "tasks": [
+    {"id":"order-1","targets":["receipt-1"],"units":1},
+    {"id":"order-2","targets":["receipt-2"],"units":1},
+    {"id":"order-3","targets":["receipt-3"],"units":1},
+    {"id":"order-4","targets":["receipt-4"],"units":1}
+  ],
+  "effects": [
+    {"task":"order-1","agent":"mailer","target":"receipt-1","units":1},
+    {"task":"order-2","agent":"mailer","target":"receipt-2","units":1},
+    {"task":"order-2","agent":"retry-worker","target":"receipt-2","units":1},
+    {"task":"order-3","agent":"mailer","target":"receipt-3","units":1}
+  ]
+}

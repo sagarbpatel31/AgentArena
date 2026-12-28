@@ -3,6 +3,8 @@ import { v } from 'convex/values'
 
 const metrics = v.object({
   valid: v.number(),
+  missing: v.optional(v.number()),
+  excess: v.optional(v.number()),
   duplicates: v.number(),
   faults: v.number(),
   retries: v.number(),

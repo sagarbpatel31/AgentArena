@@ -39,8 +39,8 @@ for (let mask = 0; mask < 16; mask++) {
 test('a traveler cannot succeed with two different tickets', () => {
   assert.equal(
     audit([
-      { agent: 0, seat: 0 },
-      { agent: 0, seat: 1 },
+      { agent: 0, target: 0, units: 1 },
+      { agent: 0, target: 1, units: 1 },
     ]).valid,
     0,
   )
@@ -71,4 +71,46 @@ test('server benchmark always compares the same fault plan', () => {
   assert.equal(pair.baseline.valid, 0)
   assert.equal(pair.recovery.valid, 3)
   assert.equal(pair.baseline.faults, pair.recovery.faults)
+})
+
+import { toTrace } from '../src/engine.ts'
+import { evaluate, parseTrace } from '../src/trace.mjs'
+import { readFileSync } from 'node:fs'
+
+for(let mask=0;mask<16;mask++){
+  const config = {scenario:'refunds' as const,timeout:!!(mask&1),stale:!!(mask&2),crash:!!(mask&4),recovery:!!(mask&8)}
+  test('refunds '+JSON.stringify(config),()=>{
+    const {timeout,stale,crash,recovery}=config
+    const result=summary(config)
+    assert.equal(result.valid,recovery?3:3-Number(timeout)-Number(stale)-Number(crash))
+    assert.equal(result.duplicates,recovery?0:Number(timeout))
+    assert.equal(result.excess,recovery?0:Number(timeout)*50+Number(stale)*40)
+    assert.equal(result.missing,recovery?0:Number(crash))
+    const end = simulate(config).at(-1)!
+    const trace = parseTrace(JSON.stringify(toTrace(end.ledger,'refunds')))
+    assert.equal(evaluate(trace).valid,result.valid)
+  })
+}
+test('arbitrary agent IDs and task counts are independent of the simulator',()=>{
+  const trace=parseTrace(readFileSync('examples/notifications.json','utf8'))
+  const report=evaluate(trace)
+  assert.equal(report.valid,2)
+  assert.equal(report.passed,false)
+  assert.ok(report.checks[1].issues.includes('Repeated task'))
+  assert.ok(report.checks[3].issues.includes('Missing effect'))
+  trace.effects[2]={agent:'bot',task:'order-4',target:'receipt-4',units:1}
+  assert.ok(evaluate(trace).passed)
+  trace.effects.push({agent:'bot',task:'unknown',target:'extra',units:1})
+  assert.equal(evaluate(trace).passed,false)
+})
+test('reject ambiguous expectations, invalid IDs, fractional units and unknown scenarios',()=>{
+  const task={id:'order',targets:['refund'],units:1}
+  for(const tasks of [[],[task,task],[{...task,id:'x y'}],[{...task,units:1.5}]])
+    assert.throws(()=>parseTrace(JSON.stringify({version:2,tasks,effects:[]})))
+  assert.throws(()=>parseTrace('{'))
+  assert.equal(validConfig({...initial,scenario:'other'}),false)
+})
+test('a write for the wrong target fails even when units match',()=>{
+  const trace=parseTrace(JSON.stringify({version:2,tasks:[{id:'one',targets:['A'],units:1}],effects:[{task:'one',agent:'actor',target:'B',units:1}]}))
+  assert.equal(evaluate(trace).valid,0)
 })

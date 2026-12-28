@@ -15,7 +15,7 @@ import {
   History,
   ListFilter,
   Pause,
-  Plane,
+  Plane, ReceiptText, FileJson,
   Play,
   RotateCcw,
   ShieldCheck,
@@ -40,25 +40,28 @@ import {
 import { Verification } from './Verification'
 import { canChange } from './engine'
 import './style.css'
+import { TraceAudit } from './TraceAudit'
+import { scenarios, type ScenarioId } from './scenarios'
+import { toTrace } from './engine'
 
-const faults = [
+const faultList = (refunds:boolean) => [
   {
     id: 'timeout',
     name: 'API timeout',
     icon: Clock3,
-    hint: 'Drop a booking confirmation.',
+    hint: 'Drop a write confirmation.',
   },
   {
     id: 'stale',
-    name: 'Stale inventory',
+    name: refunds?'Stale approval':'Stale inventory',
     icon: Database,
-    hint: 'Return an outdated seat map.',
+    hint: refunds?'Use the old refund amount.':'Return an outdated seat map.',
   },
   {
     id: 'crash',
     name: 'Agent crash',
     icon: Unplug,
-    hint: 'Stop Echo before checkout.',
+    hint: 'Stop Echo before the write.',
   },
 ] as const
 type Run = { date: number; config: Config }
@@ -76,15 +79,16 @@ function readRuns(): Run[] {
   return []
 }
 function saveTrace(config: Config) {
+  const frames=simulate(config)
   const blob = new Blob(
     [
       JSON.stringify(
         {
-          version: 1,
-          scenario: 'AA 204',
+          ...toTrace(frames.at(-1)!.ledger,config.scenario),
+          scenario: config.scenario??'airline',
           config,
           result: summary(config),
-          frames: simulate(config),
+          frames,
         },
         null,
         2,
@@ -95,7 +99,7 @@ function saveTrace(config: Config) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
   link.download =
-    'AA204-' + (config.recovery ? 'protected' : 'baseline') + '.json'
+    (config.scenario??'airline') + '-' + (config.recovery ? 'protected' : 'baseline') + '.json'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 2000)
 }
@@ -131,7 +135,7 @@ function App() {
   const [speed, setSpeed] = useState(1)
   const [runs, setRuns] = useState(readRuns)
   const [temporary, setTemporary] = useState(false)
-  const [modal, setModal] = useState<'Guide' | 'Run history' | null>(null)
+  const [modal, setModal] = useState<'Guide' | 'Run history' | 'Audit trace' | null>(null)
   const [filter, setFilter] = useState('All events')
   const dialog = useRef<HTMLDialogElement>(null)
   const saved = useRef(false)
@@ -139,9 +143,14 @@ function App() {
   const duration = frames.at(-1)!.at
   const index = frameAt(frames, time)
   const frame = frames[index]
-  const { valid, duplicates, byAgent } = audit(frame.ledger)
+  const scenario = config.scenario??'airline'
+  const spec = scenarios[scenario]
+  const refunds = scenario==='refunds'
+  const faults = faultList(refunds)
+  const { valid, duplicates, missing, excess } = audit(frame.ledger,scenario)
   const done = time >= duration
-  const paired = summary({ ...config, recovery: !config.recovery })
+  const paired = useMemo(()=>summary({ ...config, recovery: !config.recovery }),[config])
+  const unlocked = useMemo(()=>faultList(false).filter(f=>canChange(config,f.id,frame.at)).map(f=>f.id),[config,frame])
   const locked = (time > 0 && !done) || playing
   const compareLabel = config.recovery ? 'baseline' : 'recovery'
   const selected = faults.filter((f) => config[f.id]).length
@@ -189,7 +198,7 @@ function App() {
     setPlaying(false)
     setTime(t)
   }
-  function open(view: 'Guide' | 'Run history') {
+  function open(view: 'Guide' | 'Run history' | 'Audit trace') {
     setPlaying(false)
     setModal(view)
   }
@@ -251,15 +260,15 @@ function App() {
       <main className="wrap">
         <div className="intro">
           <div>
-            <div className="eyebrow">
-              <Plane />
-              Flight AA 204<span>/</span>Simulation 01
+            <div className="scenarios" role="group" aria-label="Scenario">
+              {(['airline','refunds'] as ScenarioId[]).map(id=>
+                <button key={id} aria-pressed={scenario===id} onClick={()=>{if(id!==scenario)reset({...config,scenario:id})}}>
+                  {id==='airline'?<Plane/>:<ReceiptText/>}{id==='airline'?'Airline':'Refunds'}
+                </button>)}
+              <button onClick={()=>open('Audit trace')}><FileJson/>Audit trace</button>
             </div>
-            <h1>Airline booking</h1>
-            <p>
-              Three agents compete for the last three seats. Test how they
-              handle failures.
-            </p>
+            <h1>{spec.title}</h1>
+            <p>{spec.description}</p>
           </div>
           <div className="buttons">
             <button
@@ -288,7 +297,7 @@ function App() {
         </div>
         <div className="grid">
           <Arena
-            {...{ frame, time, duration, playing, speed }}
+            {...{ scenario, frame, time, duration, playing, speed }}
             onSpeed={setSpeed}
             onPlay={play}
             onSeek={seek}
@@ -323,7 +332,7 @@ function App() {
                   </div>
                   <Toggle
                     label={name}
-                    disabled={locked && !canChange(config, id, time)}
+                    disabled={locked && !unlocked.includes(id)}
                     checked={config[id]}
                     click={() => toggle(id)}
                   />
@@ -356,14 +365,13 @@ function App() {
                 <h2 className={valid === 3 ? 'green' : 'red'}>
                   <CheckCheck />
                   {valid === 3
-                    ? 'All travelers seated'
-                    : valid + ' of 3 travelers have a unique seat'}
+                    ? spec.success
+                    : valid + ' of 3 ' + spec.outcome}
                 </h2>
                 <p>
-                  {duplicates} duplicate tickets ·{' '}
-                  {byAgent.filter((rows) => !rows.length).length} missing
-                  bookings. The {compareLabel} simulation gives {paired.valid}/3
-                  unique seats and {paired.duplicates} duplicate tickets.
+                  {duplicates} {spec.duplicates.toLowerCase()} · {missing} missing
+                  {refunds && ' · '+excess+' excess credits'}. The {compareLabel} simulation gives {paired.valid}/3 correct
+                  {refunds ? ' and '+paired.excess+' excess credits.' : ' and '+paired.duplicates+' duplicate tickets.'}
                 </p>
               </div>
               <Verification config={config} />
@@ -432,7 +440,7 @@ function App() {
             <div className="numbers">
               <div>
                 <Robot />
-                Unique bookings
+                {spec.metric}
                 <strong>
                   {valid}
                   <em> / 3</em>
@@ -440,7 +448,7 @@ function App() {
               </div>
               <div>
                 <Copy />
-                Duplicate tickets
+                {spec.duplicates}
                 <strong className={duplicates ? 'red' : ''}>
                   {duplicates}
                 </strong>
@@ -477,30 +485,25 @@ function App() {
               </button>
             </header>
             <div className="details">
-              {modal === 'Guide' ? (
+              {modal === 'Audit trace' ? <TraceAudit/> : modal === 'Guide' ? (
                 <>
                   <h3>Run a controlled experiment</h3>
                   <p>
-                    These three scripted agents each need one seat. They prefer
-                    the first available seat in row 12. All times are simulated.
-                    No real reservations are made.
+                    Three scripted agents reserve seats or issue simulated refunds. Switch scenarios to reset the run. Each credit balance shows the amount issued versus approved. No real transactions occur.
                   </p>
                   <h3>Choose what breaks</h3>
                   <p>
-                    Atlas retries after losing a confirmation. Nova can receive
-                    a stale seat map. Echo can crash before completing checkout.
+                    Atlas retries after losing a confirmation. Nova can see an outdated seat map or refund amount. Echo can crash before writing.
                     During playback you can still change upcoming faults. Once a
                     decision is made, its switch locks until the run ends.
                   </p>
                   <h3>Check the ledger</h3>
                   <p>
-                    A booking counts only if one traveler holds exactly one
-                    ticket and nobody else has that seat. Extra tickets for the
-                    same seat count as duplicates.
+                    Each task needs exactly one write to an allowed, unique target for the approved quantity. A duplicate and a missing refund cannot cancel each other out.
                   </p>
                   <h3>Compare recovery</h3>
                   <p>
-                    Auto-recovery reuses request IDs, checks occupancy before
+                    Auto-recovery reuses request IDs, checks availability or approval before
                     writing and restores crashed workers. Replay the same faults
                     with the other policy to compare.
                   </p>
@@ -525,11 +528,11 @@ function App() {
                       <div className="past" key={run.date}>
                         <div>
                           <strong>
-                            {run.config.recovery ? 'Recovery' : 'Baseline'} ·{' '}
-                            {stats.valid}/3 unique
+                            {scenarios[run.config.scenario??'airline'].title} · {run.config.recovery ? 'Recovery' : 'Baseline'} ·{' '}
+                            {stats.valid}/3 correct
                           </strong>
                           <small>
-                            {faults
+                            {faultList(run.config.scenario==='refunds')
                               .filter((f) => run.config[f.id])
                               .map((f) => f.name)
                               .join(' · ') || 'No faults'}
