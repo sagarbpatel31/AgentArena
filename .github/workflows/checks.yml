@@ -17,3 +17,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgentArena-v0.2
+          path: dist/AgentArena.html
+          if-no-files-found: error
