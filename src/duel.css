@@ -1,0 +1,163 @@
+.scenarios button.duel-entry {
+  color: #7cf5d2;
+  border-color: #347361;
+  background: linear-gradient(120deg, #15332d, #172529);
+}
+.duel p {
+  font-size: 13px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.duel a {
+  color: var(--mint);
+}
+.duel a svg {
+  vertical-align: middle;
+}
+.vs-status,
+.vs-next,
+.vs-result,
+.vs-cards h3,
+.vs-events h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vs-status,
+.vs-next {
+  justify-content: space-between;
+  font-size: 13px;
+  color: #c7d2e4;
+  margin-bottom: 14px;
+}
+.vs-status .outline {
+  height: 32px;
+  font-size: 12px;
+  padding: 0 10px;
+}
+.vs-status button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #143931;
+  border-color: #327f6c;
+}
+.vs-cards,
+.vs-events section > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.vs-cards section {
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(130deg, #302745, #181e2a);
+  border: 1px solid #50436f;
+  color: #cfbafa;
+}
+.vs-cards section + section {
+  background: linear-gradient(130deg, #153636, #181e2a);
+  border-color: #295851;
+  color: var(--mint);
+}
+.vs-cards h3 {
+  margin: 0 0 7px;
+  font-size: 18px;
+}
+.vs-cards strong {
+  font: 600 35px var(--mono);
+  color: white;
+}
+.vs-cards strong span,
+.vs-cards small {
+  font: 13px var(--mono);
+  color: #bfccda;
+}
+.vs-progress {
+  display: flex;
+  gap: 5px;
+  margin: 9px 0;
+}
+.vs-progress span {
+  background: #434859;
+  border-radius: 3px;
+  height: 5px;
+  flex: 1;
+}
+.vs-progress .ok {
+  background: var(--mint);
+}
+.vs-progress .miss {
+  background: #ff8685;
+}
+.vs-events section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.vs-events h4 {
+  margin: 0 0 7px;
+  font: 600 12px var(--mono);
+}
+.vs-events h4 span {
+  color: #a8b6c8;
+  font: 12px system-ui;
+}
+.vs-events section > div > span {
+  background: #10151e;
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: #d5ddea;
+  font-size: 13px;
+}
+.vs-events b {
+  float: right;
+  color: white;
+  font-family: var(--mono);
+}
+.vs-next {
+  background: #202730;
+  padding: 11px;
+  border-radius: 8px;
+}
+.vs-next label {
+  color: var(--mint);
+  cursor: pointer;
+}
+.vs-next input {
+  accent-color: var(--mint);
+  vertical-align: middle;
+}
+.duel .vs-result {
+  color: var(--mint);
+  font-weight: 600;
+  font-size: 15px;
+}
+.match-view {
+  width: min(660px, 92%);
+  margin: 40px auto;
+}
+@media (max-width: 560px) {
+  .vs-cards section {
+    padding: 10px;
+  }
+  .vs-cards h3 {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .vs-cards small,
+  .vs-cards strong span {
+    font-size: 11px;
+  }
+  .vs-cards strong {
+    font-size: 23px;
+  }
+  .vs-cards,
+  .vs-events section > div {
+    gap: 6px;
+  }
+  .vs-events section > div > span {
+    font-size: 12px;
+  }
+  .scenarios .duel-entry {
+    grid-column: 1/-1;
+  }
+}

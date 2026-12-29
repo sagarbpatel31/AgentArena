@@ -14,23 +14,23 @@ export const labels: Record<Choice, string> = {
 }
 export const model = 'llama3.1:8b'
 const spec = scenarios.refunds
-export function nextTurn(log: Choice[]) {
+export function nextTurn(log: Choice[], stale = true) {
   const timedOut = log.length > 0 && log[0] !== 'skip'
   const retry = timedOut && log.length === 1
   const index = log.length - Number(timedOut)
   if (index >= spec.tasks.length) return null
   const order = spec.resources[index]
-  const quote = spec.plan(index, [], index === 1).units
+  const quote = spec.plan(index, [], stale && index === 1).units
   return { order, index, quote, retry, options: retry ? retries : actions }
 }
 
 // The recorded decisions are the only input. Replay them against two separate
 // ledgers, changing just the write policy while keeping model choices fixed.
-export function replay(log: Choice[], guarded: boolean) {
+export function replay(log: Choice[], guarded: boolean, stale = true) {
   const ledger: Write[] = []
   const past: Choice[] = []
   const steps = log.map((choice) => {
-    const turn = nextTurn(past)
+    const turn = nextTurn(past, stale)
     if (!turn || !(turn.options as readonly string[]).includes(choice))
       throw Error('Invalid decision sequence')
     const { index, quote, retry } = turn

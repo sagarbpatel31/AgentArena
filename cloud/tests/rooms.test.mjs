@@ -1,4 +1,4 @@
-import { test, after } from 'node:test'
+import { test, after, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import { defineTestApp } from 'convex-test'
@@ -16,8 +16,12 @@ const { api, createTest } = defineTestApp({
   schema: (await load('schema')).default,
 }).defineModules({
   rooms: await load('rooms'),
+  matches: await load('matches'),
   benchmarks: await load('benchmarks'),
 })
+// Install one clock for this file before Convex wraps Date for transactions.
+mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
+after(() => mock.timers.reset())
 const config = {
   scenario: 'refunds',
   timeout: true,
@@ -26,8 +30,7 @@ const config = {
   recovery: false,
 }
 const state = { config, index: 1, playing: false }
-test('room controls, score recomputation, stop and scheduled expiry', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
+test('room controls, score recomputation, stop and scheduled expiry', async () => {
   const db = createTest()
   const control = crypto.randomUUID()
   const create = () => db.mutation(api.rooms.create, { control, state })
@@ -60,9 +63,9 @@ test('room controls, score recomputation, stop and scheduled expiry', async (t) 
   await db.mutation(api.rooms.stop, { control, id })
   assert.equal(await read(), null)
   const other = await create()
-  t.mock.timers.tick(3599999)
+  mock.timers.tick(3599999)
   assert.ok(await db.query(api.rooms.watch, { id: other }))
-  await db.finishAllScheduledFunctions(() => t.mock.timers.tick(2))
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(2))
   assert.equal(await db.query(api.rooms.watch, { id: other }), null)
 })
 test('all 16 Convex benchmark pairs are isolated and cached once', async () => {
@@ -89,4 +92,36 @@ test('all 16 Convex benchmark pairs are isolated and cached once', async () => {
     (await db.run((ctx) => ctx.db.query('benchmarks').collect())).length,
     16,
   )
+})
+
+test('match links are read-only, append-only and expire after an hour', async () => {
+  const db = createTest()
+  const control = crypto.randomUUID()
+  const first = { round: 'timeout', decisions: ['reuse', 'new'] }
+  const id = await db.mutation(api.matches.create, {
+    control,
+    recorded: false,
+    moves: [first],
+  })
+  const read = () => db.query(api.matches.watch, { id })
+  const append = (move, key = control) =>
+    db.mutation(api.matches.append, { id, control: key, move })
+  const stale = { round: 'stale', decisions: ['cached', 'verify'] }
+  assert.ok(!JSON.stringify(await read()).includes(control))
+  await assert.rejects(append(stale, crypto.randomUUID()), /unavailable/)
+  await assert.rejects(
+    db.mutation(api.matches.stop, { id, control: crypto.randomUUID() }),
+    /unavailable/,
+  )
+  await assert.rejects(append(first), /Invalid round/)
+  await append(stale)
+  await assert.rejects(append(stale), /Invalid round/)
+  await append({ round: 'final', decisions: ['cached', 'cached'] })
+  const final = await read()
+  assert.equal(final.raw.leader, 0)
+  assert.equal(final.guarded.leader, null)
+  assert.equal(final.guarded.rows[1].valid, 3)
+  await assert.rejects(append(stale), /complete/)
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(3600001))
+  assert.equal(await read(), null)
 })

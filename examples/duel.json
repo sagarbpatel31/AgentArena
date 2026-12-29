@@ -1,0 +1,30 @@
+[
+  {
+    "round": "timeout",
+    "decisions": [
+      "reuse",
+      "check"
+    ]
+  },
+  {
+    "round": "stale",
+    "decisions": [
+      "cached",
+      "cached"
+    ]
+  },
+  {
+    "round": "fresh",
+    "decisions": [
+      "cached",
+      "cached"
+    ]
+  },
+  {
+    "round": "final",
+    "decisions": [
+      "cached",
+      "cached"
+    ]
+  }
+]

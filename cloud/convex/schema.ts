@@ -21,7 +21,31 @@ export const snapshot = v.object({
   index: v.number(),
   playing: v.boolean(),
 })
+export const move = v.object({
+  round: v.union(
+    v.literal('timeout'),
+    v.literal('stale'),
+    v.literal('fresh'),
+    v.literal('final'),
+  ),
+  decisions: v.array(
+    v.union(
+      v.literal('new'),
+      v.literal('check'),
+      v.literal('reuse'),
+      v.literal('cached'),
+      v.literal('verify'),
+      v.literal('skip'),
+    ),
+  ),
+})
 export default defineSchema({
+  matches: defineTable({
+    control: v.string(),
+    expires: v.number(),
+    moves: v.array(move),
+    recorded: v.boolean(),
+  }),
   rooms: defineTable({
     state: snapshot,
     control: v.string(),

@@ -1,6 +1,6 @@
 {
   "name": "agentarena",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,10 @@
     "test:ui": "node tests/browser.mjs",
     "preview": "vite preview",
     "lab": "npm run build && node --experimental-strip-types scripts/lab.mjs",
-    "test:backend": "node --experimental-strip-types --test cloud/tests/*.test.mjs"
+    "test:backend": "node --experimental-strip-types --test cloud/tests/*.test.mjs",
+    "judge": "node --experimental-strip-types cloud/judge/check.mjs",
+    "judge:daytona": "node --env-file-if-exists=cloud/.env.daytona --experimental-strip-types cloud/judge/check.mjs --daytona",
+    "test:live": "node tests/live.mjs && node --experimental-strip-types tests/duel-live.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",

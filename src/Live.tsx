@@ -27,7 +27,7 @@ type Impact = {
 }
 const url = import.meta.env.VITE_CONVEX_URL
 let connection: ConvexClient | undefined
-function client() {
+export function client() {
   return (connection ??= new ConvexClient(url))
 }
 const create = makeFunctionReference<

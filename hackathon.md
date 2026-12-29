@@ -2,7 +2,7 @@
 
 - **Project:** AgentArena
 - **Event:** Build Break
-- **What it does:** Tests simulated workflows, compares local Llama refund decisions under two write policies and audits external agent traces.
+- **What it does:** Tests simulated workflows, compares local Llama and Gemma refund decisions under two write policies and audits external agent traces.
 - **Live app:** not deployed
 - **Repo:** https://github.com/sagarbpatel31/AgentArena
 - **Frontend:** not deployed
@@ -11,14 +11,14 @@
 - **Partner stack:** convex, mastra
 - **Convex features:** schema, tables, indexes, queries, mutations, scheduling, realtime subscriptions
 - **Auth:** none
-- **AI models:** llama3.1:8b via local Ollama
+- **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-29T02:54:42Z
+- **Last updated:** 2026-12-29T03:14:14Z
 
 ## Partner evidence
 
-- **Convex:** Local backend tested with two clients. Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
-- **Mastra:** Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
+- **Convex:** The match viewer subscribes to server-computed scores (`cloud/convex/matches.ts`, `src/MatchBoard.tsx`). Local backend tested with two clients. Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
+- **Mastra:** Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
 
 ## Log
 
@@ -37,7 +37,12 @@ Added read-only live rooms backed by Convex and tested host and viewer clients a
 Used a Mastra workflow to generate 16 fault reports for the Explain failures control.
 The simulated refund case isolates 50 excess credits from the lost confirmation and 40 from the outdated approval.
 
-### 2026-12-29 - working tree
+### 2026-12-29 - 68982ec
 Ran Llama locally through Mastra and captured tool decisions for three simulated refunds (`examples/llama-refunds.json`).
 The recorded decisions issued 150 credits. Replaying them with approval checks and duplicate protection issued the approved 110.
 Added interactive decision edits, raw and guarded JSON exports, and regression checks for all 63 paths and Convex room expiry (`src/lab.ts`, `tests/lab.test.ts`, `cloud/tests/rooms.test.mjs`).
+
+### 2026-12-29 - working tree
+Tested a three-round model duel on local Ollama through Mastra. Llama and Gemma each scored 2/3 on the stale-approval run and 3/3 with the guard.
+Confirmed live Convex updates in a second browser tab, guarded replay and link revocation. Added automated local integration tests in `tests/duel-live.mjs`.
+Compared 108 results with an independent local Python implementation. Added an optional Daytona sandbox runner in `cloud/judge/check.mjs`. Cloud execution remains unverified.

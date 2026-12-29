@@ -8,6 +8,7 @@
     "check": "tsc --noEmit -p convex && tsc -p lab"
   },
   "dependencies": {
+    "@daytona/sdk": "2.20.0",
     "@mastra/core": "^1.91.0",
     "convex": "^1.31.0",
     "zod": "^4.6.7"

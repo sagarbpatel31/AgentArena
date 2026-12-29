@@ -2,7 +2,25 @@
 
 AgentArena checks whether a tool-using agent changed the right thing exactly once. Run controlled failures in two simulated workflows, or audit committed actions from a separate application. The default dashboard runs offline. Agent lab also lets a local Llama model make real tool calls against a simulated refund ledger.
 
-## Agent lab in v0.4
+## Model duel in v0.5
+
+Open **Model duel** and play three rounds. Llama 3.1 8B and Gemma 3 4B receive the same prompts. Each round uses a fresh Mastra agent and a validated choice. The models start with a committed 50-credit refund whose reply went missing. Llama reused the request ID and Gemma checked the receipt in the recorded run. Both then trusted the stale 80-credit quote for an approval of 40. Each scored 2/3 with 40 excess credits.
+
+After round one, uncheck **Inject stale approval** to run the second order with a current quote. **Guarded replay** independently checks current approvals and blocks duplicate writes while retaining the original decisions. The model with more correct orders wins. Lower excess breaks ties. A draw is a valid result.
+
+- Offline builds use recorded model choices from `examples/duel.json`, including the fresh-quote alternative. To recapture, run `MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/lab/capture.ts > capture.json`.
+- For inference, follow the local setup below with both `llama3.1:8b` and `gemma3:4b` available in Ollama. Each round sends two sequential requests. If either fails, retry the round. The single-model Agent lab still uses native Mastra tools.
+- With Convex running, use `VITE_CONVEX_URL=http://127.0.0.1:3210 npm run lab`. Click **Share match** and open **Watch match** in another tab. A one-hour read-only link follows this match. Viewers can toggle guarded replay independently. Use **End sharing** to revoke access before closing the dialog. Convex validates the sequence and recomputes both scores. The host supplies the source label and decisions, so this is a per-match comparison without verified model identity or a global ranking. Loopback links work on this machine only.
+
+### Test the integrations
+
+With the local servers above running, use `VITE_CONVEX_URL=http://127.0.0.1:3210 npm run test:live` in a separate terminal. This runs the simulator room test, the real Llama tool loop and a three-round model duel with a WebSocket viewer. The test creates temporary rooms on the local Convex deployment and ends them on completion. No sponsor credits are needed.
+
+Run `npm run judge` with Python 3 installed to compare an independent Python implementation with the TypeScript ledger on 108 combinations. The test suite also ranks all 1,458 two-player paths under each policy.
+
+**Optional Daytona run**. The SDK is installed by `npm ci --prefix cloud`. Once credits are confirmed, set `DAYTONA_API_KEY` in the ignored `cloud/.env.daytona` and run `npm run judge:daytona` from the repo root. This may consume Daytona credits. Only the fixed Python checker is sent to a temporary sandbox with outbound network access blocked. The runner requests deletion even on failure, with one-minute auto-stop and a five-minute lifetime limit. Check the dashboard if cleanup fails. Neither the browser nor CI starts a paid sandbox.
+
+## Agent lab
 
 Open **Agent lab** to inspect a recorded Mastra run with Llama 3.1 8B. The model checked a receipt after a timeout, then trusted a cached 80-credit quote for R-102. The latest approval was 40. Raw writes issued 150 credits across three orders. The guarded replay issued 110 and matched all three approvals.
 
@@ -18,7 +36,7 @@ npm ci --prefix cloud
 npm run lab
 ```
 
-Open [the local lab](http://127.0.0.1:5182/), select **Agent lab → Run local model**. The Node server allows one run at a time from that origin, with a two-minute timeout. Each case gets a fresh Mastra decision with one allowed tool. The first submitted R-101 write loses its reply and triggers a separate resolution decision. The agent sees the cached quote or the timeout. It cannot set the approval, ledger, or score. The server streams validated choices only. No real payments, hosted inference, or account credentials are involved. Results can vary across runs.
+Open [the local lab](http://127.0.0.1:5182/), select **Agent lab → Run local model**. The Node server allows one run at a time from that origin, with a two-minute timeout for Agent lab and 150 seconds per duel round. Each case gets a fresh Mastra decision with one allowed tool. The first submitted R-101 write loses its reply and triggers a separate resolution decision. The agent sees the cached quote or the timeout. It cannot set the approval, ledger, or score. The server streams validated choices only. No real payments, hosted inference, or account credentials are involved. Results can vary across runs.
 
 Both ledgers replay the same choices. The guarded column is computed without a second model call. The lab has a fixed refund fixture independent of the simulator switches. Its runs stay outside Convex rooms and local simulation history. The standalone file and regular Vite server include the captured comparison and local edits only.
 
@@ -26,7 +44,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v0.4** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v0.5** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

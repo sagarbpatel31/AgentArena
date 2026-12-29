@@ -18,11 +18,12 @@ jobs:
       - run: npm --prefix cloud run reports && git diff --exit-code -- src/impact.json
       - run: npm test
       - run: npm run test:backend
+      - run: npm run judge
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v0.4
+          name: AgentArena-v0.5
           path: dist/AgentArena.html
           if-no-files-found: error

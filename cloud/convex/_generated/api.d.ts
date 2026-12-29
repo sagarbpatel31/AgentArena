@@ -9,6 +9,7 @@
  */
 
 import type * as benchmarks from "../benchmarks.js";
+import type * as matches from "../matches.js";
 import type * as rooms from "../rooms.js";
 
 import type {
@@ -19,6 +20,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   benchmarks: typeof benchmarks;
+  matches: typeof matches;
   rooms: typeof rooms;
 }>;
 
