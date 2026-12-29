@@ -1,10 +1,32 @@
 # AgentArena
 
-AgentArena checks whether a tool-using agent changed the right thing exactly once. Run controlled failures in two simulated workflows, or audit committed actions from a separate application. The default dashboard runs offline.
+AgentArena checks whether a tool-using agent changed the right thing exactly once. Run controlled failures in two simulated workflows, or audit committed actions from a separate application. The default dashboard runs offline. Agent lab also lets a local Llama model make real tool calls against a simulated refund ledger.
+
+## Agent lab in v0.4
+
+Open **Agent lab** to inspect a recorded Mastra run with Llama 3.1 8B. The model checked a receipt after a timeout, then trusted a cached 80-credit quote for R-102. The latest approval was 40. Raw writes issued 150 credits across three orders. The guarded replay issued 110 and matched all three approvals.
+
+Change **Check receipt** to **Retry with new ID**. Excess rises from 40 to 90 in the raw ledger. The guarded policy checks the current approval and limits writes to one per case. Skipped cases still fail. Editing the first order to skip removes the timeout. Reinstating it defaults the timeout decision to checking the receipt. **Restore recording** returns to the captured run. Download either trace and use **Audit trace** to verify it independently.
+
+### Run a fresh local model
+
+Use Node 22.22+ and Ollama with `llama3.1:8b` installed and listening on the default loopback port 11434. From the repository root run
+
+```sh
+npm ci
+npm ci --prefix cloud
+npm run lab
+```
+
+Open [the local lab](http://127.0.0.1:5182/), select **Agent lab → Run local model**. The Node server allows one run at a time from that origin, with a two-minute timeout. Each case gets a fresh Mastra decision with one allowed tool. The first submitted R-101 write loses its reply and triggers a separate resolution decision. The agent sees the cached quote or the timeout. It cannot set the approval, ledger, or score. The server streams validated choices only. No real payments, hosted inference, or account credentials are involved. Results can vary across runs.
+
+Both ledgers replay the same choices. The guarded column is computed without a second model call. The lab has a fixed refund fixture independent of the simulator switches. Its runs stay outside Convex rooms and local simulation history. The standalone file and regular Vite server include the captured comparison and local edits only.
+
+To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/lab/record.ts > run.json`. A missing, invalid or multiple tool call stops the run. To audit the included raw recording use `node scripts/audit.mjs examples/llama-refunds.json` (expected exit 1).
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v0.3** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v0.4** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
@@ -39,7 +61,7 @@ Define tasks from the expected business outcome before the run. Collect effects 
 - Every task expects one committed action on one permitted target, with exactly the specified quantity. A target can be used only once across the trace. Use distinct target IDs for independent operations.
 - Missing, repeated, unexpected, misdirected and incorrectly sized writes fail the audit. Reusing a target invalidates every task that wrote to it. Excess credits are summed per task so a missing payment cannot conceal an overpayment.
 - Use 1–500 tasks, 1–100 target choices per task, at most 2,000 effects and a file no larger than 1 MiB. Quantities are integers from 1 to 1 billion. IDs use 1–64 ASCII letters, digits or `_./:-`, starting with a letter or digit.
-- This tests recorded effects. It does not connect to an agent process, determine whether the log is complete, or assess free-form answers. Both built-in simulations use three scripted actors, fixed ordering and virtual time. No live transactions are performed.
+- This tests recorded effects. The generic importer does not connect to an agent process, determine whether the log is complete, or assess free-form answers. Both built-in simulations use three scripted actors, fixed ordering and virtual time. No live transactions are performed.
 
 The simulator defines task fixtures and request policies in `src/scenarios.ts`. The engine injects faults and snapshots the ledger. Both the dashboard and CLI use `src/trace.mjs` for validation and scoring.
 
@@ -85,8 +107,9 @@ A Mastra workflow enumerates 16 scenario and fault combinations. It reruns each 
 npm --prefix cloud run check
 npm --prefix cloud run reports
 npm test
+npm run test:backend
 npm run build
 VITE_CONVEX_URL=http://127.0.0.1:3210 node tests/live.mjs
 ```
 
-The last command requires the local backend. It checks host and viewer updates, rejected controls, benchmark results and room cleanup. CI regenerates the reports and checks for stale outputs. See [the Build Break log](hackathon.md) for implementation evidence.
+The last command requires the local backend. It checks host and viewer updates, rejected controls, benchmark results and room cleanup. CI regenerates the reports and checks for stale outputs. The regression suite covers 63 complete decision paths under both write policies. Backend tests run the Mastra integration against a local test double, exercise cancellation and concurrency, and run Convex functions in memory with simulated time. They do not require Ollama or a Convex deployment. See [the Build Break log](hackathon.md) for implementation evidence.

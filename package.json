@@ -1,6 +1,6 @@
 {
   "name": "agentarena",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,9 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "audit:trace": "node scripts/audit.mjs",
     "test:ui": "node tests/browser.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lab": "npm run build && node --experimental-strip-types scripts/lab.mjs",
+    "test:backend": "node --experimental-strip-types --test cloud/tests/*.test.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",

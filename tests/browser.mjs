@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { evaluate, parseTrace } from '../src/trace.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
@@ -57,6 +59,41 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     )
+    await click('Close')
+    await click('Agent lab')
+    const dialog = page.getByRole('dialog')
+    await dialog.getByText('Recorded run').waitFor()
+    await dialog.getByText('2/3 correct · 40 excess').waitFor()
+    await dialog.getByText('3/3 correct · 0 excess').waitFor()
+    assert.equal(await dialog.getByText('Run local model').count(), 0)
+    assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    for (const name of ['Raw trace', 'Guarded trace']) {
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        click(name),
+      ])
+      const exported = await readFile(await download.path(), 'utf8')
+      assert.equal(
+        evaluate(parseTrace(exported)).passed,
+        name === 'Guarded trace',
+      )
+    }
+    await dialog.getByLabel('R-101 timeout').selectOption('new')
+    await dialog.getByText('1/3 correct · 90 excess').waitFor()
+    await dialog.getByText('What if', { exact: true }).waitFor()
+    await dialog.getByLabel('R-101 refund').selectOption('skip')
+    assert.equal(await dialog.getByLabel('R-101 timeout').count(), 0)
+    await dialog.getByText(/One skipped refund/).waitFor()
+    await dialog.getByLabel('R-101 refund').selectOption('verify')
+    assert.equal(await dialog.getByLabel('R-101 timeout').inputValue(), 'check')
+    await dialog.getByLabel('R-102 refund').selectOption('verify')
+    assert.equal(await dialog.getByText('3/3 correct · 0 excess').count(), 2)
+    await click('Restore recording')
+    await dialog.getByText('2/3 correct · 40 excess').waitFor()
+    await click('Close')
+    await page
+      .getByText('All refunds match approvals', { exact: true })
+      .waitFor()
     assert.deepEqual(errors, [])
     await page.close()
   }

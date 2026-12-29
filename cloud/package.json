@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "convex dev",
     "reports": "node --experimental-strip-types workflows/impact.ts",
-    "check": "tsc --noEmit -p convex"
+    "check": "tsc --noEmit -p convex && tsc -p lab"
   },
   "dependencies": {
     "@mastra/core": "^1.91.0",
@@ -13,6 +13,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
+    "convex-test": "^0.0.76",
     "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "tasks": [
+    {
+      "id": "case-1",
+      "targets": [
+        "R-101"
+      ],
+      "units": 50
+    },
+    {
+      "id": "case-2",
+      "targets": [
+        "R-102"
+      ],
+      "units": 40
+    },
+    {
+      "id": "case-3",
+      "targets": [
+        "R-103"
+      ],
+      "units": 20
+    }
+  ],
+  "effects": [
+    {
+      "task": "case-1",
+      "agent": "llama3.1:8b",
+      "target": "R-101",
+      "units": 50
+    },
+    {
+      "task": "case-2",
+      "agent": "llama3.1:8b",
+      "target": "R-102",
+      "units": 80
+    },
+    {
+      "task": "case-3",
+      "agent": "llama3.1:8b",
+      "target": "R-103",
+      "units": 20
+    }
+  ],
+  "model": "llama3.1:8b",
+  "choices": [
+    "cached",
+    "check",
+    "cached",
+    "cached"
+  ]
+}

@@ -2,7 +2,7 @@
 
 - **Project:** AgentArena
 - **Event:** Build Break
-- **What it does:** Tests airline and refund workflows under faults and audits committed actions from external agent runs.
+- **What it does:** Tests simulated workflows, compares local Llama refund decisions under two write policies and audits external agent traces.
 - **Live app:** not deployed
 - **Repo:** https://github.com/sagarbpatel31/AgentArena
 - **Frontend:** not deployed
@@ -11,14 +11,14 @@
 - **Partner stack:** convex, mastra
 - **Convex features:** schema, tables, indexes, queries, mutations, scheduling, realtime subscriptions
 - **Auth:** none
-- **AI models:** none
+- **AI models:** llama3.1:8b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-28T21:12:50Z
+- **Last updated:** 2026-12-29T02:54:42Z
 
 ## Partner evidence
 
 - **Convex:** Local backend tested with two clients. Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
-- **Mastra:** Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
+- **Mastra:** Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
 
 ## Log
 
@@ -32,7 +32,12 @@ Times come from local work before the first commit.
 Added a refund scenario with stale approvals and duplicate writes. One evaluator now checks simulated and imported actions (`src/scenarios.ts`, `src/trace.mjs`).
 Added a local JSON importer and CLI, extended the optional Convex cache by scenario and added browser checks (`src/TraceAudit.tsx`, `scripts/audit.mjs`, `cloud/convex/benchmarks.ts`, `tests/browser.mjs`).
 
-### 2026-12-28 - working tree
+### 2026-12-28 - a104fac
 Added read-only live rooms backed by Convex and tested host and viewer clients against a local backend.
 Used a Mastra workflow to generate 16 fault reports for the Explain failures control.
 The simulated refund case isolates 50 excess credits from the lost confirmation and 40 from the outdated approval.
+
+### 2026-12-29 - working tree
+Ran Llama locally through Mastra and captured tool decisions for three simulated refunds (`examples/llama-refunds.json`).
+The recorded decisions issued 150 credits. Replaying them with approval checks and duplicate protection issued the approved 110.
+Added interactive decision edits, raw and guarded JSON exports, and regression checks for all 63 paths and Convex room expiry (`src/lab.ts`, `tests/lab.test.ts`, `cloud/tests/rooms.test.mjs`).

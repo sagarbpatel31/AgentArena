@@ -41,6 +41,7 @@ import {
 import { Verification } from './Verification'
 import { canChange } from './engine'
 import './style.css'
+import { AgentLab } from './AgentLab'
 import { TraceAudit } from './TraceAudit'
 import { scenarios, type ScenarioId } from './scenarios'
 import { toTrace } from './engine'
@@ -136,7 +137,7 @@ function App() {
   const [speed, setSpeed] = useState(1)
   const [runs, setRuns] = useState(readRuns)
   const [temporary, setTemporary] = useState(false)
-  const [modal, setModal] = useState<'Guide' | 'Run history' | 'Audit trace' | null>(null)
+  const [modal, setModal] = useState<'Guide' | 'Run history' | 'Audit trace' | 'Agent lab' | null>(null)
   const [filter, setFilter] = useState('All events')
   const dialog = useRef<HTMLDialogElement>(null)
   const saved = useRef(false)
@@ -199,7 +200,7 @@ function App() {
     setPlaying(false)
     setTime(t)
   }
-  function open(view: 'Guide' | 'Run history' | 'Audit trace') {
+  function open(view: 'Guide' | 'Run history' | 'Audit trace' | 'Agent lab') {
     setPlaying(false)
     setModal(view)
   }
@@ -267,6 +268,7 @@ function App() {
                   {id==='airline'?<Plane/>:<ReceiptText/>}{id==='airline'?'Airline':'Refunds'}
                 </button>)}
               <button onClick={()=>open('Audit trace')}><FileJson/>Audit trace</button>
+              <button className="lab-entry" onClick={()=>open('Agent lab')}><Robot/>Agent lab</button>
             </div>
             <h1>{spec.title}</h1>
             <p>{spec.description}</p>
@@ -470,6 +472,7 @@ function App() {
       </main>
       {modal && (
         <dialog
+          className={modal==='Agent lab'?'lab-dialog':undefined}
           ref={dialog}
           onClose={() => setModal(null)}
           onClick={(e) => {
@@ -488,7 +491,7 @@ function App() {
               </button>
             </header>
             <div className="details">
-              {modal === 'Audit trace' ? <TraceAudit/> : modal === 'Guide' ? (
+              {modal === 'Agent lab' ? <AgentLab/> : modal === 'Audit trace' ? <TraceAudit/> : modal === 'Guide' ? (
                 <>
                   <h3>Run a controlled experiment</h3>
                   <p>
