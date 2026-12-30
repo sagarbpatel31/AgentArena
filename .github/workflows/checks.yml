@@ -21,9 +21,15 @@ jobs:
       - run: npm run judge
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgentArena-replays
+          path: test-results/duel/
+          if-no-files-found: error
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v0.6
+          name: AgentArena-v0.7
           path: dist/AgentArena.html
           if-no-files-found: error

@@ -8,18 +8,19 @@
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** none
-- **Partner stack:** convex, daytona, mastra
+- **Partner stack:** convex, daytona, mastra, anchorbrowser
 - **Convex features:** schema, tables, indexes, queries, mutations, scheduling, realtime subscriptions, file storage, HTTP actions
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-30T00:42:43Z
+- **Last updated:** 2026-12-30T00:44:42Z
 
 ## Partner evidence
 
 - **Convex:** Spectators vote on round two and hosts can save unique decision paths in standings (`src/MatchLive.tsx`). An HTTP action serves the demo from storage (`cloud/convex/http.ts`, `cloud/convex/site.ts`). The match viewer subscribes to server-computed scores (`cloud/convex/matches.ts`, `src/MatchBoard.tsx`). Local backend tested with two clients. Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
 - **Daytona:** Build tooling runs an independent Python judge inside a temporary v2 sandbox and compares 108 cases with the TypeScript scorer (`cloud/judge/check.mjs`, `cloud/judge/check.py`, `src/duel.ts`).
 - **Mastra:** Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
+- **Anchor Browser:** Optional build verification uses a short remote session to run recorded replays with Playwright (`cloud/browser/anchor.mjs`, `cloud/browser/evidence.mjs`). Session lifecycle tested with doubles only. Live service verification pending.
 
 ## Log
 
@@ -52,7 +53,11 @@ Compared 108 results with an independent local Python implementation. Added an o
 Migrated the sandbox runner to Daytona v2 and executed the Python judge on a live sandbox. All 108 results matched the local TypeScript scorer, including the per-order amounts. Confirmed the sandbox reached the destroyed state after deletion.
 Added regression tests for boot failures, process errors, invalid results and cleanup errors (`cloud/tests/judge.test.mjs`).
 
-### 2026-12-30 - working tree
+### 2026-12-30 - a9d2494
 Tested the spectator vote in two tabs. Changing a vote selected the current quote and both recorded paths scored 3/3. The saved replay reopened after the host revoked the room.
 Ran both local models with a spectator-selected stale quote. Each issued 150 credits. Guarded replay issued 110 and matched all three approvals.
 Served the demo from local Convex storage and verified the page after two deployments (`scripts/deploy-demo.mjs`). Public hosting is pending.
+
+### 2026-12-30 - working tree
+Added per-order explanations for duplicate and stale writes and a browser check that compares the displayed amounts across four replay views. Added screenshots and a JSON report to CI.
+Fixed the replay test to open an independent browser context. Covered Anchor session bounds, connection failure and cleanup with test doubles (`cloud/tests/anchor.test.mjs`).

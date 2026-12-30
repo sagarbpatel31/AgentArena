@@ -2,7 +2,7 @@
 
 AgentArena checks whether a tool-using agent changed the right thing exactly once. Run controlled failures in two simulated workflows, or audit committed actions from a separate application. The default dashboard runs offline. Agent lab also lets a local Llama model make real tool calls against a simulated refund ledger.
 
-## Model duel in v0.6
+## Model duel in v0.7
 
 Open **Model duel** and play three rounds. Llama 3.1 8B and Gemma 3 4B receive the same prompts. Each round uses a fresh Mastra agent and a validated choice. The models start with a committed 50-credit refund whose reply went missing. Llama reused the request ID and Gemma checked the receipt in the recorded run. Both then trusted the stale 80-credit quote for an approval of 40. Each scored 2/3 with 40 excess credits.
 
@@ -30,6 +30,14 @@ The script builds the standalone page using the public deployment URL, deploys f
 With the local servers above running, use `VITE_CONVEX_URL=http://127.0.0.1:3210 npm run test:live` in a separate terminal. This runs the simulator room test, the real Llama tool loop and a three-round model duel with a WebSocket viewer. The test creates temporary rooms on the local Convex deployment and ends them on completion. No sponsor credits are needed.
 
 Run `npm run judge` with Python 3 installed to compare an independent Python implementation with the TypeScript ledger on 108 combinations. The test suite also ranks all 1,458 two-player paths under each policy.
+
+### Browser verification
+
+The duel now identifies the exact write changed by the guard. In the stale example each model shows **80 → 40** on R-102. Skipped orders remain missing.
+
+After `npm run build` and `npx playwright install chromium`, use `npm run test:evidence`. The browser opens stale and current replays, toggles the guard, checks each displayed order amount and both totals against fixed expectations, then saves four PNGs and `checks.json` in `test-results/duel`. GitHub Actions runs this in Chromium and uploads the **AgentArena-replays** artifact.
+
+To run the same checks in one paid Anchor Browser session, set `ANCHORBROWSER_API_KEY` in the ignored `cloud/.env.anchor` and explicitly run `npm run test:anchor`. This sends a fresh standalone frontend with the built-in examples to the remote browser through Playwright. It requires no public URL. The runner requests a 0.5-credit limit, a three-minute maximum and a one-minute idle timeout. It requests deletion on exit. If the process is interrupted, check the Anchor dashboard. CI uses local Chromium only. The remote adapter has test-double coverage and awaits a live run.
 
 ### Optional Daytona v2 verification
 
@@ -63,7 +71,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v0.6** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v0.7** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

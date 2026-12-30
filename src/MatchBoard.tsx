@@ -103,6 +103,17 @@ function Board({ moves, raw, guarded, recorded }: Snapshot) {
               {decisions.map((d, j) => (
                 <span key={j}>
                   {labels[d]} <b>{rows[j].credits[i]}</b>
+                  {raw.rows[j].credits[i] !== guarded.rows[j].credits[i] && (
+                    <small className="guard-effect">
+                      {raw.rows[j].credits[i]} → {guarded.rows[j].credits[i]} ·{' '}
+                      {i === 0 ? 'Duplicate blocked' : 'Approval check'}
+                    </small>
+                  )}
+                  {d === 'skip' && (
+                    <small className="missing-effect">
+                      Still missing with guards
+                    </small>
+                  )}
                 </span>
               ))}
             </div>
