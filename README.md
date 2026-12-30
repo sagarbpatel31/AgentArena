@@ -18,7 +18,13 @@ With the local servers above running, use `VITE_CONVEX_URL=http://127.0.0.1:3210
 
 Run `npm run judge` with Python 3 installed to compare an independent Python implementation with the TypeScript ledger on 108 combinations. The test suite also ranks all 1,458 two-player paths under each policy.
 
-**Optional Daytona run**. The SDK is installed by `npm ci --prefix cloud`. Once credits are confirmed, set `DAYTONA_API_KEY` in the ignored `cloud/.env.daytona` and run `npm run judge:daytona` from the repo root. This may consume Daytona credits. Only the fixed Python checker is sent to a temporary sandbox with outbound network access blocked. The runner requests deletion even on failure, with one-minute auto-stop and a five-minute lifetime limit. Check the dashboard if cleanup fails. Neither the browser nor CI starts a paid sandbox.
+### Optional Daytona v2 verification
+
+Install the SDK with `npm ci --prefix cloud`. Use a Daytona v2 key with read, write and delete access to sandboxes. Store it as `DAYTONA_API_KEY` in the ignored `cloud/.env.daytona` file. Run `npm run judge:daytona` from the repo root to spend credits on one verification run. Neither the browser nor CI starts a paid sandbox.
+
+The runner executes the fixed Python checker in a temporary `python-3.12-slim` sandbox with outbound traffic blocked. It compares every row with the TypeScript scorer locally. The model and imported traces stay on your machine. The runner waits for deletion even if validation fails. A one-minute idle deadline and a five-minute lifetime provide backup deletion. Check the Daytona dashboard if cleanup fails.
+
+The first live v2 check matched all 108 rows. A separate status lookup confirmed the sandbox was destroyed.
 
 ## Agent lab
 

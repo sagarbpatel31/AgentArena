@@ -34,23 +34,41 @@ export function validate(output) {
 }
 
 export async function checkSandbox(client) {
-  const box = await client.create(
-    {
-      language: 'python',
-      ephemeral: true,
-      autoStopInterval: 1,
-      ttlMinutes: 5,
-      networkBlockAll: true,
-    },
-    { timeout: 60 },
-  )
+  const code = readFileSync(file, 'utf8')
+  let box
   try {
-    // The fixed Python program contains no user input, traces or credentials.
-    const result = await box.process.codeRun(readFileSync(file, 'utf8'), {}, 30)
+    box = await client.create('python-3.12-slim', {
+      persistent: false,
+      waitSeconds: 60,
+      createTimeoutSeconds: 45,
+      networkPolicy: { blockAll: true },
+      lifecyclePolicy: {
+        idleExpirySeconds: 60,
+        onIdleTimeout: 'delete',
+        timeoutSeconds: 300,
+        onTimeout: 'delete',
+      },
+    })
+  } catch (error) {
+    // Daytona can accept a create and report a terminal boot error with its ID.
+    if (error.operation === 'create' && error.sandboxId) {
+      await client.delete(error.sandboxId, { timeoutSeconds: 60 })
+    }
+    throw error
+  }
+  try {
+    // Only the fixed Python checker goes to the sandbox. Never interpolate shell input.
+    const result = await box.exec(
+      { argv: ['python3', '-c', code] },
+      {
+        executionTimeoutSeconds: 30,
+        timeoutSeconds: 45,
+      },
+    )
     if (result.exitCode !== 0) throw Error('Remote judge failed')
-    return validate(result.result)
+    return validate(result.stdout)
   } finally {
-    await box.delete(60, true)
+    await box.delete({ timeoutSeconds: 60 })
   }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -60,15 +78,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         'Set DAYTONA_API_KEY in cloud/.env.daytona before running the remote judge.',
       )
     const daytona = new Daytona({
-      apiKey: process.env.DAYTONA_API_KEY,
+      apiKey: process.env.DAYTONA_API_KEY.trim(),
+      events: { enabled: false },
       otelEnabled: false,
     })
     try {
-      const count = await checkSandbox(daytona.v0)
+      const count = await checkSandbox(daytona.v2)
       console.log('Daytona verified', count, 'results. Sandbox deleted.')
-    } catch {
+    } catch (error) {
+      // Suppress request headers, logs and keys in CLI output.
+      const status = Number.isInteger(error.statusCode)
+        ? ' (HTTP ' + error.statusCode + ')'
+        : ''
       console.error(
-        'Daytona verification or cleanup failed. Check the sandbox dashboard.',
+        'Daytona v2 verification or cleanup failed' +
+          status +
+          '. Check the sandbox dashboard.',
       )
       process.exitCode = 1
     } finally {

@@ -8,16 +8,17 @@
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** none
-- **Partner stack:** convex, mastra
+- **Partner stack:** convex, daytona, mastra
 - **Convex features:** schema, tables, indexes, queries, mutations, scheduling, realtime subscriptions
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-29T03:14:14Z
+- **Last updated:** 2026-12-30T00:09:01Z
 
 ## Partner evidence
 
 - **Convex:** The match viewer subscribes to server-computed scores (`cloud/convex/matches.ts`, `src/MatchBoard.tsx`). Local backend tested with two clients. Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
+- **Daytona:** Build tooling runs an independent Python judge inside a temporary v2 sandbox and compares 108 cases with the TypeScript scorer (`cloud/judge/check.mjs`, `cloud/judge/check.py`, `src/duel.ts`).
 - **Mastra:** Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
 
 ## Log
@@ -42,7 +43,11 @@ Ran Llama locally through Mastra and captured tool decisions for three simulated
 The recorded decisions issued 150 credits. Replaying them with approval checks and duplicate protection issued the approved 110.
 Added interactive decision edits, raw and guarded JSON exports, and regression checks for all 63 paths and Convex room expiry (`src/lab.ts`, `tests/lab.test.ts`, `cloud/tests/rooms.test.mjs`).
 
-### 2026-12-29 - working tree
+### 2026-12-29 - b8ab284
 Tested a three-round model duel on local Ollama through Mastra. Llama and Gemma each scored 2/3 on the stale-approval run and 3/3 with the guard.
 Confirmed live Convex updates in a second browser tab, guarded replay and link revocation. Added automated local integration tests in `tests/duel-live.mjs`.
-Compared 108 results with an independent local Python implementation. Added an optional Daytona sandbox runner in `cloud/judge/check.mjs`. Cloud execution remains unverified.
+Compared 108 results with an independent local Python implementation. Added an optional Daytona sandbox runner in `cloud/judge/check.mjs`. Cloud verification was pending at this point.
+
+### 2026-12-30 - working tree
+Migrated the sandbox runner to Daytona v2 and executed the Python judge on a live sandbox. All 108 results matched the local TypeScript scorer, including the per-order amounts. Confirmed the sandbox reached the destroyed state after deletion.
+Added regression tests for boot failures, process errors, invalid results and cleanup errors (`cloud/tests/judge.test.mjs`).
