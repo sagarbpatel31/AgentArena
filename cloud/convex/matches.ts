@@ -13,6 +13,48 @@ const ttl = 3600000
 const uuid =
   /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
 const capacity = 64
+const voteMs = 20000
+const broadcastTtl = 10 * 60 * 1000
+
+// Only the operator can put a match on the public channel. The operator uses
+// the ordinary room controls after creation. No admin credential goes to a viewer.
+export const beginBroadcast = internalMutation({
+  args: { control },
+  handler: async (ctx, { control }) => {
+    if (!uuid.test(control)) throw Error('Invalid control')
+    const channel = await ctx.db.query('broadcast').unique()
+    if (channel?.active) throw Error('Broadcast already active')
+    const id = await ctx.db.insert('matches', {
+      control,
+      onAir: true,
+      moves: [],
+      recorded: false,
+      expires: Date.now() + broadcastTtl,
+    })
+    if (channel) await ctx.db.patch('broadcast', channel._id, { active: id })
+    else await ctx.db.insert('broadcast', { active: id })
+    await ctx.scheduler.runAfter(broadcastTtl, internal.matches.expire, { id })
+    return { id, voteMs }
+  },
+})
+
+export const channel = query({
+  args: {},
+  handler: async (ctx) => {
+    const channel = await ctx.db.query('broadcast').unique()
+    return { active: channel?.active ?? null, latest: channel?.latest ?? null }
+  },
+})
+
+async function removeRoom(ctx: MutationCtx, room: Doc<'matches'>) {
+  if (room.onAir) {
+    const channel = await ctx.db.query('broadcast').unique()
+    if (channel?.active === room._id)
+      await ctx.db.patch('broadcast', channel._id, { active: undefined })
+  }
+  await ctx.db.delete('matches', room._id)
+}
+
 async function active(ctx: MutationCtx, id: Id<'matches'>, control?: string) {
   const room = await ctx.db.get('matches', id)
   if (
@@ -34,7 +76,11 @@ export const vote = mutation({
   args: { id, token: v.string(), stale: v.boolean() },
   handler: async (ctx, { id, token, stale }) => {
     const room = await active(ctx, id)
-    if (room.moves.length !== 1 || room.locked !== undefined)
+    if (
+      room.moves.length !== 1 ||
+      room.locked !== undefined ||
+      (room.pollEndsAt !== undefined && Date.now() >= room.pollEndsAt)
+    )
       throw Error('Poll closed')
     if (!uuid.test(token)) throw Error('Invalid ballot')
     const ballots = room.ballots ?? []
@@ -56,8 +102,10 @@ export const lock = mutation({
     const room = await active(ctx, id, control)
     if (room.moves.length !== 1) throw Error('Poll closed')
     if (room.locked !== undefined) return room.locked
+    if (room.pollEndsAt !== undefined && Date.now() < room.pollEndsAt)
+      throw Error('Poll still open')
     const { stale, fresh } = poll(room)
-    const locked = stale === fresh ? fallback : stale > fresh
+    const locked = stale === fresh ? room.onAir || fallback : stale > fresh
     await ctx.db.patch('matches', id, { locked })
     return locked
   },
@@ -87,7 +135,27 @@ export const append = mutation({
     score(moves)
     if (moves.length === 2 && room.locked !== (move.round === 'stale'))
       throw Error('Lock the matching quote first')
-    await ctx.db.patch('matches', id, { moves })
+    if (room.onAir && moves.length === 3) {
+      const channel = await ctx.db.query('broadcast').unique()
+      if (channel?.active !== id) throw Error('Broadcast ended')
+      const { stale, fresh } = poll(room)
+      await ctx.db.patch('broadcast', channel._id, {
+        active: undefined,
+        latest: {
+          code: replayCode(moves),
+          started: room._creationTime,
+          finished: Date.now(),
+          stale,
+          fresh,
+        },
+      })
+    }
+    await ctx.db.patch('matches', id, {
+      moves,
+      ...(room.onAir && moves.length === 1
+        ? { pollEndsAt: Date.now() + voteMs }
+        : {}),
+    })
   },
 })
 export const watch = query({
@@ -100,6 +168,7 @@ export const watch = query({
       moves,
       recorded,
       poll: poll(room),
+      pollEndsAt: room.pollEndsAt ?? null,
       raw: score(moves),
       guarded: score(moves, true),
     }
@@ -111,13 +180,14 @@ export const stop = mutation({
     const room = await ctx.db.get('matches', id)
     if (!room) return
     if (room.control !== control) throw Error('Match unavailable')
-    await ctx.db.delete('matches', id)
+    await removeRoom(ctx, room)
   },
 })
 export const expire = internalMutation({
   args: { id },
   handler: async (ctx, { id }) => {
-    if (await ctx.db.get('matches', id)) await ctx.db.delete('matches', id)
+    const room = await ctx.db.get('matches', id)
+    if (room) await removeRoom(ctx, room)
   },
 })
 

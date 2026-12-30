@@ -67,6 +67,21 @@ async function verify(browser) {
         await page.screenshot({ path: folder + '/' + image, fullPage: true })
         rows.push({ condition, code, guarded, credits, amounts, image })
       }
+      if (condition === 'current') {
+        await page.goto(origin + '#live')
+        await page.getByText(/Raw decisions · 2–2 correct/).waitFor()
+        await page.screenshot({ path: folder + '/match.png', fullPage: true })
+        await page.getByRole('button', { name: 'Try current quote' }).click()
+        await page.getByText(/Raw decisions · 3–3 correct/).waitFor()
+        assert.deepEqual(
+          (await page.locator('.vs-events b').allTextContents()).map(Number),
+          [50, 50, 40, 40, 20, 20],
+        )
+        await page.screenshot({ path: folder + '/what-if.png', fullPage: true })
+        await page.getByRole('button', { name: 'Restore original' }).click()
+        await page.getByText(/Raw decisions · 2–2 correct/).waitFor()
+        console.log('Verified quote switch and restore')
+      }
     } finally {
       await page.close()
     }
@@ -82,11 +97,10 @@ async function verify(browser) {
   console.log('Verified four replay views in ' + folder)
 }
 if (remote) {
-  await withAnchor(
-    process.env.ANCHORBROWSER_API_KEY,
-    (url, opts) => chromium.connectOverCDP(url, opts),
-    verify,
-  )
+  const { enableProxy } = await import('../network.mjs')
+  const { connect } = await import('./connect.mjs')
+  enableProxy()
+  await withAnchor(process.env.ANCHORBROWSER_API_KEY, connect, verify)
 } else {
   const browser = await chromium.launch()
   try {

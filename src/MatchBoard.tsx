@@ -36,7 +36,13 @@ const append = makeFunctionReference<'mutation', Host & { move: Move }, null>(
   'matches:append',
 )
 const stop = makeFunctionReference<'mutation', Host, null>('matches:stop')
-function Board({ moves, raw, guarded, recorded }: Snapshot) {
+export function Board({
+  moves,
+  raw,
+  guarded,
+  recorded,
+  source,
+}: Snapshot & { source?: string }) {
   const [protect, setProtect] = useState(false)
   const { rows, leader } = protect ? guarded : raw
   const done = moves.length === 3
@@ -44,11 +50,12 @@ function Board({ moves, raw, guarded, recorded }: Snapshot) {
     <>
       <div className="vs-status">
         <span>
-          {recorded === null
-            ? 'Decision replay'
-            : recorded
-              ? 'Recorded decisions'
-              : 'Local inference'}{' '}
+          {source ??
+            (recorded === null
+              ? 'Decision replay'
+              : recorded
+                ? 'Recorded decisions'
+                : 'Local inference')}{' '}
           · {moves.length}
           /3 rounds
         </span>
@@ -379,7 +386,7 @@ export function MatchViewer({ id }: { id: string }) {
           <Board {...match} />
           {match.moves.length === 0 && <p>Voting opens after round 1.</p>}
           {(match.moves.length === 1 || match.poll.locked !== null) && (
-            <QuotePoll poll={match.poll} id={id} />
+            <QuotePoll poll={match.poll} id={id} endsAt={match.pollEndsAt} />
           )}
           {match.moves.length === 3 && (
             <ReplayLink code={replayCode(match.moves)} />

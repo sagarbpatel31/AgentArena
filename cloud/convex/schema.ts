@@ -42,7 +42,21 @@ export const move = v.object({
 export default defineSchema({
   roomBudget: defineTable({ minute: v.number(), used: v.number() }),
   site: defineTable({ id: v.id('_storage') }),
+  broadcast: defineTable({
+    active: v.optional(v.id('matches')),
+    latest: v.optional(
+      v.object({
+        code: v.string(),
+        started: v.number(),
+        finished: v.number(),
+        stale: v.number(),
+        fresh: v.number(),
+      }),
+    ),
+  }),
   matches: defineTable({
+    onAir: v.optional(v.boolean()),
+    pollEndsAt: v.optional(v.number()),
     control: v.string(),
     expires: v.number(),
     moves: v.array(move),

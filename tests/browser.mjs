@@ -68,6 +68,30 @@ try {
     await page.goto(home + '#challenge=broken')
     await page.getByText('Invalid challenge link').waitFor()
     await navigate('Start a new challenge')
+    await navigate('Watch a match replay')
+    await page.getByText(/Raw decisions · 2–2 correct/).waitFor()
+    await fits()
+    await click('Play match')
+    await click('Pause')
+    await page.getByText(/1\/3 rounds/).waitFor()
+    await click('Round 2')
+    await page.getByText(/2\/3 rounds/).waitFor()
+    await click('Try current quote')
+    await page.getByText(/Raw decisions · 3–3 correct/).waitFor()
+    assert.ok(
+      (
+        await page
+          .getByRole('link', { name: 'Open what-if replay' })
+          .getAttribute('href')
+      ).endsWith('#replay=1f120000'),
+    )
+    await fits()
+    await click('Restore original')
+    await page.getByText(/Raw decisions · 2–2 correct/).waitFor()
+    await click('Guarded replay')
+    await page.getByText(/Guarded replay · 3–3 correct/).waitFor()
+    await fits()
+    await navigate('Play challenge')
     await navigate('Model duel')
     await page
       .getByRole('dialog')

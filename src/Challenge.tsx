@@ -1,3 +1,4 @@
+import { useChannel } from './MatchLive'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Copy,
   FileJson,
   FlaskConical,
+  Radio,
   ReceiptText,
   RotateCcw,
   ShieldCheck,
@@ -39,6 +41,7 @@ const approved = scenarios.refunds.tasks.map((task) => task.units)
 const actors = [CircleUserRound, Bot, Bot]
 export function Challenge({ code }: { code: string | null }) {
   const shared = code === null ? null : readChallenge(code)
+  const channel = useChannel()
   const [choices, setChoices] = useState<Choice[]>(shared ?? [])
   const [show, setShow] = useState(false)
   const [guarded, setGuarded] = useState(false)
@@ -327,10 +330,13 @@ export function Challenge({ code }: { code: string | null }) {
               Llama and Gemma made these decisions in a recorded Mastra run. All
               three players face the same faults.
             </p>
-            <a href="#duel">
-              {import.meta.env.VITE_CONVEX_URL
-                ? 'Host a duel with audience voting'
-                : 'Compare recorded decisions'}{' '}
+            <a href="#live" className="air-link">
+              <Radio />{' '}
+              {channel?.active
+                ? 'Live now · Watch and vote'
+                : channel?.latest
+                  ? 'Watch the latest match'
+                  : 'Watch a match replay'}
               <ArrowUpRight />
             </a>
           </aside>

@@ -258,3 +258,76 @@ test('Convex serves only the active HTML release and replaces it atomically', as
   assert.equal(await response.text(), '<h1>second</h1>')
   assert.equal(await db.run((ctx) => ctx.storage.get(first)), null)
 })
+
+test('broadcast enforces a timed vote and archives only a complete operator match', async () => {
+  const db = createTest()
+  const control = crypto.randomUUID()
+  const channel = () => db.query(api.matches.channel, {})
+  const begin = () => db.mutation(api.matches.beginBroadcast, { control })
+  assert.deepEqual(await channel(), { active: null, latest: null })
+  const { id, voteMs } = await begin()
+  await assert.rejects(begin(), /already active/)
+  assert.deepEqual(await channel(), { active: id, latest: null })
+  const append = (move) =>
+    db.mutation(api.matches.append, { id, control, move })
+  const lock = () =>
+    db.mutation(api.matches.lock, { id, control, fallback: true })
+  const token = crypto.randomUUID()
+  const vote = (stale) => db.mutation(api.matches.vote, { id, token, stale })
+  await append(first)
+  const view = () => db.query(api.matches.watch, { id })
+  assert.equal((await view()).pollEndsAt, Date.now() + voteMs)
+  mock.timers.tick(voteMs - 1)
+  await assert.rejects(lock(), /still open/)
+  await vote(false)
+  const json = JSON.stringify([await view(), await channel()])
+  for (const secret of [control, token]) assert.ok(!json.includes(secret))
+  mock.timers.tick(1)
+  await assert.rejects(vote(true), /closed/)
+  assert.equal(await lock(), false)
+  await assert.rejects(append({ ...second, round: 'stale' }), /matching quote/)
+  await append(second)
+  assert.equal((await channel()).latest, null)
+  await append(last)
+  const archived = await channel()
+  assert.equal(archived.active, null)
+  assert.equal(archived.latest.code, '1f100100')
+  assert.equal(archived.latest.fresh, 1)
+  assert.equal(archived.latest.stale, 0)
+  assert.ok(!JSON.stringify(archived).includes(token))
+  const next = await begin()
+  await db.mutation(api.matches.stop, { id, control })
+  assert.equal((await channel()).active, next.id)
+  await db.mutation(api.matches.stop, { id: next.id, control })
+  const other = await start(db, [first, second, last])
+  await other.publish()
+  assert.deepEqual(await channel(), archived)
+  await other.stop()
+  await begin()
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(3600001))
+  assert.deepEqual(await channel(), archived)
+})
+
+test('empty broadcast polls use a stale quote and a cancelled run leaves no archive', async () => {
+  const db = createTest()
+  const control = crypto.randomUUID()
+  const { id, voteMs } = await db.mutation(api.matches.beginBroadcast, {
+    control,
+  })
+  await db.mutation(api.matches.append, { id, control, move: first })
+  mock.timers.tick(voteMs)
+  assert.equal(
+    await db.mutation(api.matches.lock, { id, control, fallback: false }),
+    true,
+  )
+  await assert.rejects(
+    db.mutation(api.matches.stop, { id, control: crypto.randomUUID() }),
+    /unavailable/,
+  )
+  await db.mutation(api.matches.stop, { id, control })
+  assert.deepEqual(await db.query(api.matches.channel, {}), {
+    active: null,
+    latest: null,
+  })
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(600001))
+})

@@ -2,13 +2,22 @@
 
 AgentArena checks whether a tool-using agent changed the right thing exactly once. Run controlled failures in two simulated workflows, or audit committed actions from a separate application. The default dashboard runs offline. Agent lab also lets a local Llama model make real tool calls against a simulated refund ledger.
 
-## Play the v0.8 challenge
+## Play the v0.9 challenge
 
-[Play against Llama and Gemma](https://polished-fly-694.convex.site/) · [Host a model duel](https://polished-fly-694.convex.site/#duel) · [Simulate failures](https://polished-fly-694.convex.site/#simulator) · [Audit your trace](https://polished-fly-694.convex.site/#audit)
+[Watch the latest match](https://polished-fly-694.convex.site/#live) · [Play against Llama and Gemma](https://polished-fly-694.convex.site/) · [Host a model duel](https://polished-fly-694.convex.site/#duel) · [Simulate failures](https://polished-fly-694.convex.site/#simulator) · [Audit your trace](https://polished-fly-694.convex.site/#audit)
 
 Decide what to do after a refund times out. Each round reveals the recorded model decisions, the resulting credits and the amount approved. All three competitors use the same scoring rules. Finish the challenge to apply guards or copy a link to the decision sequence. These editable links contain only the three choices. The browser recomputes the result. Challenge scores stay out of community standings.
 
 Try [the double refund and stale quote](https://polished-fly-694.convex.site/#challenge=new.cached.cached). Select **Apply guards** to see 200 credits drop to 110. The hosted app uses captured model choices. The simulator and challenge work offline in the downloadable HTML. Convex provides site hosting, live rooms, spectator votes, published standings and benchmark verification.
+
+## Run a live broadcast
+
+1. Open [the channel](https://polished-fly-694.convex.site/#live) on two devices. On your own deployment use its site URL with `#live`. The page follows an active match or shows the last completed one. Offline and first-run builds show a labeled sample.
+2. On the operator machine, install both dependency sets, start Ollama with both models available, and configure the dedicated Convex development deployment below. With the current backend deployed, run `npm run broadcast` from the repository root. For local rehearsals pass the same loopback env file as the deploy command.
+3. After round one the audience has 20 seconds to change the quote. Convex enforces the deadline. A tie or no votes selects the stale quote. The runner sends the winning condition to both models and publishes the next decisions. Keep the terminal open through “Replay verified”.
+4. After the match, select **Guarded replay** to compare write policies. **Try current quote** or **Try stale quote** changes the condition while keeping the decisions fixed. This hypothetical replay runs locally and leaves the archive unchanged.
+
+Only an internal mutation can start the channel. The operator submits six choices from fixed prompts. The server computes scores but cannot attest which models produced the choices. Convex retains the latest completed path, timestamps and aggregate vote counts. Interrupting the runner attempts cleanup and abandoned rooms expire after ten minutes. Viewers never need Ollama, a key or access to the operator’s network.
 
 ## Model duel
 
@@ -46,9 +55,9 @@ Run `npm run judge` with Python 3 installed to compare an independent Python imp
 
 The duel now identifies the exact write changed by the guard. In the stale example each model shows **80 → 40** on R-102. Skipped orders remain missing.
 
-After `npm run build` and `npx playwright install chromium`, use `npm run test:evidence`. The browser opens stale and current replays, toggles the guard, checks each displayed order amount and both totals against fixed expectations, then saves four PNGs and `checks.json` in `test-results/duel`. GitHub Actions runs this in Chromium and uploads the **AgentArena-replays** artifact.
+After `npm run build` and `npx playwright install chromium`, use `npm run test:evidence`. The browser opens stale and current replays, toggles the guard, checks each displayed order amount and both totals against fixed expectations, tests the quote switch and restore, then saves six PNGs and `checks.json` in `test-results/duel`. GitHub Actions runs this in Chromium and uploads the **AgentArena-replays** artifact.
 
-To run the same checks in one paid Anchor Browser session, set `ANCHORBROWSER_API_KEY` in the ignored `cloud/.env.anchor` and explicitly run `npm run test:anchor`. This sends a fresh standalone frontend with the built-in examples to the remote browser through Playwright. It requires no public URL. The runner requests a 0.5-credit limit, a three-minute maximum and a one-minute idle timeout. It requests deletion on exit. If the process is interrupted, check the Anchor dashboard. CI uses local Chromium only. The remote adapter has test-double coverage and awaits a live run.
+To run the same checks in one paid Anchor Browser session, set `ANCHORBROWSER_API_KEY` in the ignored `cloud/.env.anchor` and explicitly run `npm run test:anchor`. This sends a fresh standalone frontend with the built-in examples to the remote browser through Playwright. It requires no public URL. The runner requests a 0.5-credit limit, a three-minute maximum and a one-minute idle timeout. It requests deletion on exit. If the process is interrupted, check the Anchor dashboard. CI uses local Chromium only. The first remote run created and closed a session but failed during the CDP connection. Use CI for verified browser results.
 
 ### Optional Daytona v2 verification
 
@@ -82,7 +91,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v0.8** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v0.9** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulator**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

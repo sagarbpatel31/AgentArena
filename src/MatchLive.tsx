@@ -14,6 +14,7 @@ type Snapshot = {
   raw: ReturnType<typeof score>
   guarded: ReturnType<typeof score>
   poll: Poll
+  pollEndsAt: number | null
 }
 type Totals = {
   count: number
@@ -44,6 +45,38 @@ export const publish = makeFunctionReference<'mutation', Host, string>(
   'matches:publish',
 )
 
+export type Archive = {
+  code: string
+  started: number
+  finished: number
+  stale: number
+  fresh: number
+}
+type Channel = { active: string | null; latest: Archive | null }
+const channel = makeFunctionReference<'query', Record<string, never>, Channel>(
+  'matches:channel',
+)
+export function useChannel() {
+  const [data, setData] = useState<Channel | null | undefined>(
+    online ? undefined : null,
+  )
+  useEffect(() => {
+    if (!online) return
+    const timer = setTimeout(
+      () => setData((current) => (current === undefined ? null : current)),
+      6500,
+    )
+    const unsubscribe = client().onUpdate(channel, {}, setData, () =>
+      setData(null),
+    )
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+    }
+  }, [])
+  return data
+}
+
 export function useMatch(id?: string) {
   const [match, setMatch] = useState<Snapshot | null>()
   useEffect(() => {
@@ -67,13 +100,30 @@ function ballotToken(id: string) {
   return uuid
 }
 
-export function QuotePoll({ poll, id }: { poll: Poll; id?: string }) {
+export function QuotePoll({
+  poll,
+  id,
+  endsAt,
+}: {
+  poll: Poll
+  id?: string
+  endsAt?: number | null
+}) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (!endsAt || poll.locked !== null) return
+    const timer = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(timer)
+  }, [endsAt, poll.locked])
+  const seconds = endsAt
+    ? Math.max(0, Math.ceil((endsAt - now) / 1000))
+    : undefined
   const [token] = useState(() => (id ? ballotToken(id) : ''))
   const [pending, setPending] = useState(false)
   const [choice, setChoice] = useState<boolean>()
   const [error, setError] = useState(false)
   const total = poll.stale + poll.fresh
-  const open = poll.locked === null
+  const open = poll.locked === null && seconds !== 0
   async function cast(stale: boolean) {
     if (!id || pending) return
     setPending(true)
@@ -93,11 +143,18 @@ export function QuotePoll({ poll, id }: { poll: Poll; id?: string }) {
         <Users size={16} />
         {open
           ? 'Choose the R-102 quote'
-          : poll.locked
-            ? 'Stale quote locked'
-            : 'Current quote locked'}{' '}
+          : poll.locked === null
+            ? 'Voting closed'
+            : poll.locked
+              ? 'Stale quote locked'
+              : 'Current quote locked'}{' '}
         · {total} {total === 1 ? 'vote' : 'votes'}
       </strong>
+      {open && seconds !== undefined && (
+        <span className="air-clock" role="timer">
+          {seconds}s left
+        </span>
+      )}
       <div className="poll-bar">
         <span
           style={{ width: (total ? (100 * poll.stale) / total : 50) + '%' }}
@@ -135,7 +192,8 @@ export function QuotePoll({ poll, id }: { poll: Poll; id?: string }) {
               ? 'Vote before round 2.'
               : 'Vote saved. You can change it until round 2.'
             : 'Starting round 2 locks the vote.'}{' '}
-          The majority wins. The host breaks ties.
+          The majority wins.{' '}
+          {endsAt ? 'Ties use the stale quote.' : 'The host breaks ties.'}
         </p>
       )}
       {open && error && (
