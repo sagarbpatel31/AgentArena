@@ -1,10 +1,25 @@
 # AgentArena
 
-AgentArena checks whether a tool-using agent changed the right thing exactly once. Run controlled failures in two simulated workflows, or audit committed actions from a separate application. The default dashboard runs offline. Agent lab also lets a local Llama model make real tool calls against a simulated refund ledger.
+[Open the demo](https://polished-fly-694.convex.site/) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
-## Play the v0.9 challenge
+AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
 
-[Watch the latest match](https://polished-fly-694.convex.site/#live) · [Play against Llama and Gemma](https://polished-fly-694.convex.site/) · [Host a model duel](https://polished-fly-694.convex.site/#duel) · [Simulate failures](https://polished-fly-694.convex.site/#simulator) · [Audit your trace](https://polished-fly-694.convex.site/#audit)
+## The 45-second walkthrough
+
+1. **Find the loss.** On the [refund demo](https://polished-fly-694.convex.site/#demo), open R-101. The first payment succeeded but its reply was lost. A retry sent another 50 credits. On R-102 an old quote added 40 more. Together the workers issued 200 against 110 approved.
+2. **Test recommended fix.** The replay keeps the first successful write and caps each payment at its approval. All three orders match. **Verify on Convex** checks the original and recovered benchmark results for this built-in simulation.
+3. **Try [email delivery](https://polished-fly-694.convex.site/#email).** Four messages went out for four orders, yet one customer got two and another got none. Blocking a retry gets to 3/4. The missing receipt still needs investigation.
+4. **Verify a new run.** Import a second observation with the same expectations to see which tasks improved, regressed or remain broken. Download **Report** for the original evidence, projected changes, ranked trials and optional second observation.
+
+### How it picks a fix
+
+The analysis tests every subset of four controls in commit order. It can reject unapproved tasks or destinations, suppress task retries, reserve each target once and cap quantities at the expected value. It never creates a missing write or increases a quantity. The best policy maximizes correct tasks, then minimizes unplanned actions, excess units, reported issues, number of controls and edits, in that order. A stable policy number breaks remaining ties.
+
+A passing projection only describes this input. An observed rerun is separate evidence. The check assumes an authoritative task list, ordered committed effects and one unit of measure per trace. A real service must enforce its chosen safeguards at commit time. Imported traces stay in browser memory. Downloaded reports contain the IDs you supply.
+
+## Play the challenge
+
+[Watch the latest match](https://polished-fly-694.convex.site/#live) · [Play against Llama and Gemma](https://polished-fly-694.convex.site/#play) · [Host a model duel](https://polished-fly-694.convex.site/#duel) · [Simulate failures](https://polished-fly-694.convex.site/#simulator) · [Audit your trace](https://polished-fly-694.convex.site/#audit)
 
 Decide what to do after a refund times out. Each round reveals the recorded model decisions, the resulting credits and the amount approved. All three competitors use the same scoring rules. Finish the challenge to apply guards or copy a link to the decision sequence. These editable links contain only the three choices. The browser recomputes the result. Challenge scores stay out of community standings.
 
@@ -91,7 +106,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v0.9** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v1.0** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulator**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
@@ -105,13 +120,14 @@ Enable **Agent crash** to stop Echo before its write. Recovery resumes the pendi
 
 ## Test your own workflow
 
-Use **Audit trace** to open or paste a v2 JSON file, or use the CLI with Node 22.19. No package installation is needed for the CLI.
+Use **Test your agent** to open or paste a v2 JSON file, or use the CLI with Node 22.19. No package installation is needed for the CLI.
 
 ```sh
 node scripts/audit.mjs examples/notifications.json
+node --experimental-strip-types scripts/audit.mjs --diagnose examples/llama-refunds.json
 ```
 
-The example intentionally fails. Exit status 0 means all expectations passed, 1 means an audit failed and 2 means invalid input. The command prints a JSON report to standard output for valid files.
+Both examples intentionally fail. With `--diagnose` the report includes projected fixes and all 16 trials. The original run always determines the exit code. Exit status 0 means all expectations passed, 1 means an audit failed and 2 means invalid input. The command prints a JSON report to standard output for valid files.
 
 ```json
 {

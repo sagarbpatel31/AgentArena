@@ -19,6 +19,79 @@ try {
         await page.evaluate(() => document.documentElement.scrollWidth),
         width,
       )
+    const exactText = (name) => page.getByText(name, { exact: true }).waitFor()
+    await exactText('90 excess credits')
+    const totals = async (...numbers) =>
+      assert.deepEqual(
+        (await page.locator('.ia-totals b').allTextContents()).map(Number),
+        numbers,
+      )
+    await totals(200, 110, 90)
+    await fits()
+    await page.locator('.ia-task summary').first().click()
+    await exactText('Repeated task')
+    assert.equal(
+      await page
+        .getByText('Atlas → R-101 · 50 credits', { exact: true })
+        .count(),
+      2,
+    )
+    await click('Test recommended fix')
+    await exactText('All tasks would pass')
+    await totals(110, 110, 0)
+    await fits()
+    const [reportFile] = await Promise.all([
+      page.waitForEvent('download'),
+      click('Report'),
+    ])
+    const report = JSON.parse(await readFile(await reportFile.path(), 'utf8'))
+    assert.equal(report.trials.length, 16)
+    assert.equal(report.baseline.summary.excess, 90)
+    assert.equal(report.selectedReplay.summary.passed, true)
+    await click('Show original')
+    await page.locator('.ia-method summary').click()
+    assert.equal(await page.locator('.ia-table button').count(), 16)
+    await page.locator('.ia-toggles button').first().click()
+    await totals(150, 110, 40)
+    await fits()
+    await page.locator('.ia-method summary').click()
+    await navigate('Llama 3.1')
+    await exactText('40 excess credits')
+    await click('Test recommended fix')
+    await totals(110, 110, 0)
+    await navigate('Email delivery')
+    await click('Test recommended fix')
+    await exactText('Still needs review')
+    await totals(3, 4, 0)
+    await fits()
+    await navigate('Test your agent')
+    await page.getByLabel('Agent trace JSON').fill('not json')
+    await click('Analyze trace')
+    await page.getByRole('alert').waitFor()
+    await click('Fill with example')
+    await click('Analyze trace')
+    await totals(4, 4, 1)
+    await page.locator('.ia-compare summary').click()
+    const next = JSON.parse(
+      await readFile('examples/notifications.json', 'utf8'),
+    )
+    next.effects = next.tasks.map(({ id, targets, units }) => ({
+      task: id,
+      target: targets[0],
+      agent: 'test',
+      units,
+    }))
+    const newRun = page.getByLabel('New run JSON')
+    await newRun.fill(JSON.stringify(next))
+    await click('Compare runs')
+    await exactText('New run · Passed · 4/4 correct')
+    next.tasks[0].units = 2
+    await newRun.fill(JSON.stringify(next))
+    await click('Compare runs')
+    await page.getByRole('alert').waitFor()
+    assert.equal(await page.locator('.ia-actual').count(), 0)
+    await fits()
+    await navigate('Play challenge')
     await page.getByText('The request timed out.').waitFor()
     await fits()
     assert.ok(
@@ -99,7 +172,7 @@ try {
       .waitFor()
     await click('Close')
     await navigate('AgentArena home')
-    await navigate('Simulator')
+    await navigate('Simulate failures')
     await page.getByRole('heading', { name: 'Airline booking' }).waitFor()
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),

@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { benchmark, type Config } from './engine'
 
-export function Verification({ config }: { config: Config }) {
+type Check = { valid: number; excess: number; missing: number }
+export function Verification({
+  config,
+  outcomes,
+}: {
+  config: Config
+  outcomes?: { baseline: Check; recovery: Check }
+}) {
   const url = import.meta.env.VITE_CONVEX_URL
   const [state, setState] = useState<
     'idle' | 'checking' | 'verified' | 'mismatch' | 'offline'
@@ -16,7 +23,12 @@ export function Verification({ config }: { config: Config }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           path: 'benchmarks:verify',
-          args: { scenario:config.scenario??'airline', timeout, stale, crash },
+          args: {
+            scenario: config.scenario ?? 'airline',
+            timeout,
+            stale,
+            crash,
+          },
           format: 'json',
         }),
         signal: AbortSignal.timeout(8000),
@@ -25,11 +37,19 @@ export function Verification({ config }: { config: Config }) {
       const { status, value } = await response.json()
       if (status !== 'success' || !value) throw Error('No results')
       const expected = benchmark(config)
-      const matches = (['baseline', 'recovery'] as const).every((policy) =>
-        Object.entries(expected[policy]).every(
-          ([k, n]) => value[policy]?.[k] === n,
-        ),
-      )
+      const matches = (['baseline', 'recovery'] as const).every((policy) => {
+        // Compare the visible trace results locally. Imported actions never go to Convex.
+        const row = outcomes?.[policy]
+        return (
+          (!row ||
+            (['excess', 'valid', 'missing'] as const).every(
+              (k) => row[k] === value[policy]?.[k],
+            )) &&
+          Object.entries(expected[policy]).every(
+            ([k, n]) => value[policy]?.[k] === n,
+          )
+        )
+      })
       setState(matches ? 'verified' : 'mismatch')
     } catch {
       setState('offline')

@@ -1,3 +1,4 @@
+import { Inspector } from './Inspector'
 import { BroadcastPage } from './Broadcast'
 import {Broadcast, Spectator, Diagnosis} from './Live'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -574,6 +575,7 @@ function Route() {
   if (params.has('replay')) return <ReplayViewer code={params.get('replay')!}/>
   if (params.has('match')) return <MatchViewer id={params.get('match')!}/>
   if (params.has('watch')) return <Spectator id={params.get('watch')!}/>
+  if (['','demo','email','llama','inspect'].includes(hash)) return <Inspector route={hash}/>
   if (hash === 'live') return <BroadcastPage/>
   if (hash === 'simulator') return <App/>
   if (Object.hasOwn(shortcuts, hash)) return <App start={hash as keyof typeof shortcuts}/>

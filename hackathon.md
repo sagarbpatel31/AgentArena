@@ -2,7 +2,7 @@
 
 - **Project:** AgentArena
 - **Event:** Build Break
-- **What it does:** Tests simulated workflows, compares local Llama and Gemma refund decisions under two write policies and audits external agent traces.
+- **What it does:** Checks committed agent actions, tests 16 combinations of safeguards and compares reruns for regressions.
 - **Live app:** https://polished-fly-694.convex.site/
 - **Repo:** https://github.com/sagarbpatel31/AgentArena
 - **Frontend:** Convex static hosting
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-30T02:35:29Z
+- **Last updated:** 2026-12-30T08:59:04Z
 
 ## Partner evidence
 
@@ -66,6 +66,10 @@ Fixed the replay test to open an independent browser context. Covered Anchor ses
 Deployed AgentArena to a Convex development deployment and verified the public site, simulator recovery, eight concurrent votes, a changed ballot, a 5–3 lock and room cleanup. Test runs stay out of the standings.
 Added a three-round challenge against recorded Llama and Gemma decisions, shareable scorecards and guarded comparisons. Tested all 27 player paths under both policies (`src/Challenge.tsx`, `src/contest.ts`, `tests/contest.test.ts`).
 
-### 2026-12-30 - working tree
+### 2026-12-30 - 42dd979
 Deployed v0.9 with a stable spectator channel, server-enforced 20-second voting and a replay that can swap the quote while preserving all six choices. A local 2–1 vote chose the current quote and saved path `1f120000` (`cloud/broadcast.mjs`, `src/Broadcast.tsx`).
 Verified all 16 public benchmark pairs, concurrent ballots and revocation. Ran both local models on the stale quote. Both issued 150 credits and guarded replay brought each down to 110.
+
+### 2026-12-30 - working tree
+Added a v1.0 walkthrough, policy search and per-task comparison for imported runs (`src/Inspector.tsx`, `src/diagnosis.ts`). The notification replay leaves the missing receipt unresolved. The CLI keeps the original failure status even when a replay passes.
+Checked all 27 challenge paths against 16 policies, compared the refund fix with simulator recovery and tested up to 2,000 committed actions (`tests/diagnosis.test.ts`). Added a Convex comparison for the displayed refund metrics (`src/Verification.tsx`).
