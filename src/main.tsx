@@ -42,6 +42,7 @@ import { Verification } from './Verification'
 import { canChange } from './engine'
 import './style.css'
 import {Duel,MatchViewer,ReplayViewer} from './MatchBoard'
+import { Brand, Challenge } from './Challenge'
 import { AgentLab } from './AgentLab'
 import { TraceAudit } from './TraceAudit'
 import { scenarios, type ScenarioId } from './scenarios'
@@ -131,14 +132,15 @@ function Toggle({
   )
 }
 
-function App() {
+const shortcuts = { duel:'Model duel', audit:'Audit trace',lab:'Agent lab' } as const
+function App({start}:{start?:keyof typeof shortcuts}) {
   const [config, setConfig] = useState(initial)
   const [time, setTime] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [runs, setRuns] = useState(readRuns)
   const [temporary, setTemporary] = useState(false)
-  const [modal, setModal] = useState<'Guide' | 'Run history' | 'Audit trace' | 'Agent lab' | 'Model duel' | null>(null)
+  const [modal, setModal] = useState<'Guide' | 'Run history' | 'Audit trace' | 'Agent lab' | 'Model duel' | null>(start ? shortcuts[start] : null)
   const [filter, setFilter] = useState('All events')
   const dialog = useRef<HTMLDialogElement>(null)
   const saved = useRef(false)
@@ -228,15 +230,7 @@ function App() {
     <>
       <nav>
         <div className="wrap">
-          <div className="brand">
-            <svg viewBox="0 0 38 36" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M0 32 16 3h7L7 32zm12 0L25 9l13 23h-8l-5-10-5 10z"
-              />
-            </svg>
-            AgentArena
-          </div>
+          <Brand/>
           <button
             className="navlink current"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -476,7 +470,10 @@ function App() {
         <dialog
           className={modal==='Agent lab'||modal==='Model duel'?'lab-dialog':undefined}
           ref={dialog}
-          onClose={() => setModal(null)}
+          onClose={() => {
+            setModal(null)
+            if (start) history.replaceState(null, '', '#simulator')
+          }}
           onClick={(e) => {
             if (e.target === e.currentTarget) dialog.current?.close()
           }}
@@ -570,7 +567,21 @@ function App() {
     </>
   )
 }
-const replayId=new URLSearchParams(location.hash.slice(1)).get('replay')
-const matchId=new URLSearchParams(location.hash.slice(1)).get('match')
-const viewerId=new URLSearchParams(location.hash.slice(1)).get('watch')
-createRoot(document.getElementById('root')!).render(replayId!==null?<ReplayViewer code={replayId}/>:matchId?<MatchViewer id={matchId}/>:viewerId?<Spectator id={viewerId}/>:<App />)
+function Route() {
+  const hash = location.hash.slice(1)
+  const params = new URLSearchParams(hash)
+  if (params.has('replay')) return <ReplayViewer code={params.get('replay')!}/>
+  if (params.has('match')) return <MatchViewer id={params.get('match')!}/>
+  if (params.has('watch')) return <Spectator id={params.get('watch')!}/>
+  if (hash === 'simulator') return <App/>
+  if (Object.hasOwn(shortcuts, hash)) return <App start={hash as keyof typeof shortcuts}/>
+  return <Challenge code={params.get('challenge')}/>
+}
+
+const root = createRoot(document.getElementById('root')!)
+function renderRoute() {
+  root.render(<Route key={location.hash}/>)
+  window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',renderRoute)
+renderRoute()

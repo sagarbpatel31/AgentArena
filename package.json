@@ -1,6 +1,6 @@
 {
   "name": "agentarena",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,7 +17,8 @@
     "test:live": "node tests/live.mjs && node --experimental-strip-types tests/duel-live.mjs",
     "deploy:demo": "node scripts/deploy-demo.mjs",
     "test:evidence": "node cloud/browser/evidence.mjs",
-    "test:anchor": "VITE_CONVEX_URL= npm run build && node --env-file-if-exists=cloud/.env.anchor cloud/browser/evidence.mjs --anchor"
+    "test:anchor": "VITE_CONVEX_URL= npm run build && node --env-file-if-exists=cloud/.env.anchor cloud/browser/evidence.mjs --anchor",
+    "test:cloud": "node --experimental-strip-types cloud/check-demo.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",

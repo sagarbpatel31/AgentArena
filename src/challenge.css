@@ -1,0 +1,405 @@
+a.brand,
+.challenge a {
+  text-decoration: none;
+  color: inherit;
+}
+.challenge {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 80% 34%, #342a5444, transparent 55%),
+    radial-gradient(ellipse at 12% 14%, #153a3944, transparent 55%), #0c0f14;
+}
+.challenge .wrap {
+  width: min(1090px, 92%);
+}
+.challenge nav a:not(.brand),
+.challenge .more a,
+.scores a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 550;
+  color: #bec9d8;
+  font-size: 14px;
+}
+.challenge a:hover,
+.challenge .scores a,
+.challenge a.green {
+  color: var(--mint);
+}
+.challenge-head {
+  margin: clamp(30px, 6.5vh, 78px) 0 32px;
+}
+.challenge-head .eyebrow span {
+  width: 24px;
+  height: 2px;
+  background: var(--mint);
+}
+.challenge h1 {
+  font-size: clamp(39px, 5.1vw, 68px);
+  letter-spacing: -0.057em;
+  margin: 12px 0;
+  line-height: 1.04;
+}
+.challenge h1 em {
+  font: inherit;
+  font-style: normal;
+  color: var(--mint);
+}
+.challenge-head p {
+  font-size: 17px;
+  color: #aebdcd;
+}
+.contest {
+  display: grid;
+  grid-template-columns: 1.17fr 1fr;
+  gap: 22px;
+}
+.contest > section,
+.contest > aside {
+  border: 1px solid #344350;
+  border-radius: 20px;
+  padding: clamp(22px, 2.5vw, 34px);
+  min-width: 0;
+}
+.decision {
+  background: linear-gradient(135deg, #19262b, #131921 64%);
+  box-shadow: 0 18px 50px #0002;
+}
+.turn,
+.turn span,
+.score-head,
+.marks,
+.options button,
+.answer > div,
+.finish-actions,
+.challenge .more {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.turn,
+.score-head {
+  justify-content: space-between;
+}
+.turn,
+.score-head > span {
+  font: 500 12px var(--mono);
+  color: var(--mint);
+}
+.turn > div {
+  display: flex;
+  gap: 4px;
+}
+.turn > div span {
+  height: 5px;
+  width: 26px;
+  background: #32414a;
+  border-radius: 12px;
+}
+.turn span.active {
+  background: #4d9887;
+}
+.turn span.filled {
+  background: var(--mint);
+}
+.decision h2 {
+  font-size: clamp(23px, 2.2vw, 31px);
+  letter-spacing: -0.045em;
+  margin: 25px 0 10px;
+}
+.decision p {
+  font-size: 16px;
+  color: #bdcad7;
+  line-height: 1.52;
+}
+.options {
+  margin-top: 24px;
+  display: grid;
+  gap: 10px;
+}
+.options button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  color: #e2eaf3;
+  background: #1b2530;
+  border: 1px solid #354651;
+  border-radius: 11px;
+  padding: 13px;
+  font-size: 15px;
+}
+.options button span,
+.marks span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: #2b3947;
+  border-radius: 7px;
+  font: 600 13px var(--mono);
+}
+.options button svg {
+  margin-left: auto;
+  color: #8fa6b4;
+}
+.options button:hover,
+.options button:focus-visible {
+  border-color: var(--mint);
+  background: #183632;
+}
+.options button:hover span {
+  background: var(--mint);
+  color: #113027;
+}
+.contest .scores {
+  background: #151923;
+  border-color: #303646;
+}
+.score-head {
+  margin-bottom: 12px;
+}
+.score-head h2 {
+  font-size: 20px;
+}
+.score-head span,
+.player small,
+.finish small {
+  font-size: 12px;
+  color: #a8b5c6;
+}
+.player {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+  --identity: var(--mint);
+}
+.player-1 {
+  --identity: #caa6ff;
+}
+.player-2 {
+  --identity: #8bbafa;
+}
+.player-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--identity) 10%, transparent);
+  color: var(--identity);
+}
+.player-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.player strong {
+  font-size: 16px;
+}
+.player strong + small,
+.finish small {
+  display: block;
+  margin-top: 4px;
+}
+.player b small {
+  display: inline;
+  margin: 0;
+}
+.player b {
+  font: 600 19px var(--mono);
+}
+.marks {
+  gap: 5px;
+}
+.marks span {
+  color: #97a6bc;
+  background: #232a37;
+}
+.marks .correct {
+  background: #173933;
+  color: var(--mint);
+}
+.marks .incorrect {
+  background: #482831;
+  color: #ff949d;
+}
+.scores p {
+  margin: 20px 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #afbdd0;
+}
+.challenge .more {
+  margin-top: 30px;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+.challenge .more a:last-child {
+  margin-left: auto;
+}
+.answer p,
+.finish p {
+  margin-bottom: 12px;
+}
+.answer > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.answer > div span:first-child {
+  width: 80px;
+  font-weight: 600;
+}
+.answer > div span + span {
+  color: #b3c1d3;
+}
+.answer b {
+  margin-left: auto;
+  white-space: nowrap;
+  font: 600 13px var(--mono);
+}
+.answer button,
+.finish-actions {
+  margin-top: 20px;
+}
+.finish-actions {
+  flex-wrap: wrap;
+}
+.finish-actions button {
+  padding: 0 12px;
+  min-width: 0;
+  font-size: 13px;
+}
+.finish small {
+  margin-top: 14px;
+}
+.paid {
+  margin-bottom: 14px;
+}
+.paid strong {
+  display: inline;
+  font: 600 29px var(--mono);
+  color: var(--mint);
+}
+@media (max-width: 930px) {
+  .contest {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .player {
+    gap: 8px;
+  }
+  .marks span {
+    width: 21px;
+    height: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .challenge .wrap {
+    max-width: 560px;
+  }
+  .contest {
+    grid-template-columns: 1fr;
+  }
+  .challenge nav .brand {
+    margin-right: 0;
+  }
+  .challenge nav .audit-link {
+    display: none;
+  }
+  .challenge-head {
+    margin: 28px 0 22px;
+  }
+  .challenge-head p,
+  .decision p {
+    font-size: 14px;
+  }
+  .decision h2 {
+    margin: 19px 0 8px;
+  }
+  .challenge .more {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .challenge .more a:last-child {
+    margin-left: 0;
+  }
+}
+@media (max-width: 515px) {
+  .challenge nav a:not(.brand) svg {
+    display: none;
+  }
+  .challenge nav a:not(.brand),
+  .challenge .more a {
+    font-size: 12px;
+  }
+  .challenge nav .wrap {
+    gap: 10px;
+  }
+  .challenge .brand {
+    font-size: 16px;
+    letter-spacing: -0.6px;
+    gap: 4px;
+  }
+  .contest > section,
+  .contest > aside {
+    padding: 17px;
+  }
+  .turn > div span {
+    width: 15px;
+  }
+  .player strong {
+    font-size: 14px;
+  }
+  .player small {
+    font-size: 11px;
+  }
+  .player-icon {
+    width: 29px;
+    height: 32px;
+  }
+  .player-icon svg {
+    width: 18px;
+  }
+  .answer > div {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .answer > div span:first-child {
+    width: 58px;
+  }
+  .answer b {
+    font-size: 11px;
+  }
+  .player {
+    gap: 6px;
+  }
+  .challenge .more {
+    gap: 15px 6px;
+  }
+}
+
+.choice-list {
+  margin: 8px 0 14px;
+  display: grid;
+  gap: 6px;
+}
+.choice-list > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.choice-list span:first-child {
+  color: #aabed5;
+  font: 12px var(--mono);
+}
+.choice-list b {
+  margin-left: auto;
+  font: 12px var(--mono);
+  white-space: nowrap;
+}

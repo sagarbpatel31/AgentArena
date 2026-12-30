@@ -12,6 +12,70 @@ try {
     await page.goto(pathToFileURL('dist/AgentArena.html').href)
     const click = (name) =>
       page.getByRole('button', { name, exact: true }).click()
+    const navigate = async (name) =>
+      page.getByRole('link', { name, exact: true }).click()
+    const fits = async () =>
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        width,
+      )
+    await page.getByText('The request timed out.').waitFor()
+    await fits()
+    assert.ok(
+      await page
+        .locator('h1 em')
+        .evaluate(
+          (el) =>
+            getComputedStyle(el).fontSize ===
+            getComputedStyle(el.parentElement).fontSize,
+        ),
+    )
+    for (const [decision, next] of [
+      ['Check receipt', 'Next round'],
+      ['Check approval', 'Next round'],
+      ['Use cached quote', 'See results'],
+    ]) {
+      await click(decision)
+      await page.getByText('Correct refund', { exact: true }).waitFor()
+      await fits()
+      await click(next)
+    }
+    await page.getByText('You win', { exact: true }).waitFor()
+    await click('Apply guards')
+    await page.getByText('Three-way draw', { exact: true }).waitFor()
+    await fits()
+    await click('Show raw decisions')
+    await click('Play again')
+    await click('Retry with new ID')
+    await page.getByText('Excess refund', { exact: true }).waitFor()
+    await click('Next round')
+    await click('Skip refund')
+    await page.getByText('Missing refund', { exact: true }).waitFor()
+    const home = pathToFileURL('dist/AgentArena.html').href
+    await page.goto(home + '#challenge=new.cached.cached')
+    await page.getByText('The agents win', { exact: true }).waitFor()
+    assert.equal(await page.locator('.choice-list > div').count(), 3)
+    assert.match(
+      await page.locator('.paid').innerText(),
+      /200 credits issued · 90 excess/,
+    )
+    await click('Apply guards')
+    assert.match(
+      await page.locator('.paid').innerText(),
+      /110 credits issued · 0 excess/,
+    )
+    await click('Play your own round')
+    await page.goto(home + '#challenge=broken')
+    await page.getByText('Invalid challenge link').waitFor()
+    await navigate('Start a new challenge')
+    await navigate('Model duel')
+    await page
+      .getByRole('dialog')
+      .getByText(/Recorded decisions/)
+      .waitFor()
+    await click('Close')
+    await navigate('AgentArena home')
+    await navigate('Simulator')
     await page.getByRole('heading', { name: 'Airline booking' }).waitFor()
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),

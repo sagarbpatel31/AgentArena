@@ -16,6 +16,9 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "convex-test": "^0.0.76",
-    "typescript": "^5.9.3"
+    "https-proxy-agent": "5.0.1",
+    "typescript": "^5.9.3",
+    "undici": "6.29.2",
+    "ws": "8.23.1"
   }
 }

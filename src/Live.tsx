@@ -158,7 +158,7 @@ export function Spectator({ id }: { id: string }) {
     )
     return () => cancel()
   }, [id])
-  const home = location.href.split('#')[0]
+  const home = location.href.split('#')[0] + '#simulator'
   if (!screen)
     return (
       <main className="wrap">

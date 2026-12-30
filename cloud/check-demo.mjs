@@ -1,0 +1,171 @@
+// Public API only. This test never reads a deploy key or publishes scores.
+import assert from 'node:assert/strict'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { ConvexClient, ConvexHttpClient } from 'convex/browser'
+import makeAgent from 'https-proxy-agent'
+import WS from 'ws'
+import { benchmark, simulate } from '../src/engine.ts'
+import { readReplay, score } from '../src/duel.ts'
+import { enableProxy } from './network.mjs'
+
+const url = process.argv[2]
+if (!/^https:\/\/[a-z0-9-]+\.convex\.cloud$/.test(url ?? ''))
+  throw Error('Pass your demo deployment URL as the only argument')
+enableProxy()
+const site = url.replace(/\.cloud$/, '.site')
+const home = await fetch(site, {
+  redirect: 'error',
+  signal: AbortSignal.timeout(30000),
+})
+assert.equal(home.status, 200)
+assert.match(home.headers.get('content-type') ?? '', /^text\/html/)
+const html = await home.text()
+assert.ok(html.includes(url) && html.includes('AgentArena'))
+assert.ok(!html.includes('name="agent-lab" content="local"'))
+console.log('Public site and frontend target verified')
+const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY
+const agent = proxy ? makeAgent(proxy) : undefined
+class Socket extends WS {
+  constructor(address) {
+    super(address, { agent, handshakeTimeout: 18000 })
+  }
+}
+const http = () =>
+  new ConvexHttpClient(url, {
+    logger: false,
+    fetch: (url, init) =>
+      fetch(url, { ...init, signal: AbortSignal.timeout(30000) }),
+  })
+const host = http()
+const viewers = Array.from({ length: 8 }, http)
+for (const scenario of ['airline', 'refunds']) {
+  await Promise.all(
+    viewers.map(async (client, i) => {
+      const plan = {
+        scenario,
+        timeout: !!(i & 1),
+        stale: !!(i & 2),
+        crash: !!(i & 4),
+      }
+      const pair = await client.mutation('benchmarks:verify', plan)
+      assert.deepEqual(pair, benchmark(plan))
+      assert.equal(pair.recovery.valid, 3)
+    }),
+  )
+  console.log(scenario, 'all 8 fault combinations verified')
+}
+const watcher = new ConvexClient(url, {
+  webSocketConstructor: Socket,
+  logger: false,
+})
+async function withRoom(kind, initial, check) {
+  const control = crypto.randomUUID()
+  const id = await host.mutation(kind + ':create', { control, ...initial })
+  let current, failed
+  const watch = watcher.onUpdate(
+    kind + ':watch',
+    { id },
+    (data) => {
+      current = data
+    },
+    (e) => {
+      failed = e
+    },
+  )
+  async function until(ok) {
+    const end = Date.now() + 25000
+    while (Date.now() < end) {
+      if (failed) throw failed
+      if (ok(current)) {
+        assert.ok(!JSON.stringify(current).includes(control))
+        return current
+      }
+      await sleep(50)
+    }
+    throw Error('WebSocket update timed out for ' + kind)
+  }
+  try {
+    await until((data) => !!data)
+    await check({ id, control }, until)
+  } finally {
+    try {
+      await host.mutation(kind + ':stop', { id, control })
+      await until((data) => data === null)
+      console.log(kind, 'revocation verified')
+    } finally {
+      watch()
+    }
+  }
+}
+try {
+  const config = {
+    scenario: 'refunds',
+    timeout: true,
+    stale: true,
+    crash: false,
+    recovery: false,
+  }
+  await withRoom(
+    'rooms',
+    { state: { config, index: 1, playing: false } },
+    async (room, until) => {
+      for (const recovery of [false, true]) {
+        const plan = { ...config, recovery }
+        const index = simulate(plan).length - 1
+        await host.mutation('rooms:publish', {
+          ...room,
+          state: { config: plan, index, playing: false },
+        })
+        const data = await until(
+          (row) => row?.index === index && row.config.recovery === recovery,
+        )
+        assert.equal(data.score.excess, recovery ? 0 : 90)
+        assert.equal(data.score.valid, recovery ? 3 : 1)
+      }
+      console.log('Simulator baseline and recovery updates verified')
+    },
+  )
+  await withRoom(
+    'matches',
+    { recorded: true, moves: [] },
+    async (room, until) => {
+      const { id } = room
+      const moves = readReplay('1s120000')
+      const append = (move) =>
+        host.mutation('matches:append', { ...room, move })
+      await append(moves[0])
+      await until((data) => data?.moves.length === 1)
+      const tokens = viewers.map(() => crypto.randomUUID())
+      const vote = (i, stale) =>
+        viewers[i].mutation('matches:vote', { id, token: tokens[i], stale })
+      await Promise.all(viewers.map((_, i) => vote(i, i < 4)))
+      await until((data) => data?.poll.stale === 4 && data.poll.fresh === 4)
+      await vote(4, true)
+      const data = await until(
+        (row) => row?.poll.stale === 5 && row.poll.fresh === 3,
+      )
+      for (const token of tokens)
+        assert.ok(!JSON.stringify(data).includes(token))
+      const locked = await host.mutation('matches:lock', {
+        ...room,
+        fallback: false,
+      })
+      assert.equal(locked, true)
+      await until((data) => data?.poll.locked === true)
+      await append(moves[1])
+      await append(moves[2])
+      const final = await until((row) => row?.moves.length === 3)
+      for (const guarded of [false, true]) {
+        const report = final[guarded ? 'guarded' : 'raw']
+        assert.deepEqual(report, score(moves, guarded))
+        for (const row of report.rows)
+          assert.equal(row.total, guarded ? 110 : 150)
+      }
+      console.log(
+        'Eight ballots, vote replacement, majority lock and replay scores verified',
+      )
+    },
+  )
+} finally {
+  await watcher.close()
+}

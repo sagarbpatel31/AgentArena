@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
 import { parseEnv } from 'node:util'
 import { resolve } from 'node:path'
+import { enableProxy } from '../cloud/network.mjs'
 
 const file = resolve(process.argv[2] || 'cloud/.env.convex')
 if (!existsSync(file))
@@ -22,7 +23,14 @@ if (
 )
   throw Error('Use a dedicated dev deployment key or loopback server only.')
 const target = local || 'https://' + dev[1] + '.convex.cloud'
+if (!local) enableProxy()
 const cliEnv = {
+  ...(!local && {
+    HTTPS_PROXY: process.env.HTTPS_PROXY,
+    HTTP_PROXY: process.env.HTTP_PROXY,
+    NO_PROXY: process.env.NO_PROXY,
+    NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS,
+  }),
   PATH: process.env.PATH,
   HOME: process.env.HOME,
   CI: 'true',
@@ -55,6 +63,8 @@ execFileSync('npm', ['run', 'build'], {
   },
 })
 const page = readFileSync('dist/AgentArena.html', 'utf8')
+if (deployKey && page.includes(deployKey))
+  throw Error('Unexpected credentials in build')
 if (!page.includes(target) || Buffer.byteLength(page) > 1_000_000)
   throw Error('Unexpected frontend build')
 convex(['deploy', '--yes', '--typecheck', 'enable', '--env-file', file])
