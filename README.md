@@ -2,7 +2,7 @@
 
 AgentArena checks whether a tool-using agent changed the right thing exactly once. Run controlled failures in two simulated workflows, or audit committed actions from a separate application. The default dashboard runs offline. Agent lab also lets a local Llama model make real tool calls against a simulated refund ledger.
 
-## Model duel in v0.5
+## Model duel in v0.6
 
 Open **Model duel** and play three rounds. Llama 3.1 8B and Gemma 3 4B receive the same prompts. Each round uses a fresh Mastra agent and a validated choice. The models start with a committed 50-credit refund whose reply went missing. Llama reused the request ID and Gemma checked the receipt in the recorded run. Both then trusted the stale 80-credit quote for an approval of 40. Each scored 2/3 with 40 excess credits.
 
@@ -10,7 +10,20 @@ After round one, uncheck **Inject stale approval** to run the second order with 
 
 - Offline builds use recorded model choices from `examples/duel.json`, including the fresh-quote alternative. To recapture, run `MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/lab/capture.ts > capture.json`.
 - For inference, follow the local setup below with both `llama3.1:8b` and `gemma3:4b` available in Ollama. Each round sends two sequential requests. If either fails, retry the round. The single-model Agent lab still uses native Mastra tools.
-- With Convex running, use `VITE_CONVEX_URL=http://127.0.0.1:3210 npm run lab`. Click **Share match** and open **Watch match** in another tab. A one-hour read-only link follows this match. Viewers can toggle guarded replay independently. Use **End sharing** to revoke access before closing the dialog. Convex validates the sequence and recomputes both scores. The host supplies the source label and decisions, so this is a per-match comparison without verified model identity or a global ranking. Loopback links work on this machine only.
+### Let the audience choose the fault
+
+1. With Convex running, use `VITE_CONVEX_URL=http://127.0.0.1:3210 npm run lab` or use the hosted build with recorded choices. Click **Share match** and open **Watch match** in another tab.
+2. After round one, spectators choose an 80-credit stale quote or a current 40-credit quote. The host starts round two to lock the majority. Ties and empty polls use the host checkbox. A cancelled round keeps the locked result for retries.
+3. Finish the duel and compare **Guarded replay**. Each viewer can toggle independently. **Open replay** reconstructs the match from the quote and six choices in the URL fragment. Replay links work after room expiry wherever the same build is accessible. A local file link works only on machines with that file at the same path.
+4. **Publish result** optionally saves the path in **Community standings**. Raw wins determine order. The table also compares correct orders before and after guards. Repeated paths count once per source group. Recorded and host-reported runs are separate. Both the choices and source are supplied by the host, so these standings describe the published examples and cannot establish model identity or real-world win rates.
+
+Use **End sharing** to revoke the room. Published paths and links already copied remain usable. Each room expires after one hour and caps voting at 64 changeable browser tokens. Clearing storage or using another browser can create another token. There is no voter sign-in. Convex recomputes all scores and keeps ballot tokens and host controls out of subscriptions.
+
+### Serve the demo from Convex
+
+Use a dedicated empty development deployment. Put its dev deploy key in the ignored `cloud/.env.convex` as `CONVEX_DEPLOY_KEY`. Run `npm run deploy:demo` from the repo root after installing both dependency sets. This **publishes** the backend and recorded frontend to that deployment. Use the printed site URL on both devices. To rehearse against a loopback backend, pass `npm run deploy:demo -- /path/to/local.env` with `CONVEX_SELF_HOSTED_URL` and `CONVEX_SELF_HOSTED_ADMIN_KEY`.
+
+The script builds the standalone page using the public deployment URL, deploys functions, uploads HTML to Convex storage via an internal mutation and verifies the returned page byte for byte. The HTTP action serves only the active build at the root. Site publishing is separate from normal builds and CI. Local Ollama, the Node lab endpoints, Daytona keys and imported traces stay off the hosted site.
 
 ### Test the integrations
 
@@ -50,7 +63,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v0.5** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v0.6** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
@@ -121,7 +134,7 @@ VITE_CONVEX_URL=http://127.0.0.1:3210 npm run dev
 
 Choose **Share live**, then **Watch in a new tab**. Select Refunds and run the baseline. The viewer subscribes to the server-computed event, ledger and score. Change faults or replay recovery to see both tabs update. The owner can end the room. Anyone with its viewer link can watch until the room ends or expires after one hour. Refreshing the host drops its in-memory control key. Local URLs work on the same computer. Sharing across devices needs a hosted frontend and Convex deployment.
 
-The client publishes the built-in scenario settings, playback status and event index. Convex calculates the result rather than accepting client-supplied scores. Imported traces remain in the browser. **Verify on Convex** checks both policies against the cached server benchmark. Before public hosting, add room-creation quotas and production access controls.
+The client publishes the built-in scenario settings, playback status and event index. Convex computes the result from those inputs. Imported traces remain in the browser. **Verify on Convex** checks both policies against the cached server benchmark. The demo permits 30 new rooms per clock minute across both modes. Add authentication and per-user controls before production use.
 
 ## How the diagnosis works
 

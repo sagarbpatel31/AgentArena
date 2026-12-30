@@ -49,6 +49,20 @@ try {
   await until(() => current?.moves.length === 0)
   assert.ok(!JSON.stringify(current).includes(control))
   for (const round of ['timeout', 'stale', 'final']) {
+    if (round === 'stale') {
+      const token = crypto.randomUUID()
+      await viewer.mutation('matches:vote', { id, token, stale: false })
+      await until(() => current?.poll.fresh === 1)
+      await viewer.mutation('matches:vote', { id, token, stale: true })
+      await until(() => current?.poll.stale === 1 && current.poll.fresh === 0)
+      assert.ok(!JSON.stringify(current).includes(token))
+      assert.equal(
+        await host.mutation('matches:lock', { id, control, fallback: false }),
+        true,
+      )
+      await until(() => current?.poll.locked === true)
+      console.log('Spectator changed vote and overrode host fallback')
+    }
     const move = await (await post('match/' + round)).json()
     assert.equal(move.round, round)
     await host.mutation('matches:append', { id, control, move })

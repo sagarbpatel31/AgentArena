@@ -41,7 +41,7 @@ import {
 import { Verification } from './Verification'
 import { canChange } from './engine'
 import './style.css'
-import {Duel,MatchViewer} from './MatchBoard'
+import {Duel,MatchViewer,ReplayViewer} from './MatchBoard'
 import { AgentLab } from './AgentLab'
 import { TraceAudit } from './TraceAudit'
 import { scenarios, type ScenarioId } from './scenarios'
@@ -570,6 +570,7 @@ function App() {
     </>
   )
 }
+const replayId=new URLSearchParams(location.hash.slice(1)).get('replay')
 const matchId=new URLSearchParams(location.hash.slice(1)).get('match')
 const viewerId=new URLSearchParams(location.hash.slice(1)).get('watch')
-createRoot(document.getElementById('root')!).render(matchId?<MatchViewer id={matchId}/>:viewerId?<Spectator id={viewerId}/>:<App />)
+createRoot(document.getElementById('root')!).render(replayId!==null?<ReplayViewer code={replayId}/>:matchId?<MatchViewer id={matchId}/>:viewerId?<Spectator id={viewerId}/>:<App />)

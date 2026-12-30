@@ -9,8 +9,11 @@
  */
 
 import type * as benchmarks from "../benchmarks.js";
+import type * as http from "../http.js";
 import type * as matches from "../matches.js";
+import type * as quota from "../quota.js";
 import type * as rooms from "../rooms.js";
+import type * as site from "../site.js";
 
 import type {
   ApiFromModules,
@@ -20,8 +23,11 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   benchmarks: typeof benchmarks;
+  http: typeof http;
   matches: typeof matches;
+  quota: typeof quota;
   rooms: typeof rooms;
+  site: typeof site;
 }>;
 
 /**

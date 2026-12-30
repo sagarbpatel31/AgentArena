@@ -104,6 +104,24 @@ try {
     await click('Guarded replay')
     await dialog.getByText(/Guarded replay · 3–3 correct/).waitFor()
     assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    const href = await dialog
+      .getByRole('link', { name: 'Open replay' })
+      .getAttribute('href')
+    assert.ok(href.endsWith('#replay=1s120000'))
+    const replay = await page.context().newPage()
+    await replay.goto(href)
+    await replay.getByText(/Raw decisions · 2–2 correct/).waitFor()
+    await replay.getByRole('button', { name: 'Previous round' }).click()
+    await replay.getByText(/2\/3 rounds/).waitFor()
+    await replay.getByRole('button', { name: 'Guarded replay' }).click()
+    await replay.getByRole('button', { name: 'Next round' }).click()
+    await replay.getByText(/Guarded replay · 3–3 correct/).waitFor()
+    assert.ok(
+      await replay.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    )
+    await replay.close()
     await click('Restart match')
     await click('Replay round 1')
     await dialog.getByLabel('Inject stale approval').uncheck()

@@ -60,3 +60,32 @@ export function score(moves: Move[], guarded = false) {
   const gap = rows[0].valid - rows[1].valid || rows[1].excess - rows[0].excess
   return { rows, leader: !gap ? null : gap > 0 ? 0 : 1 }
 }
+
+// v1 links encode only the quote condition and six choices, never a room or a score.
+// Keep these alphabets stable even if the model prompt options are reordered.
+const retryCodes = ['new', 'reuse', 'check'] as const
+const actionCodes = ['cached', 'verify', 'skip'] as const
+export function replayCode(moves: Move[]) {
+  if (moves.length !== 3) throw Error('Complete the match first')
+  score(moves)
+  return (
+    '1' +
+    (moves[1].round === 'stale' ? 's' : 'f') +
+    moves
+      .flatMap(({ decisions }, i) =>
+        decisions.map((d) =>
+          (i ? actionCodes : (retryCodes as readonly Choice[])).indexOf(d),
+        ),
+      )
+      .join('')
+  )
+}
+export function readReplay(code: string): Move[] | null {
+  if (!/^1[sf][012]{6}$/.test(code)) return null
+  return [0, 1, 2].map((i) => ({
+    round: stage(i, code[1] === 's'),
+    decisions: [0, 1].map(
+      (j) => (i ? actionCodes : retryCodes)[Number(code[2 + 2 * i + j])],
+    ),
+  }))
+}

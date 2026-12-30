@@ -1,3 +1,4 @@
+import { reserveRoom } from './quota'
 import { v } from 'convex/values'
 import { internalMutation, mutation, query } from './_generated/server'
 import { internal } from './_generated/api'
@@ -15,6 +16,7 @@ export const create = mutation({
   handler: async (ctx, { control, state }) => {
     if (!/^[a-f0-9-]{36}$/.test(control)) throw Error('Invalid host key')
     validate(state)
+    await reserveRoom(ctx)
     const room = await ctx.db.insert('rooms', {
       control,
       state,

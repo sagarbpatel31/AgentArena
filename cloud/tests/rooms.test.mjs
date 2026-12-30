@@ -16,6 +16,8 @@ const { api, createTest } = defineTestApp({
   schema: (await load('schema')).default,
 }).defineModules({
   rooms: await load('rooms'),
+  site: await load('site'),
+  http: await load('http'),
   matches: await load('matches'),
   benchmarks: await load('benchmarks'),
 })
@@ -94,7 +96,7 @@ test('all 16 Convex benchmark pairs are isolated and cached once', async () => {
   )
 })
 
-test('match links are read-only, append-only and expire after an hour', async () => {
+test('match scores are host-controlled, append-only and expire after an hour', async () => {
   const db = createTest()
   const control = crypto.randomUUID()
   const first = { round: 'timeout', decisions: ['reuse', 'new'] }
@@ -114,6 +116,8 @@ test('match links are read-only, append-only and expire after an hour', async ()
     /unavailable/,
   )
   await assert.rejects(append(first), /Invalid round/)
+  await assert.rejects(append(stale), /Lock/)
+  await db.mutation(api.matches.lock, { id, control, fallback: true })
   await append(stale)
   await assert.rejects(append(stale), /Invalid round/)
   await append({ round: 'final', decisions: ['cached', 'cached'] })
@@ -124,4 +128,133 @@ test('match links are read-only, append-only and expire after an hour', async ()
   await assert.rejects(append(stale), /complete/)
   await db.finishAllScheduledFunctions(() => mock.timers.tick(3600001))
   assert.equal(await read(), null)
+})
+
+const first = { round: 'timeout', decisions: ['reuse', 'new'] }
+const second = { round: 'fresh', decisions: ['cached', 'verify'] }
+const last = { round: 'final', decisions: ['cached', 'cached'] }
+async function start(db, moves = [first], recorded = false) {
+  const control = crypto.randomUUID()
+  const id = await db.mutation(api.matches.create, { moves, control, recorded })
+  return {
+    read: () => db.query(api.matches.watch, { id }),
+    vote: (stale, token = crypto.randomUUID()) =>
+      db.mutation(api.matches.vote, { id, token, stale }),
+    lock: (fallback, key = control) =>
+      db.mutation(api.matches.lock, { id, control: key, fallback }),
+    append: (move) => db.mutation(api.matches.append, { id, control, move }),
+    publish: (key = control) =>
+      db.mutation(api.matches.publish, { id, control: key }),
+    stop: () => db.mutation(api.matches.stop, { id, control }),
+  }
+}
+test('votes can change before lock, majority survives retries and secrets stay private', async () => {
+  const db = createTest()
+  const m = await start(db, [])
+  await assert.rejects(m.vote(true), /closed/)
+  await assert.rejects(m.lock(true), /closed/)
+  await m.append(first)
+  await assert.rejects(m.vote(false, 'short'), /Invalid ballot/)
+  const token = crypto.randomUUID()
+  await m.vote(true, token)
+  await m.vote(false, token)
+  await m.vote(false, token)
+  assert.deepEqual((await m.read()).poll, { stale: 0, fresh: 1, locked: null })
+  assert.ok(!JSON.stringify(await m.read()).includes(token))
+  await assert.rejects(m.lock(false, crypto.randomUUID()), /unavailable/)
+  assert.equal(await m.lock(true), false)
+  assert.equal(await m.lock(true), false)
+  await assert.rejects(m.vote(true), /closed/)
+  await assert.rejects(m.append({ ...second, round: 'stale' }), /Lock/)
+  await m.append(second)
+  assert.equal((await m.read()).poll.locked, false)
+  await m.stop()
+  await assert.rejects(m.vote(false), /unavailable/)
+})
+test('bounded ballots allow replacements and ties use the host setting', async () => {
+  const m = await start(createTest())
+  const token = crypto.randomUUID()
+  await m.vote(true, token)
+  for (let i = 1; i < 64; i++) await m.vote(i % 2 === 0)
+  await assert.rejects(m.vote(true), /full/)
+  await m.vote(false, token)
+  await m.vote(true, token)
+  assert.equal(await m.lock(false), false)
+  assert.equal(await m.lock(true), false)
+  await m.stop()
+})
+test('standings deduplicate by source and path, survive expiry and reject unauthorized writes', async () => {
+  const db = createTest()
+  const list = (recorded = false) =>
+    db.query(api.matches.rankings, { recorded })
+  const m = await start(db)
+  await assert.rejects(m.publish(), /Complete/)
+  await m.lock(false)
+  await m.append(second)
+  await m.append(last)
+  await assert.rejects(m.publish(crypto.randomUUID()), /unavailable/)
+  assert.equal(await list(), null)
+  const code = await m.publish()
+  assert.equal(code, '1f100100')
+  assert.equal(await m.publish(), code)
+  const duplicate = await start(db, [first, second, last])
+  await duplicate.publish()
+  await duplicate.stop()
+  assert.deepEqual(await list(), {
+    count: 1,
+    wins: [1, 0],
+    correct: [3, 2],
+    guarded: [3, 3],
+    recent: [code],
+  })
+  assert.equal(await list(true), null)
+  const recording = await start(db, [first, second, last], true)
+  await recording.publish()
+  await recording.stop()
+  const other = await start(db, [first, { ...second, round: 'stale' }, last])
+  await other.publish()
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(3600001))
+  assert.equal(await m.read(), null)
+  await assert.rejects(m.publish(), /unavailable/)
+  assert.deepEqual(await list(), {
+    count: 2,
+    wins: [2, 0],
+    correct: [5, 4],
+    guarded: [6, 6],
+    recent: ['1s100100', code],
+  })
+  assert.equal((await list(true)).count, 1)
+})
+
+test('room budget spans duels and simulators and resets next minute', async () => {
+  const db = createTest()
+  for (let i = 0; i < 30; i++) await (await start(db)).stop()
+  const create = () =>
+    db.mutation(api.rooms.create, { control: crypto.randomUUID(), state })
+  await assert.rejects(create(), /limit reached/)
+  mock.timers.tick(60000)
+  await create()
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(3600001))
+})
+
+test('Convex serves only the active HTML release and replaces it atomically', async () => {
+  const db = createTest()
+  const page = () => db.fetch('/')
+  assert.equal((await page()).status, 503)
+  const store = (body, type = 'text/html') =>
+    db.run((ctx) => ctx.storage.store(new Blob([body], { type })))
+  const activate = (id) => db.mutation(api.site.activate, { id })
+  const first = await store('<h1>first</h1>')
+  await activate(first)
+  await activate(first)
+  await assert.rejects(
+    activate(await store('oops', 'text/plain')),
+    /Invalid site/,
+  )
+  assert.equal(await (await page()).text(), '<h1>first</h1>')
+  await activate(await store('<h1>second</h1>'))
+  const response = await page()
+  assert.match(response.headers.get('content-type'), /^text\/html/)
+  assert.equal(await response.text(), '<h1>second</h1>')
+  assert.equal(await db.run((ctx) => ctx.storage.get(first)), null)
 })

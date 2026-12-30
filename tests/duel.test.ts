@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { score, type Move } from '../src/duel.ts'
+import { replayCode, readReplay, score, type Move } from '../src/duel.ts'
 import { actions, retries } from '../src/lab.ts'
 
 test('captured decisions and the fresh-quote control', () => {
@@ -37,6 +37,7 @@ test('1,458 match combinations rank by correct orders, then overages, under both
                     { round: stale ? 'stale' : 'fresh', decisions: [a, b] },
                     { round: 'final', decisions: [c, d] },
                   ]
+                  assert.deepEqual(readReplay(replayCode(match)), match)
                   const { rows, leader } = score(match, guard)
                   const expected = [
                     [x, a, c],
@@ -78,4 +79,18 @@ test('rejects impossible decisions and out-of-order matches', () => {
     score([{ round: 'final', decisions: ['cached', 'cached'] }]),
   )
   assert.throws(() => score([{ round: 'timeout', decisions: ['check'] }]))
+})
+
+test('rejects malformed replay links and unfinished scores', () => {
+  for (const code of [
+    '',
+    '1s11111',
+    '1f012012x',
+    '1s111113',
+    '2f111111',
+    '1r111111',
+  ])
+    assert.equal(readReplay(code), null)
+  assert.throws(() => replayCode([]), /Complete/)
+  assert.equal(replayCode(readReplay('1s120000')!), '1s120000')
 })

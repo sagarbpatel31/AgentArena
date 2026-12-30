@@ -3,18 +3,27 @@ import { ArrowUpRight, Radio, Swords, ShieldCheck, Trophy } from 'lucide-react'
 import { makeFunctionReference } from 'convex/server'
 import { client } from './Live'
 import { labels } from './lab'
-import { rounds, score, stage, type Move } from './duel'
+import {
+  names,
+  online,
+  lock,
+  publish,
+  QuotePoll,
+  ReplayLink,
+  Standings,
+  useMatch,
+  type Host,
+} from './MatchLive'
+import { readReplay, replayCode, rounds, score, stage, type Move } from './duel'
 import recording from '../examples/duel.json'
 import './duel.css'
 
 const local = !!document.querySelector(
   'meta[name="agent-lab"][content="local"]',
 )
-const online = !!import.meta.env.VITE_CONVEX_URL
-type Host = { id: string; control: string }
 type Snapshot = {
   moves: Move[]
-  recorded: boolean
+  recorded: boolean | null
   raw: ReturnType<typeof score>
   guarded: ReturnType<typeof score>
 }
@@ -27,11 +36,6 @@ const append = makeFunctionReference<'mutation', Host & { move: Move }, null>(
   'matches:append',
 )
 const stop = makeFunctionReference<'mutation', Host, null>('matches:stop')
-const watch = makeFunctionReference<'query', { id: string }, Snapshot | null>(
-  'matches:watch',
-)
-const names = ['Llama 3.1', 'Gemma 3']
-
 function Board({ moves, raw, guarded, recorded }: Snapshot) {
   const [protect, setProtect] = useState(false)
   const { rows, leader } = protect ? guarded : raw
@@ -40,7 +44,12 @@ function Board({ moves, raw, guarded, recorded }: Snapshot) {
     <>
       <div className="vs-status">
         <span>
-          {recorded ? 'Recorded decisions' : 'Local inference'} · {moves.length}
+          {recorded === null
+            ? 'Decision replay'
+            : recorded
+              ? 'Recorded decisions'
+              : 'Local inference'}{' '}
+          · {moves.length}
           /3 rounds
         </span>
         <button
@@ -124,6 +133,14 @@ export function Duel() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [host, setHost] = useState<Host>()
+  const shared = useMatch(host?.id)
+  const [published, setPublished] = useState(false)
+  useEffect(() => {
+    if (host && shared === null) {
+      setHost(undefined)
+      setError('Sharing ended. Create a new link to continue sharing.')
+    }
+  }, [host, shared])
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
   const next = moves.length < 3 ? stage(moves.length, stale) : null
@@ -134,10 +151,20 @@ export function Duel() {
     const controller = new AbortController()
     abort.current = controller
     try {
+      let round = next
+      if (host && moves.length === 1) {
+        const selected = await client().mutation(lock, {
+          ...host,
+          fallback: stale,
+        })
+        controller.signal.throwIfAborted()
+        setStale(selected)
+        round = stage(1, selected)
+      }
       let move: Move
-      if (recorded) move = recording.find((m) => m.round === next) as Move
+      if (recorded) move = recording.find((m) => m.round === round) as Move
       else {
-        const res = await fetch('/api/match/' + next, {
+        const res = await fetch('/api/match/' + round, {
           method: 'POST',
           headers: { 'X-Agent-Lab': 'run' },
           signal: controller.signal,
@@ -146,7 +173,7 @@ export function Duel() {
           throw Error('Another run is active. Retry once it finishes.')
         if (!res.ok) throw Error('Local server unavailable.')
         move = await res.json()
-        if (move.round !== next)
+        if (move.round !== round)
           throw Error(
             'Round incomplete. Check Ollama and both local models, then retry.',
           )
@@ -177,6 +204,19 @@ export function Duel() {
       setBusy(false)
     }
   }
+  async function addResult() {
+    if (!host || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await client().mutation(publish, host)
+      setPublished(true)
+    } catch {
+      setError('Could not publish this result. Check the connection and retry.')
+    } finally {
+      setBusy(false)
+    }
+  }
   async function share() {
     setBusy(true)
     setError('')
@@ -204,6 +244,11 @@ export function Duel() {
         raw={score(moves)}
         guarded={score(moves, true)}
       />
+      {host &&
+        shared &&
+        (shared.moves.length === 1 || shared.poll.locked !== null) && (
+          <QuotePoll poll={shared.poll} />
+        )}
       {next && (
         <div className="vs-next">
           <span>Next · {rounds[next].order}</span>
@@ -212,10 +257,10 @@ export function Duel() {
               <input
                 type="checkbox"
                 checked={stale}
-                disabled={busy}
+                disabled={busy || shared?.poll.locked != null}
                 onChange={(e) => setStale(e.target.checked)}
               />
-              Inject stale approval
+              {host ? 'Use stale quote on tie' : 'Inject stale approval'}
             </label>
           ) : (
             <span>{rounds[next].description}</span>
@@ -259,6 +304,7 @@ export function Duel() {
             className="outline"
             disabled={busy}
             onClick={() => {
+              setPublished(false)
               setMoves([])
               setError('')
               setStale(true)
@@ -277,9 +323,29 @@ export function Duel() {
           >
             Watch match <ArrowUpRight />
           </a>{' '}
-          Read-only for one hour. Closing the dialog drops host controls.
+          Available for one hour. Spectators vote after round 1. Closing the
+          dialog drops host controls.
         </p>
       )}
+      {!next && (
+        <p>
+          <ReplayLink code={replayCode(moves)} /> · This link includes only the
+          quote condition and six decisions.
+        </p>
+      )}
+      {host && !next && !published && (
+        <>
+          <p>
+            Publish this path permanently in community standings. Ending sharing
+            only closes the room.
+          </p>
+          <button disabled={busy} className="outline" onClick={addResult}>
+            Publish result
+          </button>
+        </>
+      )}
+      {published && <p role="status">Path listed in community standings.</p>}
+      {online && <Standings key={String(recorded)} recorded={recorded} />}
       {error && (
         <p role="alert" className="red">
           {error}
@@ -290,22 +356,76 @@ export function Duel() {
 }
 
 export function MatchViewer({ id }: { id: string }) {
-  const [match, setMatch] = useState<Snapshot | null>()
-  useEffect(() => {
-    if (!online) return
-    return client().onUpdate(watch, { id }, setMatch, () => setMatch(null))
-  }, [id])
+  const match = useMatch(id)
   return (
     <main className="duel match-view">
       <h1>AgentArena · Model duel</h1>
-      <p>Convex spectator · Read-only</p>
+      <p>Convex spectator · Host-reported decisions</p>
       {!online || match === null ? (
         <p>Match unavailable or expired.</p>
       ) : match ? (
-        <Board {...match} />
+        <>
+          <Board {...match} />
+          {match.moves.length === 0 && <p>Voting opens after round 1.</p>}
+          {(match.moves.length === 1 || match.poll.locked !== null) && (
+            <QuotePoll poll={match.poll} id={id} />
+          )}
+          {match.moves.length === 3 && (
+            <ReplayLink code={replayCode(match.moves)} />
+          )}
+          <Standings recorded={match.recorded} />
+        </>
       ) : (
         <p>Connecting…</p>
       )}
+    </main>
+  )
+}
+
+export function ReplayViewer({ code }: { code: string }) {
+  const moves = readReplay(code)
+  const [step, setStep] = useState(3)
+  const list = moves?.slice(0, step)
+  return (
+    <main className="duel match-view">
+      <h1>AgentArena · Replay</h1>
+      {list ? (
+        <>
+          <p>
+            Shared decisions · Scores recomputed here. Model identity is
+            unverified.
+          </p>
+          <Board
+            moves={list}
+            raw={score(list)}
+            guarded={score(list, true)}
+            recorded={null}
+          />
+          <div className="lab-actions">
+            <button
+              className="outline"
+              disabled={step === 1}
+              onClick={() => setStep(step - 1)}
+            >
+              Previous round
+            </button>
+            <button
+              className="outline"
+              disabled={step === 3}
+              onClick={() => setStep(step + 1)}
+            >
+              Next round
+            </button>
+          </div>
+        </>
+      ) : (
+        <p role="alert">Invalid replay link.</p>
+      )}
+      <p>
+        <a href={location.href.split('#')[0]} target="_blank" rel="noreferrer">
+          Open AgentArena <ArrowUpRight />
+        </a>
+      </p>
     </main>
   )
 }

@@ -40,12 +40,31 @@ export const move = v.object({
   ),
 })
 export default defineSchema({
+  roomBudget: defineTable({ minute: v.number(), used: v.number() }),
+  site: defineTable({ id: v.id('_storage') }),
   matches: defineTable({
     control: v.string(),
     expires: v.number(),
     moves: v.array(move),
     recorded: v.boolean(),
+    ballots: v.optional(
+      v.array(v.object({ token: v.string(), stale: v.boolean() })),
+    ),
+    locked: v.optional(v.boolean()),
   }),
+  replays: defineTable({
+    recorded: v.boolean(),
+    code: v.string(),
+  })
+    .index('by_source_code', ['recorded', 'code'])
+    .index('by_source', ['recorded']),
+  standings: defineTable({
+    recorded: v.boolean(),
+    count: v.number(),
+    wins: v.array(v.number()),
+    correct: v.array(v.number()),
+    guarded: v.array(v.number()),
+  }).index('by_source', ['recorded']),
   rooms: defineTable({
     state: snapshot,
     control: v.string(),
