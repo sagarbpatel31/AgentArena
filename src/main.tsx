@@ -1,3 +1,4 @@
+import { StressLab } from './StressLab'
 import { Inspector } from './Inspector'
 import { BroadcastPage } from './Broadcast'
 import {Broadcast, Spectator, Diagnosis} from './Live'
@@ -572,6 +573,7 @@ function App({start}:{start?:keyof typeof shortcuts}) {
 function Route() {
   const hash = location.hash.slice(1)
   const params = new URLSearchParams(hash)
+  if (hash === 'stress' || params.has('stress')) return <StressLab code={hash==='stress'?null:params.get('stress')}/>
   if (params.has('replay')) return <ReplayViewer code={params.get('replay')!}/>
   if (params.has('match')) return <MatchViewer id={params.get('match')!}/>
   if (params.has('watch')) return <Spectator id={params.get('watch')!}/>

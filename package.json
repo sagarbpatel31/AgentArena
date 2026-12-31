@@ -1,6 +1,6 @@
 {
   "name": "agentarena",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,7 +19,8 @@
     "test:evidence": "node cloud/browser/evidence.mjs",
     "test:anchor": "VITE_CONVEX_URL= npm run build && node --env-file-if-exists=cloud/.env.anchor cloud/browser/evidence.mjs --anchor",
     "test:cloud": "node --experimental-strip-types cloud/check-demo.mjs",
-    "broadcast": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/broadcast.mjs"
+    "broadcast": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/broadcast.mjs",
+    "test:stress-live": "node --experimental-strip-types tests/stress-live.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",

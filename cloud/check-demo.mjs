@@ -5,6 +5,7 @@ import { ConvexClient, ConvexHttpClient } from 'convex/browser'
 import makeAgent from 'https-proxy-agent'
 import WS from 'ws'
 import { benchmark, simulate } from '../src/engine.ts'
+import { stressScore } from '../src/stress.ts'
 import { readReplay, score } from '../src/duel.ts'
 import { enableProxy } from './network.mjs'
 
@@ -37,6 +38,13 @@ const http = () =>
       fetch(url, { ...init, signal: AbortSignal.timeout(30000) }),
   })
 const host = http()
+const saved = await host.query('benchmarks:recentStress', {})
+assert.ok(Array.isArray(saved) && saved.length <= 8)
+for (const { code, saved: time, ...summary } of saved) {
+  assert.ok(Number.isFinite(time))
+  assert.deepEqual(summary, stressScore(code))
+}
+console.log('Stress history verified', saved.length, 'public setups')
 const viewers = Array.from({ length: 8 }, http)
 for (const scenario of ['airline', 'refunds']) {
   await Promise.all(

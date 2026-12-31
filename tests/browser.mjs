@@ -91,6 +91,58 @@ try {
     await page.getByRole('alert').waitFor()
     assert.equal(await page.locator('.ia-actual').count(), 0)
     await fits()
+    await navigate('Stress test')
+    await exactText('Would you ship this agent?')
+    const scenarios = async (n) =>
+      assert.equal(
+        (await page.locator('.st-score').innerText()).replace(/\s/g, ''),
+        n + '/8',
+      )
+    await scenarios(1)
+    assert.equal(await page.locator('.st-cases button').count(), 8)
+    await fits()
+    await page.getByLabel(/Deduplicate retries/).check()
+    await scenarios(2)
+    await click('Apply best combination')
+    await scenarios(8)
+    await click('Play replay')
+    await click('Pause replay')
+    await click('Show through R-103')
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      click('Export JSON'),
+    ])
+    const testRun = JSON.parse(await readFile(await file.path(), 'utf8'))
+    assert.equal(testRun.code, '100007')
+    assert.deepEqual(
+      testRun.current.cases[7].events.map((e) => e.paid),
+      [50, 40, 20],
+    )
+    await click('Remove safeguards')
+    await click('Llama 3.1')
+    await scenarios(2)
+    await click('Gemma 3')
+    await scenarios(2)
+    await page.getByText('Customize agent decisions').click()
+    await page.getByLabel(/Final order/).selectOption('skip')
+    await scenarios(0)
+    await exactText('Change the agent’s decisions')
+    await fits()
+    await page.goto(
+      pathToFileURL('dist/AgentArena.html').href + '#stress=100007.3',
+    )
+    await exactText('All eight cases pass')
+    assert.equal(
+      await page.locator('.st-timeline h2').innerText(),
+      'Lost reply + Stale quote',
+    )
+    await scenarios(8)
+    await page.goto(
+      pathToFileURL('dist/AgentArena.html').href + '#stress=100008',
+    )
+    await exactText('Invalid stress test link.')
+    await navigate('Start a stress test')
+    await navigate('Diagnosis')
     await navigate('Play challenge')
     await page.getByText('The request timed out.').waitFor()
     await fits()

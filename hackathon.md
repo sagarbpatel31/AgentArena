@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-30T08:59:04Z
+- **Last updated:** 2026-12-31T23:59:50Z
 
 ## Partner evidence
 
@@ -70,6 +70,10 @@ Added a three-round challenge against recorded Llama and Gemma decisions, sharea
 Deployed v0.9 with a stable spectator channel, server-enforced 20-second voting and a replay that can swap the quote while preserving all six choices. A local 2–1 vote chose the current quote and saved path `1f120000` (`cloud/broadcast.mjs`, `src/Broadcast.tsx`).
 Verified all 16 public benchmark pairs, concurrent ballots and revocation. Ran both local models on the stale quote. Both issued 150 credits and guarded replay brought each down to 110.
 
-### 2026-12-30 - working tree
+### 2026-12-30 - 1ebe930
 Added a v1.0 walkthrough, policy search and per-task comparison for imported runs (`src/Inspector.tsx`, `src/diagnosis.ts`). The notification replay leaves the missing receipt unresolved. The CLI keeps the original failure status even when a replay passes.
 Checked all 27 challenge paths against 16 policies, compared the refund fix with simulator recovery and tested up to 2,000 committed actions (`tests/diagnosis.test.ts`). Added a Convex comparison for the displayed refund metrics (`src/Verification.tsx`).
+
+### 2026-12-31 - working tree
+Added a refund stress test that generates eight fault cases, searches eight safeguard combinations and replays each order. Convex scores and deduplicates saved setups and streams the latest eight to viewers (`src/stress.ts`, `cloud/convex/benchmarks.ts`, `src/StressHistory.tsx`).
+Checked 5,184 combinations and captured four fresh Mastra decisions each from Llama and Gemma. Replaying those choices moved both from 2/8 to 8/8 simulated passes with approval checks and worker recovery (`tests/stress.test.ts`, `tests/stress-live.mjs`).

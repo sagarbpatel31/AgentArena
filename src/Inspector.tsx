@@ -486,17 +486,17 @@ export function Inspector({ route }: { route: string }) {
       <nav>
         <div className="wrap">
           <Brand />
-          <a className="right" href="#play">
+          <a className="right" href="#stress">
+            <FlaskConical />
+            Stress test
+          </a>
+          <a href="#play">
             <Swords />
             Play challenge
           </a>
-          <a href="#live">
+          <a className="audit-link" href="#live">
             <Radio />
             {channel?.active ? 'Live now' : 'Watch duel'}
-          </a>
-          <a className="audit-link" href="#simulator">
-            <FlaskConical />
-            Simulator
           </a>
         </div>
       </nav>
@@ -550,6 +550,10 @@ export function Inspector({ route }: { route: string }) {
           </>
         )}
         <div className="more">
+          <a href="#live">
+            <Radio />
+            Watch the live arena
+          </a>
           <a href="#simulator">
             <FlaskConical />
             Simulate failures

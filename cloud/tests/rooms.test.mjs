@@ -331,3 +331,41 @@ test('empty broadcast polls use a stale quote and a cancelled run leaves no arch
   })
   await db.finishAllScheduledFunctions(() => mock.timers.tick(600001))
 })
+
+test('stress history computes scores on the server, deduplicates and limits the public feed', async () => {
+  const db = createTest()
+  const save = (code) => db.mutation(api.benchmarks.saveStress, { code })
+  const history = () => db.query(api.benchmarks.recentStress, {})
+  await assert.rejects(save('100008'), /Invalid stress/)
+  await assert.rejects(
+    db.mutation(api.benchmarks.saveStress, { code: '100000', passed: 8 }),
+  )
+  assert.deepEqual(await history(), [])
+  assert.deepEqual(await save('100000'), {
+    passed: 1,
+    correct: 12,
+    missing: 4,
+    worst: 90,
+  })
+  const first = await history()
+  await save('100000')
+  assert.deepEqual(await history(), first)
+  assert.deepEqual(await save('100007'), {
+    passed: 8,
+    correct: 24,
+    missing: 0,
+    worst: 0,
+  })
+  for (let i = 0; i < 8; i++) await save('11000' + i)
+  const recent = await history()
+  assert.equal(recent.length, 8)
+  assert.equal(recent[0].code, '110007')
+  assert.deepEqual(Object.keys(recent[0]).sort(), [
+    'code',
+    'correct',
+    'missing',
+    'passed',
+    'saved',
+    'worst',
+  ])
+})

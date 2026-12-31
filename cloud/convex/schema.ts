@@ -84,6 +84,13 @@ export default defineSchema({
     control: v.string(),
     expires: v.number(),
   }),
+  stressRuns: defineTable({
+    code: v.string(),
+    passed: v.number(),
+    correct: v.number(),
+    worst: v.number(),
+    missing: v.number(),
+  }).index('by_code', ['code']),
   benchmarks: defineTable({
     scenario: v.string(),
     baseline: metrics,

@@ -1,6 +1,6 @@
 # AgentArena
 
-[Open the demo](https://polished-fly-694.convex.site/) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
+[Open the demo](https://polished-fly-694.convex.site/) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
 
@@ -11,7 +11,20 @@ AgentArena checks what a tool-using agent actually changed. It compares committe
 3. **Try [email delivery](https://polished-fly-694.convex.site/#email).** Four messages went out for four orders, yet one customer got two and another got none. Blocking a retry gets to 3/4. The missing receipt still needs investigation.
 4. **Verify a new run.** Import a second observation with the same expectations to see which tasks improved, regressed or remain broken. Download **Report** for the original evidence, projected changes, ranked trials and optional second observation.
 
-### How it picks a fix
+## Stress test a refund agent
+
+Open [Stress test](https://polished-fly-694.convex.site/#stress) and choose Retry bot, Llama or Gemma. Start with safeguards off. Select a failed case to see what happened to each order. Choose **Apply best combination** and **Play replay** to compare amounts. Try setting the final decision to **Skip refund**. Even restarting the worker cannot force the agent to pay.
+
+The lab generates all eight subsets of three faults. A lost receipt tests duplicate handling on R-101. The stale quote changes R-102 from 40 to 80 credits. A crash stops R-103 before its write. Each case starts fresh. **Smallest failing cases** lists failures where removing any subset of the faults would eliminate the failure. A failure with no faults points to a decision that already fails under normal conditions.
+
+The lab also searches eight combinations of retry protection, approval checking and resuming interrupted work. It maximizes passing scenarios, then correct refunds across all scenarios, then minimizes the worst overpayment and number of safeguards. A stable numeric order breaks ties. These three controls operate on a simulated workflow. The diagnosis page separately tests four rules on an already committed trace.
+
+- **Model inputs.** The public page reuses four recorded Mastra decisions per model. The retry bot is scripted. For new decisions run `npm run lab` with both local models available, visit `http://127.0.0.1:5182/#stress` and select **Run both local models**. Only a complete capture replaces the previous choices. Each model answers four fixed prompts once. The eight scenarios reuse those decisions, so these are conditional simulations and cannot estimate production failure rates.
+- **Share.** Copy a link to encode four decisions, the active safeguards and the case on screen. Export JSON for the original, selected and recommended test results. Shared links are editable and carry no claim of model identity.
+- **Save.** On a connected build, **Save to Convex** makes the configuration public. The server computes the score from a versioned code. The latest eight distinct setups appear in real time. Repeated saves preserve the first timestamp. The current version admits at most 648 unique setups. No prompts, imported traces, or arbitrary text enter this history.
+- **Integration test.** With the loopback lab and local Convex deployment running, use `VITE_CONVEX_URL=http://127.0.0.1:3210 npm run test:stress-live`. This captures both models and verifies local saves and a second client's subscription.
+
+### How the trace inspector picks a fix
 
 The analysis tests every subset of four controls in commit order. It can reject unapproved tasks or destinations, suppress task retries, reserve each target once and cap quantities at the expected value. It never creates a missing write or increases a quantity. The best policy maximizes correct tasks, then minimizes unplanned actions, excess units, reported issues, number of controls and edits, in that order. A stable policy number breaks remaining ties.
 
@@ -106,8 +119,8 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v1.0** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
-2. Open **Simulator**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
+1. Download the **AgentArena-v1.1** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
 
