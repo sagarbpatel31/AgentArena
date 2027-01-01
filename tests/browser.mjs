@@ -49,6 +49,7 @@ try {
     await click('Replay Gemma 3')
     await exactText('Recorded Gemma 3 · 16 decisions')
     await exactText('6 missing')
+    assert.equal(await page.locator('.wbResults').count(), 1)
     await exactText('0 repeated')
     await exactText('6/12 passed')
     await fits()

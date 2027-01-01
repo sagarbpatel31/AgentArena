@@ -183,3 +183,18 @@ test('bad endpoint and actual assertion failures never silently switch transport
     assert.equal(called, false)
   }
 })
+
+test('OCR accepts joined words but rejects different credit totals and scores', () => {
+  assert.equal(
+    verifyText('Supportagent  6/12 passed', screens[1].expected),
+    true,
+  )
+  assert.equal(
+    verifyText('Supportagent  16/12 passed', screens[1].expected),
+    false,
+  )
+  assert.equal(
+    verifyText('Two workers 175 credits 12/12 passed', screens[3].expected),
+    false,
+  )
+})

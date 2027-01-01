@@ -380,7 +380,11 @@ export function Workbench({ id }: { id?: string }) {
         {busy && <p role="status">Checking decisions…</p>}
         {report ? (
           <>
-            <Results key={report.code} report={report} source={source} />
+            <Results
+              key={'results-' + report.code}
+              report={report}
+              source={source}
+            />
             <div className="raceButtons">
               <button onClick={() => download(report.code)}>
                 <Download />

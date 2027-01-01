@@ -20,8 +20,14 @@ export const screens = [
   },
 ]
 export function verifyText(text, expected) {
-  const normalized = text.toLowerCase().replace(/\s+/g, ' ')
-  return expected.every((item) => normalized.includes(item.toLowerCase()))
+  // OCR occasionally joins words in short button labels. Allow variable
+  // gaps between words but keep numeric tokens and their boundaries exact.
+  return expected.every((item) => {
+    const parts = item
+      .split(' ')
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    return new RegExp('\\b' + parts.join('\\s*') + '\\b', 'i').test(text)
+  })
 }
 export async function nativeProbe(
   request,
