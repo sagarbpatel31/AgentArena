@@ -47,6 +47,8 @@
   font-weight: 700;
 }
 .homeGrid h1 em {
+  font-size: inherit;
+  display: block;
   color: var(--mint);
   font-style: normal;
 }

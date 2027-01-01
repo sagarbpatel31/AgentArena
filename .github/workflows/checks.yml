@@ -51,6 +51,7 @@ jobs:
       - run: npm run judge
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: node cloud/browser/verify-capture.mjs
       - run: npm run test:evidence
       - uses: actions/upload-artifact@v4
         with:

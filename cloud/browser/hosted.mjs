@@ -1,5 +1,4 @@
-// Also run against the standalone build in CI. Only this fixed function and
-// the public URL are sent to Anchor. No environment, tokens or trace uploads.
+// Verify the replay and concurrency controls in the standalone build in CI.
 export async function probe(page, root) {
   const result = []
   for (const code of ['1s120000', '1f120000']) {
@@ -47,31 +46,4 @@ export function checkProbe(result) {
   if (JSON.stringify(result) !== JSON.stringify(expected))
     throw Error('Hosted replay mismatch')
   return result
-}
-
-export async function hostedReplay(request, options, id) {
-  const code =
-    'return await (' +
-    probe.toString() +
-    ')(page,"https://polished-fly-694.convex.site/")'
-  const res = await request(
-    'https://api.anchorbrowser.io/v1/tools/execute-code?sessionId=' +
-      encodeURIComponent(id),
-    {
-      ...options,
-      method: 'POST',
-      body: JSON.stringify({ code }),
-      signal: AbortSignal.timeout(85000),
-    },
-  )
-  if (!res.ok) throw Error('Anchor hosted checks failed, HTTP ' + res.status)
-  let output
-  try {
-    const data = await res.json()
-    if (data.success !== true) throw Error()
-    output = JSON.parse(data.output)
-  } catch {
-    throw Error('Anchor hosted execution did not return replay evidence')
-  }
-  return checkProbe(output)
 }

@@ -1,4 +1,4 @@
-import { hostedReplay, probe, checkProbe } from './hosted.mjs'
+import { probe, checkProbe } from './hosted.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -100,22 +100,22 @@ async function verify(browser) {
 if (remote) {
   const { enableProxy } = await import('../network.mjs')
   const { connect } = await import('./connect.mjs')
+  const { nativeProbe } = await import('./native.mjs')
   enableProxy()
   const rows = await withAnchor(
     process.env.ANCHORBROWSER_API_KEY,
     connect,
     verify,
     fetch,
-    hostedReplay,
+    nativeProbe,
   )
   if (rows) {
     await writeFile(
       folder + '/checks.json',
-      JSON.stringify({ runner: 'Anchor hosted Playwright', rows }, null, 2) +
-        '\n',
+      JSON.stringify({ runner: 'Anchor native browser', rows }, null, 2) + '\n',
     )
     console.log(
-      'Anchor HTTPS verified four hosted replay views and worker race. Session ended.',
+      'Anchor native controls verified the refund, sample agent and both worker outcomes. Session ended.',
     )
   } else console.log('Anchor CDP verified replays. Session ended.')
 } else {

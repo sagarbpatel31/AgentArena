@@ -1,0 +1,35 @@
+{
+  "runner": "Anchor native browser",
+  "rows": [
+    {
+      "file": "anchor-refund.png",
+      "expected": [
+        "One refund",
+        "75 excess"
+      ]
+    },
+    {
+      "file": "anchor-agent.png",
+      "expected": [
+        "Support agent",
+        "6/12 passed"
+      ]
+    },
+    {
+      "file": "anchor-race.png",
+      "expected": [
+        "Two workers",
+        "150 credits",
+        "9/12 passed"
+      ]
+    },
+    {
+      "file": "anchor-guarded.png",
+      "expected": [
+        "Two workers",
+        "75 credits",
+        "12/12 passed"
+      ]
+    }
+  ]
+}

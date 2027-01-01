@@ -33,7 +33,16 @@ export async function connect(url, opts) {
   try {
     await once(socket, 'open')
     return await chromium.connectOverCDP(transport, opts)
-  } catch {
+  } catch (err) {
+    const status = /Unexpected server response: (\d{3})/.exec(err.message)?.[1]
+    const category = status
+      ? 'HTTP ' + status
+      : /timeout|timed out/i.test(err.message)
+        ? 'timeout'
+        : socket.readyState === WS.OPEN
+          ? 'playwright'
+          : 'transport'
+    console.error('Anchor socket unavailable (' + category + ').')
     socket.terminate()
     throw Error('CDP connection failed')
   }

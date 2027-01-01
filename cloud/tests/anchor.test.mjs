@@ -90,37 +90,47 @@ test('Anchor rejects foreign URLs, redacts connection errors and reports failed 
   )
 })
 
-import { hostedReplay } from '../browser/hosted.mjs'
-test('socket unavailable uses the original capped session over HTTPS and checks every result', async () => {
-  const correct = [50, 50, 40, 40, 20, 20]
-  const rows = [
-    [50, 50, 80, 80, 20, 20],
-    correct,
-    correct,
-    correct,
-    ['75 credits', '12/12 passed'],
-  ]
-  for (const response of [rows, [], null, 401]) {
+import { nativeProbe, screens, verifyText } from '../browser/native.mjs'
+test('Anchor native controls recover the same session and fail closed on mismatched evidence', async () => {
+  for (const mode of ['pass', 'wrong', 'invalid', 'denied']) {
     const { calls, request } = setup()
+    let ended = false,
+      reads = 0
+    const image = Buffer.concat([
+      Buffer.from('89504e470d0a1a0a', 'hex'),
+      Buffer.alloc(3100),
+    ])
     const transport = async (url, opts) => {
-      if (!url.includes('execute-code')) return request(url, opts)
-      assert.equal(
-        url,
-        'https://api.anchorbrowser.io/v1/tools/execute-code?sessionId=our-session',
+      if (url.endsWith('/sessions') || opts.method === 'DELETE')
+        return request(url, opts)
+      assert.ok(
+        url.startsWith('https://api.anchorbrowser.io/v1/sessions/our-session/'),
       )
       assert.equal(opts.redirect, 'error')
-      assert.ok(!opts.body.includes('fixture'))
-      assert.ok(!opts.body.includes('private'))
-      calls.push(['probe', 'hosted'])
-      return Response.json(
-        {
-          success: !!response,
-          output: JSON.stringify(response),
-          error: 'secret',
-        },
-        { status: response === 401 ? 401 : 200 },
-      )
+      if (url.endsWith('/screenshot')) {
+        if (mode === 'denied') return new Response('private', { status: 403 })
+        return new Response(mode === 'invalid' ? 'private' : image)
+      }
+      if (url.endsWith('/goto'))
+        assert.ok(
+          JSON.parse(opts.body).url.startsWith(
+            'https://polished-fly-694.convex.site/#',
+          ),
+        )
+      else assert.ok(url.endsWith('/mouse/click'))
+      return Response.json({})
     }
+    const worker = async () => ({
+      recognize: async () => ({
+        data: {
+          text:
+            mode === 'wrong' ? 'private' : screens[reads++].expected.join(' '),
+        },
+      }),
+      terminate: async () => {
+        ended = true
+      },
+    })
     const task = withAnchor(
       'fixture',
       async () => {
@@ -128,19 +138,26 @@ test('socket unavailable uses the original capped session over HTTPS and checks 
       },
       () => assert.fail(),
       transport,
-      hostedReplay,
+      (...args) =>
+        nativeProbe(
+          ...args,
+          async () => {},
+          async () => {},
+          worker,
+        ),
     )
-    if (response === rows) assert.deepEqual(await task, rows)
-    else
-      await assert.rejects(
-        task,
-        (e) => !e.message.includes('secret') && !e.message.includes('private'),
-      )
+    if (mode === 'pass') assert.equal((await task).length, 4)
+    else await assert.rejects(task, (e) => !e.message.includes('private'))
+    assert.equal(ended, true)
     assert.deepEqual(
       calls.map((c) => c[1]),
-      ['POST', 'hosted', 'DELETE'],
+      ['POST', 'DELETE'],
     )
   }
+  assert.equal(
+    verifyText('150 credits 9/12 passed', screens[3].expected),
+    false,
+  )
 })
 test('bad endpoint and actual assertion failures never silently switch transport', async () => {
   for (const cdp_url of [

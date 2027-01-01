@@ -21,6 +21,16 @@ try {
       )
     const exactText = (name) => page.getByText(name, { exact: true }).waitFor()
     await exactText('One refund. Two payments.')
+    assert.equal(
+      await page
+        .locator('.homeGrid h1')
+        .evaluate(
+          (node) =>
+            getComputedStyle(node).fontSize ===
+            getComputedStyle(node.querySelector('em')).fontSize,
+        ),
+      true,
+    )
     await fits()
     await click('Try a clearer prompt')
     await exactText('Same refund. Same mistake.')
