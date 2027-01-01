@@ -2,7 +2,7 @@
 
 - **Project:** AgentArena
 - **Event:** Build Break
-- **What it does:** Tests agent actions against approvals, hosts live battles and reports readiness and regressions.
+- **What it does:** Checks refunds and warehouse movements, compares model decisions and reports readiness and regressions.
 - **Live app:** https://polished-fly-694.convex.site/
 - **Repo:** https://github.com/sagarbpatel31/AgentArena
 - **Frontend:** Convex static hosting
@@ -11,9 +11,9 @@
 - **Partner stack:** convex, daytona, mastra, anchorbrowser, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, scheduling, realtime subscriptions, file storage, HTTP actions
 - **Auth:** none
-- **AI models:** llama3.1:8b and gemma3:4b via local Ollama
+- **AI models:** llama3.1:8b via Ollama and llama.cpp, gemma3:4b via Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2027-01-01T09:52:37Z
+- **Last updated:** 2027-01-01T22:35:07Z
 
 ## Partner evidence
 
@@ -98,3 +98,7 @@ Added trusted JavaScript and Python adapters in v1.5 and a 12-case workload with
 Built the guided v1.7 walkthrough, v1.8 AI review with replayed fixes, and v1.9 opt-in Sentry reporting. Captured the four live Anchor screens and checked the screenshots offline.
 Deployed v2.0 hosted agent tests and public reliability profiles. The sample agent passed 6/12, approval checks passed 9/12, and an atomic commit policy passed 12/12. Confirmed duplicate publications return the same profile.
 Ran a separate external Gemma 3 adapter and captured 16 decisions. Six refunds went unpaid. Llama proposed an atomic tool and the generated adapter passed all 12 synthetic cases (`examples/gemma-field.json`, `examples/gemma-advice.json`).
+
+### 2027-01-01 - 69c9828, 339801a
+Added the I1 warehouse workload and separate Convex rankings. The warehouse adapter passed 4/12, refreshing stock passed 8/12 and committing once per request passed 12/12. The 11-step walkthrough carries balances across a dispatch retry, cancellation and backorder (`src/inventory.ts`, `tests/inventory.test.ts`).
+Compared recorded Gemma 3 and Llama 3.1 decisions on refunds and inventory. Each recording includes 32 tool decisions with timings (`examples/providers`, `src/Compare.tsx`). The Llama runs use the same local weights on Ollama and llama.cpp. OpenAI and Anthropic transports were tested with simulated responses only.

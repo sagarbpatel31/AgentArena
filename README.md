@@ -1,10 +1,66 @@
-# AgentArena
+# AgentArena v2.1
 
 [Try the 75-credit incident](https://polished-fly-694.convex.site/#proof) · [Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#test) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
 
-## v2.0 · Test a refund agent
+## Inventory management
+
+Open the [inventory lab](https://polished-fly-694.convex.site/#inventory) and choose **Follow one warehouse shift**. Track SKU A17 through 11 movements across two warehouses. A lost confirmation causes the agent to dispatch the same order twice. Replay that step with one commit, then process a return, a cancellation and a backorder. The repaired shift ends with two units in West and an empty queue.
+
+The scored I1 suite uses 12 independent starting balances so a mistake in one case cannot affect another. The **Last unit race** starts with one available unit. Two workers read it before either writes. See the double reservation, then select **Replay safe commit**. This changes the selected case only. Use **Commit once** to rerun all cases and change the exported plan.
+
+| Policy | Passed | What the ledger shows |
+| --- | ---: | --- |
+| Warehouse agent | 4/12 | Cached instructions miss changes to quantity, location and cancellation status. Four pairs of workers repeat a movement. |
+| Refresh stock | 8/12 | Current orders fix stale decisions. Concurrent writes can still repeat. |
+| Commit once | 12/12 | Each transaction checks the current order, available stock and a unique movement ID. |
+
+These are simulated warehouses. The pass rate measures the given scenarios. Convex independently scores the decisions and keeps refund and inventory profiles on separate boards. Run a trusted JavaScript or Python adapter locally, then import its JSON into the matching workflow. See the [SDK guide](sdk/README.md).
+
+```sh
+mkdir -p test-results
+npm run --silent agent -- examples/warehouse.mjs Stock --inventory > test-results/stock.json
+npm run --silent agent -- examples/repaired.mjs Fixed --inventory --strict > test-results/fixed.json
+npm run regression -- test-results/stock.json test-results/fixed.json --strict
+```
+
+## Model comparison
+
+[Compare refunds](https://polished-fly-694.convex.site/#compare) or [compare inventory](https://polished-fly-694.convex.site/#compare-inventory). Each row is one recorded model and runtime. Sort by pass count or median decision time. Select a square for the tools, committed movements, timing and expected outcome. **Inspect run** opens that case in the simulator. Export JSON for the original decisions and timings.
+
+| Model | Runtime | Refunds | Inventory |
+| --- | --- | ---: | ---: |
+| Meta · Llama 3.1 8B | Ollama | 5/12 | 8/12 |
+| Google · Gemma 3 4B | Ollama | 3/12 | 3/12 |
+| Meta · Llama 3.1 8B | llama.cpp (CPU) | 6/12 | 4/12 |
+
+The two Llama runs used the same installed weights with different inference runtimes. The local Gemma package could be run with Ollama only.
+
+The [paired recordings](examples/providers) use a common prompt per workflow and identical observations across providers. Each contains 16 decisions per workflow, including four two-worker cases. Timings cover individual sequential decisions, including any model loading during a request. Chat templates, caching, runtime and hardware affect these measurements. A single run cannot rank models generally. The older Gemma adapter below uses a different prompt and should be compared separately.
+
+To record a local run, start Ollama with an installed model. Use Node 22.19+ and a new output filename. The optional llama.cpp runner reads a compatible GGUF directly from the local Ollama installation. No weights are bundled.
+
+```sh
+mkdir -p test-results
+npm run compare -- ollama gemma3:4b test-results/gemma.json
+npm run compare -- ollama llama3.1:8b test-results/llama.json
+npm ci --prefix scripts/llama
+npm run compare -- llama.cpp llama3.1:8b test-results/llama-cpp.json
+```
+
+Use `ARENA_CPU=1` with a CPU build if needed. On Apple Silicon, a CPU-only build may require running `npx node-llama-cpp source download --gpu false --noUsageExample` from `scripts/llama`. Some Ollama packages lack metadata that llama.cpp requires.
+
+**Optional hosted runs cost money.** Install the cloud dependencies with `npm ci --prefix cloud`. Set either `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in your local environment and set the corresponding model ID below. Choose a model supporting strict JSON schema in Chat Completions or forced tool use in Messages, respectively. Each command makes up to 32 requests with synthetic inputs. The CLI requires `--allow-paid` and saves a file only after both workflows finish.
+
+```sh
+npm run compare -- openai "$OPENAI_MODEL" test-results/openai.json --allow-paid
+npm run compare -- anthropic "$ANTHROPIC_MODEL" test-results/anthropic.json --allow-paid
+```
+
+Open **Add provider results and review the method** to import up to four paired-1 JSON files (32 KiB each). Files stay in this tab until you leave the comparison. The app recomputes outcomes from decisions. Imported labels, dates and timings are self-reported.
+
+## Test a refund agent
 
 Open the [guided demo](https://polished-fly-694.convex.site/), then [test an agent](https://polished-fly-694.convex.site/#test). Try **Support agent**, **Replay Gemma 3**, **Check then pay** and **Commit once**. Select any failure for the amount, recipient, worker choices and writes. The model review includes a suggested SDK adapter and a replay across the whole workload.
 
@@ -15,7 +71,7 @@ Open the [guided demo](https://polished-fly-694.convex.site/), then [test an age
 | [Receipt and approval checks](https://polished-fly-694.convex.site/#profile=kd7aneg2kkdk0bb3x8xwy6c9yd8n7cv9) | 9/12 | Two workers can still read the same empty ledger |
 | [Atomic commit](https://polished-fly-694.convex.site/#profile=kd7ed6rt4zg3q12gb5gebh1mb18n6b2r) | 12/12 | One payment per request ID using the current approval |
 
-The two model experiments on this page use different workloads. The original six-case battle below offered different tools. The F2 adapter has five tool choices, 12 cases and 16 worker decisions. These are simulated refunds. A perfect score earns review for this workload only. The repaired adapter selects a different tool and does not retrain the model.
+The original model experiments used different workloads. The original six-case battle below offered different tools. The F2 adapter has five tool choices, 12 cases and 16 worker decisions. These are simulated refunds. A perfect score earns review for this workload only. The repaired adapter selects a different tool and does not retrain the model.
 
 In the [worker race](https://polished-fly-694.convex.site/#race), both workers check the receipt before either makes a payment. Run `python3 cloud/judge/race.py` for 40 real two-connection SQLite races, including retries after an earlier payment. The database enforces the single-write guarantee with a unique key. A real payment provider also needs to enforce the same identifier across retries.
 
@@ -250,7 +306,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v2.0** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v2.1** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

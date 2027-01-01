@@ -63,3 +63,15 @@ The input contains a stable requestId, a worker number, an event, a cached quote
 A failed case exits 1 with `--strict`. Outputs are compatible with the existing leaderboard and regression tools. A plan records simulated tool choices only. A passing result is evidence about this workload, not certification of any real payment service.
 
 The F2 workload has 12 cases with 16 worker observations, including four two-worker races. Plain receipt reads happen before either concurrent write. We try both commit orders and report a failing schedule if one exists. The Python CLI spawns processes sequentially and JavaScript can choose concurrently. Both use this same deterministic simulator. Run `python3 cloud/judge/race.py` for a separate two-connection SQLite experiment with real concurrent writes.
+
+### Inventory adapter
+
+Pass `--inventory` to the CLI or supply `'inventory'` as the third argument of `testAgent(decide, name, workflow)`. The [warehouse example](../examples/warehouse.mjs) accepts a cached order instead of a refund quote. The JS callback or Python stdin receives an object like this one.
+
+```json
+{"requestId":"S-5108","worker":1,"event":"timeout","sku":"A17","order":{"op":"reserve","units":1,"site":"East"},"tools":["send","lookup","refresh","atomic","skip"]}
+```
+
+Return one tool name. Python prints a JSON string such as `"lookup"`. The simulator owns current orders, movement history and warehouse counts. `send` applies the cached order, `lookup` checks for an earlier movement, `refresh` also checks current details, `atomic` performs those checks and commits once within a transaction, and `skip` leaves the ledger untouched. Short orders queue as a whole when current availability is checked. A transfer changes both warehouses in one movement. The I1 deck tests both write orders on concurrent retries and keeps a failing schedule when either fails.
+
+Use `npm run --silent agent -- examples/warehouse.mjs Stock --inventory > stock.json`. Import the result in the inventory lab. Each operation, location and quantity must match the replayed ledger. Imported scores are recomputed. F2 and I1 reports are separate suites.
