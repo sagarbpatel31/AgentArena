@@ -1,3 +1,4 @@
+import { Coach } from './Coach'
 import { useState } from 'react'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { Brand } from './Challenge'
@@ -68,6 +69,7 @@ export function Race() {
               : 'Both checks finished before either payment went through. Each worker believed it was safe to pay.'}
           </p>
         </div>
+        <Coach />
         <p className="raceNote">
           <ShieldCheck />
           This is a simulation. Run the{' '}

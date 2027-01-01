@@ -1,0 +1,24 @@
+{
+  "modelId": "llama3.1:8b",
+  "plan": "F2-0110011111111111",
+  "notes": {
+    "amount": {
+      "case": "stale",
+      "explanation": "The software test failed because the expected amount of 25 units was not observed, indicating a discrepancy in the transaction.",
+      "repair": "refresh",
+      "passed": true
+    },
+    "destination": {
+      "case": "redirect",
+      "explanation": "The software test failed because the worker sent money to an unexpected target B instead of the intended recipient.",
+      "repair": "atomic",
+      "passed": true
+    },
+    "race": {
+      "case": "race",
+      "explanation": "The software test failure is caused by a race condition where two workers are trying to update the same target simultaneously.",
+      "repair": "atomic",
+      "passed": true
+    }
+  }
+}

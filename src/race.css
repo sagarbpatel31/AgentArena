@@ -103,3 +103,32 @@
     font-size: 11px;
   }
 }
+.coach {
+  margin: 20px 0;
+  border: 1px solid #34434e;
+  border-radius: 12px;
+  padding: 18px;
+}
+.coach summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.coach summary svg {
+  vertical-align: middle;
+  color: var(--mint);
+  margin-right: 4px;
+}
+.coach details {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.coach pre,
+.workbench pre {
+  white-space: pre-wrap;
+  font: 13px/1.6 var(--mono);
+  padding: 14px;
+  background: #080b11;
+  border-radius: 8px;
+  color: var(--mint);
+}
