@@ -1,3 +1,5 @@
+import {Race} from './Race'
+import {Home} from './Home'
 import { Incident } from './IncidentReview'
 import { BattleArena } from './BattleArena'
 import { Reliability } from './Leaderboard'
@@ -576,6 +578,8 @@ function App({start}:{start?:keyof typeof shortcuts}) {
 function Route() {
   const hash = location.hash.slice(1)
   const params = new URLSearchParams(hash)
+  if (!hash || hash==='home') return <Home/>
+  if (hash==='race') return <Race/>
   if (hash === 'proof') return <Incident/>
   if (params.has('review')) return <Incident code={params.get('review')!}/>
   if (hash === 'battle' || params.has('battle')) return <BattleArena id={hash==='battle'?undefined:params.get('battle')||'invalid'}/>

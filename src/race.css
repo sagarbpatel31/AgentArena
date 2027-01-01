@@ -1,0 +1,105 @@
+.workbench main.wrap {
+  max-width: 900px;
+  padding: 54px 0 76px;
+  overflow-wrap: anywhere;
+}
+.workbench h1 {
+  font-size: clamp(34px, 5vw, 58px);
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+  margin: 18px 0;
+}
+.workbench main > p {
+  max-width: 700px;
+}
+.raceButtons {
+  display: flex;
+  gap: 8px;
+  margin: 28px 0 14px;
+  flex-wrap: wrap;
+}
+.raceButtons button,
+.workbench select,
+.workbench .utility {
+  padding: 12px 16px;
+  border-radius: 9px;
+  border: 1px solid #354053;
+  background: #161e29;
+}
+.raceButtons [aria-pressed='true'] {
+  background: #17312e;
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.raceCard {
+  padding: clamp(14px, 3.2vw, 30px);
+  background: #121820;
+  border: 1px solid #2a3946;
+  border-radius: 16px;
+}
+.raceWorkers,
+.raceOutcome {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.raceWorkers > div {
+  background: #1b2531;
+  padding: 20px;
+  border-radius: 10px;
+}
+.raceWorkers h2 {
+  font-size: 20px;
+  margin: 10px 0;
+}
+.raceWorkers small,
+.raceOutcome span {
+  font: 13px var(--mono);
+  color: #adbbc9;
+}
+.raceWorkers p {
+  margin: 0;
+  font-size: 15px;
+}
+.raceOutcome {
+  margin: 22px 0;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #31404d;
+}
+.raceOutcome strong {
+  display: block;
+  font: 650 clamp(18px, 3vw, 32px) var(--mono);
+  margin-top: 6px;
+  color: white;
+}
+.raceCard > p {
+  margin-bottom: 0;
+}
+.workbench .raceNote {
+  font-size: 14px;
+}
+.raceNote svg {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.workbench .raceNote a {
+  color: var(--mint);
+}
+@media (max-width: 580px) {
+  .raceWorkers {
+    grid-template-columns: 1fr;
+  }
+  .workbench nav .wrap {
+    gap: 6px;
+  }
+  .workbench .brand {
+    margin-right: 0;
+    font-size: 18px;
+  }
+  .raceOutcome strong {
+    font-size: 16px;
+  }
+  .raceOutcome span {
+    font-size: 11px;
+  }
+}

@@ -25,7 +25,7 @@ import './challenge.css'
 
 export function Brand() {
   return (
-    <a className="brand" href="#demo" aria-label="AgentArena home">
+    <a className="brand" href="#home" aria-label="AgentArena home">
       <svg viewBox="0 0 38 36" aria-hidden="true">
         <path
           fill="currentColor"
