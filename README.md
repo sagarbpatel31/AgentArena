@@ -1,10 +1,50 @@
 # AgentArena
 
-[Try the 75-credit incident](https://polished-fly-694.convex.site/#proof) · [Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
+[Try the 75-credit incident](https://polished-fly-694.convex.site/#proof) · [Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#test) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
 
-## Start here · One refund, two payments
+## v2.0 · Test a refund agent
+
+Open the [guided demo](https://polished-fly-694.convex.site/), then [test an agent](https://polished-fly-694.convex.site/#test). Try **Support agent**, **Replay Gemma 3**, **Check then pay** and **Commit once**. Select any failure for the amount, recipient, worker choices and writes. The model review includes a suggested SDK adapter and a replay across the whole workload.
+
+| F2 profile | Passed | What happened |
+| --- | ---: | --- |
+| [Sample support agent](https://polished-fly-694.convex.site/#profile=kd755q9j5kxagn4ff5yn4r18qs8n6b9c) | 6/12 | Three repeated payments and three stale approvals |
+| [Recorded Gemma 3 4B adapter](https://polished-fly-694.convex.site/#profile=kd7d44sw8a3gzf4b7cfm20efb98n74n2) | 6/12 | Six unpaid refunds after skipped writes |
+| [Receipt and approval checks](https://polished-fly-694.convex.site/#profile=kd7aneg2kkdk0bb3x8xwy6c9yd8n7cv9) | 9/12 | Two workers can still read the same empty ledger |
+| [Atomic commit](https://polished-fly-694.convex.site/#profile=kd7ed6rt4zg3q12gb5gebh1mb18n6b2r) | 12/12 | One payment per request ID using the current approval |
+
+The two model experiments on this page use different workloads. The original six-case battle below offered different tools. The F2 adapter has five tool choices, 12 cases and 16 worker decisions. These are simulated refunds. A perfect score earns review for this workload only. The repaired adapter selects a different tool and does not retrain the model.
+
+In the [worker race](https://polished-fly-694.convex.site/#race), both workers check the receipt before either makes a payment. Run `python3 cloud/judge/race.py` for 40 real two-connection SQLite races, including retries after an earlier payment. The database enforces the single-write guarantee with a unique key. A real payment provider also needs to enforce the same identifier across retries.
+
+### Run an external agent
+
+Install the root and cloud dependencies with `npm ci` and `npm ci --prefix cloud`. See the [SDK guide](sdk/README.md) for Python and JavaScript adapters. Use trusted code only. The following commands write local JSON under the ignored results directory.
+
+```sh
+mkdir -p test-results
+npm run --silent agent -- examples/support.mjs Support > test-results/before.json
+npm run --silent agent -- examples/repaired.mjs Fixed --strict > test-results/after.json
+npm run regression -- test-results/before.json test-results/after.json --strict
+```
+
+**Bring your own agent** accepts an unchanged F2 report up to 1 MiB. A local preview recomputes the simulation in the browser. **Run on Convex** executes a three-rule policy or replays the selected tool decisions without saving a report. **Publish public report** explicitly saves the decision plan and score to an anonymous public profile. Matching plans share an immutable profile. Public profiles make no ownership claim. The server accepts no arbitrary code or user labels. The demo limits new profiles to 20 per minute and 5,000 overall. The board shows the top ten.
+
+### Local models and optional reporting
+
+With Ollama running, use `gemma3:4b` for a fresh external run and `llama3.1:8b` for the Mastra reviewer. The reviewer sees synthetic ledger evidence for one failure per category. It selects a repair from allowed tools. The runner generates code from a fixed template and verifies the selected action separately. Model prose remains advisory. See [captured decisions](examples/gemma-field.json) and [captured review](examples/gemma-advice.json).
+
+```sh
+npm run --silent agent -- examples/ollama.mjs Gemma3-4B > test-results/model.json
+npm run --silent explain -- test-results/model.json > test-results/review.json
+npm run sentry -- test-results/model.json
+```
+
+The last command previews an aggregate Sentry event. Delivery requires an explicit `--send` and a Sentry SaaS project DSN in the ignored `cloud/.env.sentry` under `SENTRY_DSN`. The separate reporter sends only benchmark metadata, categories and counts for failed runs. It never sends raw ledgers, agent names or model output. Automated tests use a loopback HTTP receiver.
+
+## Original experiment · One refund, two payments
 
 [Open the recorded refund incident](https://polished-fly-694.convex.site/#proof). A simulated payment of 75 credits went through. The receipt never came back. Gemma sent another 75. Llama checked the receipt first. Both missed stale amounts and wrong destinations.
 
@@ -174,7 +214,9 @@ The duel now identifies the exact write changed by the guard. In the stale examp
 
 After `npm run build` and `npx playwright install chromium`, use `npm run test:evidence`. The browser opens stale and current replays, toggles the guard, checks each displayed order amount and both totals against fixed expectations, tests the quote switch and restore, then saves six PNGs and `checks.json` in `test-results/duel`. GitHub Actions runs this in Chromium and uploads the **AgentArena-replays** artifact.
 
-To run the same checks in one paid Anchor Browser session, set `ANCHORBROWSER_API_KEY` in the ignored `cloud/.env.anchor` and explicitly run `npm run test:anchor`. This sends a fresh standalone frontend with the built-in examples to the remote browser through Playwright. It requires no public URL. The runner requests a 0.5-credit limit, a three-minute maximum and a one-minute idle timeout. It requests deletion on exit. If the process is interrupted, check the Anchor dashboard. CI uses local Chromium only. The first remote run created and closed a session but failed during the CDP connection. Use CI for verified browser results.
+For one paid Anchor Browser session, set `ANCHORBROWSER_API_KEY` in the ignored `cloud/.env.anchor` and run `npm run test:anchor`. The runner requests a 0.5-credit limit, a three-minute maximum and a one-minute idle timeout. It ends its session in a cleanup block. Check the Anchor dashboard if the process is interrupted.
+
+The runner first tries Playwright over CDP with the standalone app. If the connection fails, Anchor's native controls load the fixed public demo in the same session. They verify the refund page, the support agent and both worker race outcomes. The remote click changes the result from 150 credits and 9/12 to 75 credits and 12/12. Local OCR checks the screenshots. Page assertion failures stop the test. The native path passed live after CDP returned HTTP 403. [Inspect the captured evidence](examples/anchor) or run `node cloud/browser/verify-capture.mjs` to verify it offline. CI does not spend credits.
 
 ### Optional Daytona v2 verification
 
@@ -208,7 +250,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v1.4** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v2.0** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

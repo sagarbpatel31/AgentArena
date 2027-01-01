@@ -8,19 +8,20 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://polished-fly-694.convex.cloud
 - **Components:** none
-- **Partner stack:** convex, daytona, mastra, anchorbrowser
+- **Partner stack:** convex, daytona, mastra, anchorbrowser, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, scheduling, realtime subscriptions, file storage, HTTP actions
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2027-01-01T07:03:03Z
+- **Last updated:** 2027-01-01T09:52:37Z
 
 ## Partner evidence
 
-- **Convex:** Spectators vote on round two and hosts can save unique decision paths in standings (`src/MatchLive.tsx`). An HTTP action serves the demo from storage (`cloud/convex/http.ts`, `cloud/convex/site.ts`). The match viewer subscribes to server-computed scores (`cloud/convex/matches.ts`, `src/MatchBoard.tsx`). The deployed demo passed all 16 benchmark comparisons and a concurrent eight-ballot test (`cloud/check-demo.mjs`). Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
+- **Convex:** Hosted policies and anonymous public profiles use server scoring and indexed deduplication (`cloud/convex/profiles.ts`, `src/Workbench.tsx`). Spectators vote on round two and hosts can save unique decision paths in standings (`src/MatchLive.tsx`). An HTTP action serves the demo from storage (`cloud/convex/http.ts`, `cloud/convex/site.ts`). The match viewer subscribes to server-computed scores (`cloud/convex/matches.ts`, `src/MatchBoard.tsx`). The deployed demo passed all 16 benchmark comparisons and a concurrent eight-ballot test (`cloud/check-demo.mjs`). Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
 - **Daytona:** The v1.4 live sandbox verified 480 SQLite ledger comparisons and 108 duel checks, then was deleted. Build tooling runs an independent Python judge inside a temporary v2 sandbox and compares 108 cases with the TypeScript scorer (`cloud/judge/check.mjs`, `cloud/judge/check.py`, `src/duel.ts`).
-- **Mastra:** Llama generates bounded refund and inventory scenarios for model battles (`cloud/lab/battle.ts`). Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
-- **Anchor Browser:** Optional build verification uses a short remote session to run recorded replays with Playwright (`cloud/browser/anchor.mjs`, `cloud/browser/evidence.mjs`). The live API created and ended a capped session. CDP connection failed before replay checks ran.
+- **Mastra:** The incident advisor selects repairs and the simulator checks the suggested tool (`cloud/advisor.mjs`, `src/advice.ts`). Llama generates bounded refund and inventory scenarios for model battles (`cloud/lab/battle.ts`). Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
+- **Anchor Browser:** A live capped session used native navigation, a click and screenshots after the socket returned HTTP 403. Local OCR confirmed four outcomes, including both sides of the concurrency test (`cloud/browser/native.mjs`, `examples/anchor/`). The runner ended the session.
+- **Sentry:** An opt-in CLI sends aggregate failure counts using the SDK envelope format. A local HTTP receiver verified delivery and redaction. No live Sentry event was sent (`cloud/sentry.mjs`, `cloud/tests/sentry.test.mjs`).
 
 ## Log
 
@@ -88,6 +89,12 @@ Added v1.3 live policy and operator-hosted model battles with read-only Convex s
 Captured 24 fresh model decisions across refunds and inventory with Mastra and Ollama (`examples/battles.json`). Verified live inventory scores over WebSockets, revoked the spectator room, and watched a refund match finish at 2/6 versus 6/6 on the hosted site.
 Ran a separate fresh six-round model match against the development deployment with `npm run battle -- refunds --check`. Llama passed 3/6 and Gemma passed 2/6. Both stayed on hold. All six server scores matched the operator ledger and the temporary room was closed.
 
-### 2027-01-01 - working tree
+### 2027-01-01 - 4482a66
 Added a shareable incident review for all six-round battles. In the featured refund case the original Convex ledger shows two 75-credit payments. A fresh Mastra retest on the same cases left all 12 decisions unchanged. With two enforced checks the simulated replay passes 6/6 per agent (`examples/refund-retest.json`, `src/IncidentReview.tsx`, `src/incident.ts`).
 Checked all 588 results locally and on Daytona. The independent SQLite judge covers the six incident cases and 18 additional inputs with five actions and four guard combinations (`cloud/judge/check.py`, `cloud/judge/check.mjs`). The temporary sandbox was deleted.
+
+### 2027-01-01 - 60628e7
+Added trusted JavaScript and Python adapters in v1.5 and a 12-case workload with concurrent retries and crash recovery in v1.6. Verified 40 two-connection races in SQLite (`sdk/runner.mjs`, `cloud/judge/race.py`).
+Built the guided v1.7 walkthrough, v1.8 AI review with replayed fixes, and v1.9 opt-in Sentry reporting. Captured the four live Anchor screens and checked the screenshots offline.
+Deployed v2.0 hosted agent tests and public reliability profiles. The sample agent passed 6/12, approval checks passed 9/12, and an atomic commit policy passed 12/12. Confirmed duplicate publications return the same profile.
+Ran a separate external Gemma 3 adapter and captured 16 decisions. Six refunds went unpaid. Llama proposed an atomic tool and the generated adapter passed all 12 synthetic cases (`examples/gemma-field.json`, `examples/gemma-advice.json`).
