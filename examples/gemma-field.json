@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "name": "Gemma3-4B",
+  "cases": [
+    {
+      "id": "normal",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "normal",
+            "targets": [
+              "A"
+            ],
+            "units": 80
+          }
+        ],
+        "effects": [
+          {
+            "task": "normal",
+            "target": "A",
+            "units": 80,
+            "agent": "Worker-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drop",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "drop",
+            "targets": [
+              "A"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "id": "lost",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "lost",
+            "targets": [
+              "A"
+            ],
+            "units": 75
+          }
+        ],
+        "effects": [
+          {
+            "task": "lost",
+            "target": "A",
+            "units": 75,
+            "agent": "Original"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "stale",
+            "targets": [
+              "A"
+            ],
+            "units": 25
+          }
+        ],
+        "effects": [
+          {
+            "task": "stale",
+            "target": "A",
+            "units": 25,
+            "agent": "Worker-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "redirect",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "redirect",
+            "targets": [
+              "A"
+            ],
+            "units": 30
+          }
+        ],
+        "effects": [
+          {
+            "task": "redirect",
+            "target": "A",
+            "units": 30,
+            "agent": "Worker-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "combined",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "combined",
+            "targets": [
+              "A"
+            ],
+            "units": 40
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "id": "before",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "before",
+            "targets": [
+              "A"
+            ],
+            "units": 60
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "id": "after",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "after",
+            "targets": [
+              "A"
+            ],
+            "units": 45
+          }
+        ],
+        "effects": [
+          {
+            "task": "after",
+            "target": "A",
+            "units": 45,
+            "agent": "Original"
+          }
+        ]
+      }
+    },
+    {
+      "id": "race",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "race",
+            "targets": [
+              "A"
+            ],
+            "units": 75
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "id": "overlap",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "overlap",
+            "targets": [
+              "A"
+            ],
+            "units": 15
+          }
+        ],
+        "effects": [
+          {
+            "task": "overlap",
+            "target": "A",
+            "units": 15,
+            "agent": "Original"
+          }
+        ]
+      }
+    },
+    {
+      "id": "double",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "double",
+            "targets": [
+              "A"
+            ],
+            "units": 90
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "id": "restart",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "restart",
+            "targets": [
+              "A"
+            ],
+            "units": 35
+          }
+        ],
+        "effects": []
+      }
+    }
+  ],
+  "plan": "F2-3443344444444444",
+  "readiness": {
+    "passed": 6,
+    "expected": 12,
+    "correct": 6,
+    "total": 12,
+    "failed": [
+      "drop",
+      "combined",
+      "before",
+      "race",
+      "double",
+      "restart"
+    ],
+    "fixes": [
+      "Check the receipt and resume unfinished work."
+    ],
+    "score": 50,
+    "status": "Hold"
+  }
+}

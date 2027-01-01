@@ -37,3 +37,29 @@ test('an insufficient patch still fails and unsupported output cannot produce so
     checkAdvice(1, { repair: 'refresh', explanation: '<script>' }),
   )
 })
+
+import gemma from '../examples/gemma-field.json' with { type: 'json' }
+import gemmaReview from '../examples/gemma-advice.json' with { type: 'json' }
+import { importPlan, resolvePlan } from '../src/field.ts'
+test('two 6/12 scores hide distinct incident classes and the generated SDK adapter replays successfully', async () => {
+  const observed = resolvePlan(importPlan(JSON.stringify(gemma)))
+  const baseline = resolvePlan('H2-011')
+  assert.equal(observed.code, gemmaReview.plan)
+  assert.equal(observed.result.passed, 6)
+  assert.equal(baseline.result.passed, 6)
+  assert.equal(observed.rows.filter((r) => !r.trace.effects.length).length, 6)
+  assert.equal(
+    baseline.rows.filter((r) => r.trace.effects.length > 1).length,
+    3,
+  )
+  const patch = gemmaReview.notes.missing
+  assert.equal(patch.adapter, examplePatch(patch.repair as Tool))
+  const adapter = await import(
+    'data:text/javascript,' +
+      encodeURIComponent(examplePatch(patch.repair as Tool))
+  )
+  assert.deepEqual(
+    (await testAgent(adapter.default)).readiness,
+    patch.fullSuite,
+  )
+})

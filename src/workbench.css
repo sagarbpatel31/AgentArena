@@ -142,3 +142,12 @@
     padding-top: 30px;
   }
 }
+.wbSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font: 13px var(--mono);
+  color: #c9d6e5;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}

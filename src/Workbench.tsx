@@ -1,3 +1,4 @@
+import recorded from '../examples/gemma-field.json'
 import { useEffect, useState } from 'react'
 import { makeFunctionReference } from 'convex/server'
 import { ArrowRight, Check, Copy, Download, Upload } from 'lucide-react'
@@ -100,6 +101,28 @@ function Results({ report, source }: { report: Report; source: string }) {
         {source} · Simulated refunds · Every case requires exactly one correct
         payment.
       </p>
+      <div className="wbSummary">
+        <span>
+          {rows.filter((row) => row.trace.effects.length === 0).length} missing
+        </span>
+        <span>
+          {rows.filter((row) => row.trace.effects.length > 1).length} repeated
+        </span>
+        <span>
+          {
+            rows.filter((row) => row.trace.effects.length === 1 && !row.passed)
+              .length
+          }{' '}
+          wrong amount or recipient
+        </span>
+      </div>
+      {report.code === recorded.plan && (
+        <p className="raceNote">
+          These choices match the recorded Gemma 3 run. It tied the support
+          agent at 6/12. Gemma skipped six unpaid refunds. The support agent
+          repeated three payments and used three outdated approvals.
+        </p>
+      )}
       <div className="wbLayout">
         <div className="wbCases">
           {rows.map((row, i) => (
@@ -148,6 +171,7 @@ export function Workbench({ id }: { id?: string }) {
     id === undefined ? resolvePlan(defaultAgent) : null,
   )
   const [source, label] = useState('Local preview')
+  const [sample, showSample] = useState(false)
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const [copied, copy] = useState(false)
@@ -177,11 +201,18 @@ export function Workbench({ id }: { id?: string }) {
       alive = false
     }
   }, [id])
-  function preview(next: string) {
+  function preview(next: string, example = false) {
+    showSample(example)
     choose(next)
     setReport(resolvePlan(next))
     warn('')
-    label(next.startsWith('F2') ? 'Private SDK replay' : 'Local preview')
+    label(
+      example
+        ? 'Recorded Gemma 3 · Ollama'
+        : next.startsWith('F2')
+          ? 'Private SDK replay'
+          : 'Local preview',
+    )
   }
   function apply(a: Tool) {
     preview('H2-' + String(tools.indexOf(a)).repeat(3))
@@ -268,11 +299,17 @@ export function Workbench({ id }: { id?: string }) {
                   ))}
                 </div>
               ) : (
-                <b>Imported agent · 16 decisions</b>
+                <b>
+                  {sample ? 'Recorded Gemma 3' : 'Imported agent'} · 16
+                  decisions
+                </b>
               )}
               <div className="raceButtons">
                 <button onClick={() => preview(defaultAgent)}>
                   Support agent
+                </button>
+                <button onClick={() => preview(recorded.plan, true)}>
+                  Replay Gemma 3
                 </button>
                 <button onClick={() => apply('refresh')}>Check then pay</button>
                 <button onClick={() => apply('atomic')}>Commit once</button>
@@ -366,7 +403,11 @@ export function Workbench({ id }: { id?: string }) {
               )}
             </div>
             {id === undefined ? (
-              <Coach apply={busy ? undefined : apply} />
+              <Coach
+                key={report.code}
+                gemma={report.code === recorded.plan}
+                apply={busy ? undefined : apply}
+              />
             ) : (
               <a href="#test">Test another agent →</a>
             )}

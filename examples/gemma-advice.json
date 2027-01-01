@@ -1,0 +1,23 @@
+{
+  "modelId": "llama3.1:8b",
+  "plan": "F2-3443344444444444",
+  "notes": {
+    "missing": {
+      "case": "drop",
+      "explanation": "The software test failed because the first request was missing, causing Worker-1 to skip the refund.",
+      "repair": "atomic",
+      "passed": true,
+      "adapter": "export default function decide({ requestId }) {\n  if (!requestId) return 'skip'\n  return 'atomic'\n}\n",
+      "fullSuite": {
+        "passed": 12,
+        "expected": 12,
+        "correct": 12,
+        "total": 12,
+        "failed": [],
+        "fixes": [],
+        "score": 100,
+        "status": "Ready for review"
+      }
+    }
+  }
+}
