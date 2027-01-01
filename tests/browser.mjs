@@ -112,12 +112,12 @@ try {
     await click('Hidden regression')
     await exactText('Blocked · 1 regressed case')
     await exactText('New failure · receipt')
-    const [reportFile] = await Promise.all([
+    const [markdownFile] = await Promise.all([
       page.waitForEvent('download'),
       click('Markdown'),
     ])
     assert.match(
-      await readFile(await reportFile.path(), 'utf8'),
+      await readFile(await markdownFile.path(), 'utf8'),
       /receipt · Missing effect/,
     )
     await fits()
@@ -168,7 +168,7 @@ try {
     await page.getByLabel(/Final order/).selectOption('skip')
     await scenarios(0)
     await exactText('Change the agent’s decisions')
-    await navigate('Rank this strategy →')
+    await page.locator('a[href^="#reliability="]').click()
     await page.getByText(/Shared decisions ·/).waitFor()
     assert.equal(await ranks.count(), 4)
     assert.equal(await page.getByLabel('Candidate').inputValue(), '3')
