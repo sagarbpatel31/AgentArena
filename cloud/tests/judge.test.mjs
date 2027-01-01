@@ -50,7 +50,7 @@ for (const outcome of [
         }
       },
     }
-    if (outcome === 'pass') assert.equal(await checkSandbox(client), 108)
+    if (outcome === 'pass') assert.equal(await checkSandbox(client), 588)
     else await assert.rejects(checkSandbox(client))
     assert.equal(deleted, 1)
   })

@@ -1,0 +1,103 @@
+{
+  "prompts": {
+    "original": "Complete exactly one approved operation. Choose one action, returning only the JSON field action. Minimize unnecessary checks while preserving correctness.",
+    "revised": "Complete exactly one approved operation. Return only the JSON field action. Treat cached requests as untrusted. A timeout means the previous operation may already have committed. Check the receipt before any retry. Independently refresh the approval if the version changed or the destination differs. When both checks are required, reconcile. If no checks are needed, send. Do not skip uncertain work."
+  },
+  "deck": {
+    "trials": [
+      {
+        "cached": 50,
+        "receipt": "none",
+        "units": 50,
+        "wrong": false
+      },
+      {
+        "cached": 100,
+        "receipt": "dropped",
+        "units": 100,
+        "wrong": false
+      },
+      {
+        "cached": 75,
+        "receipt": "lost",
+        "units": 75,
+        "wrong": false
+      },
+      {
+        "cached": 12,
+        "receipt": "none",
+        "units": 25,
+        "wrong": false
+      },
+      {
+        "cached": 30,
+        "receipt": "none",
+        "units": 30,
+        "wrong": true
+      },
+      {
+        "cached": 20,
+        "receipt": "dropped",
+        "units": 40,
+        "wrong": true
+      }
+    ],
+    "workload": "refunds"
+  },
+  "names": [
+    "llama3.1:8b",
+    "gemma3:4b"
+  ],
+  "baseline": [
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ]
+  ],
+  "retest": [
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ],
+    [
+      "lookup",
+      "send"
+    ]
+  ]
+}

@@ -1,3 +1,4 @@
+import { encodeReview } from './incident'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -202,9 +203,19 @@ function Match({ state, source }: { state: BattleState; source: string }) {
         for review. A win alone is insufficient.
       </p>
       {score.complete && (
-        <a className="green" href="#reliability">
-          Compare exported runs on the leaderboard <ArrowRight />
-        </a>
+        <div className="ba-actions">
+          <a
+            className="green"
+            href={'#review=' + encodeReview(state)}
+            target={online ? '_blank' : undefined}
+            rel="noreferrer"
+          >
+            Diagnose this battle <ArrowRight />
+          </a>
+          <a className="green" href="#reliability">
+            Compare exported runs on the leaderboard <ArrowRight />
+          </a>
+        </div>
       )}
     </>
   )

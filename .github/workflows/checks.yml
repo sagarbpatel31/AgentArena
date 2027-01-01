@@ -58,6 +58,6 @@ jobs:
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v1.3
+          name: AgentArena-v1.4
           path: dist/AgentArena.html
           if-no-files-found: error

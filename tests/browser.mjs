@@ -28,6 +28,36 @@ try {
       )
     await totals(200, 110, 90)
     await fits()
+    await navigate('See the 75-credit double refund →')
+    await exactText('75 excess')
+    await fits()
+    await click('Clearer prompt')
+    await exactText('Prompt retest')
+    await exactText('75 excess')
+    await click('Check receipts')
+    await exactText('Simulated replay')
+    assert.equal(await page.locator('.ir-ledger del').innerText(), '150')
+    await click('Refresh approvals')
+    await exactText('75 excess')
+    await click('Both safeguards')
+    assert.equal(
+      await page
+        .locator('.ir-models b')
+        .allTextContents()
+        .then((v) => v.join(',')),
+      '6/6,6/6',
+    )
+    await click('Wrong destination passed')
+    assert.equal(await page.locator('.ir-ledger del').count(), 2)
+    await fits()
+    const [evidence] = await Promise.all([
+      page.waitForEvent('download'),
+      click('Evidence'),
+    ])
+    const proof = JSON.parse(await readFile(await evidence.path(), 'utf8'))
+    assert.equal(proof.original.rows[1].excess, 75)
+    assert.equal(proof.retest.rows[1].excess, 75)
+    assert.equal(proof.simulations[2].rows[1].excess, 0)
     await navigate('Agent battles')
     await page.getByLabel('Scenario pack').selectOption('inventory')
     assert.equal(await page.locator('.ba-preview details').count(), 6)
@@ -57,7 +87,10 @@ try {
       await page.getByText('Recorded models · Inventory').waitFor()
       await page.getByRole('button', { name: 'Export llama3.1:8b' }).waitFor()
     }
-    await navigate('Diagnosis')
+    await navigate('Diagnose this battle')
+    await page.getByText(/Shared replay/).waitFor()
+    await fits()
+    await navigate('AgentArena home')
     await exactText('90 excess credits')
     await page.locator('.ia-task summary').first().click()
     await exactText('Repeated task')

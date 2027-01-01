@@ -1,0 +1,246 @@
+.ir main {
+  max-width: 990px;
+  padding: 32px 0 64px;
+  overflow-wrap: anywhere;
+}
+.ir-top,
+.ir-steps,
+.ir-state,
+.ir-receipt,
+.ir .green {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ir-top,
+.ir-receipt {
+  justify-content: space-between;
+}
+.ir-caption {
+  font: 650 12px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--mint);
+  text-transform: uppercase;
+}
+.ir h1 {
+  font-size: clamp(38px, 5.2vw, 60px);
+  margin: 16px 0;
+}
+.ir h2 {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+}
+.ir p {
+  color: #becbda;
+  line-height: 1.55;
+  margin: 13px 0;
+}
+.ir .ir-intro {
+  font-size: 17px;
+  max-width: 730px;
+}
+.ir button {
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: #151d28;
+  border: 1px solid #344257;
+}
+.ir button:hover:not(:disabled) {
+  border-color: var(--mint);
+}
+.ir-steps {
+  margin: 24px 0 10px;
+  gap: 8px;
+}
+.ir .ir-steps button[aria-pressed='true'] {
+  background: var(--mint);
+  color: #0b1b1a;
+  border-color: transparent;
+}
+.ir-state {
+  font-size: 14px;
+  color: #b4c1d3;
+  min-height: 36px;
+}
+.ir-state b {
+  color: #eee;
+}
+.ir-box,
+.ir-models button {
+  background: #141c26;
+  border: 1px solid #354459;
+  border-radius: 16px;
+  padding: 20px;
+}
+.ir-models,
+.ir-cases,
+.ir-ledger {
+  display: grid;
+  gap: 12px;
+}
+.ir-models {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.ir-models button {
+  justify-content: space-between;
+  text-align: left;
+}
+.ir-models button[aria-pressed='true'] {
+  border-color: #8e84eb;
+  background: linear-gradient(125deg, #25203f, #191f31);
+}
+.ir-models strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+.ir-models b {
+  font: 650 34px var(--mono);
+}
+.ir-models span,
+.ir-ledger span {
+  color: #bbc9d9;
+  font-size: 13px;
+}
+.ir-box {
+  margin: 16px 0;
+}
+.ir-cases {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+.ir-cases button {
+  padding: 12px 5px;
+  font-size: 12px;
+  gap: 5px;
+}
+.ir .ir-pass {
+  color: var(--mint);
+}
+.ir .ir-fail {
+  color: #ffa496;
+}
+.ir button.ir-pass {
+  background: #153731;
+  border-color: #26534e;
+}
+.ir button.ir-fail {
+  background: #3d2831;
+  border-color: #5e3842;
+}
+.ir-cases button[aria-pressed='true'] {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+.ir-ledger {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 17px;
+  background: #0e131b;
+  border-radius: 12px;
+}
+.ir-ledger strong {
+  display: block;
+  font: 650 23px var(--mono);
+  margin-top: 6px;
+}
+.ir del {
+  font-size: 16px;
+  color: #ff9c8b;
+  text-decoration-thickness: 2px;
+}
+.ir-receipt {
+  padding-top: 16px;
+  font-size: 14px;
+}
+.ir-receipt span {
+  color: #c3cce1;
+  font: 13px var(--mono);
+}
+.ir-totals {
+  font-weight: 600;
+}
+.ir details {
+  padding-top: 14px;
+  border-top: 1px solid #354459;
+}
+.ir summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-weight: 600;
+}
+.ir .green {
+  display: inline-flex;
+  gap: 6px;
+}
+@media (max-width: 900px) {
+  .ir-cases {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .ir nav .wrap {
+    gap: 8px;
+  }
+  .ir nav a:not(.brand) {
+    font-size: 11px;
+  }
+  .ir-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ir-steps button {
+    padding: 11px 5px;
+    font-size: 13px;
+  }
+  .ir-steps button:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .ir-models button {
+    display: block;
+    padding: 12px;
+  }
+  .ir-models b {
+    font-size: 25px;
+    display: block;
+    margin-top: 6px;
+  }
+  .ir-models strong {
+    font-size: 16px;
+  }
+  .ir-box {
+    padding: 14px;
+  }
+  .ir-cases {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ir-ledger {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 12px;
+  }
+  .ir-ledger div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+  .ir-ledger strong {
+    margin: 0;
+    white-space: nowrap;
+    font-size: 18px;
+  }
+  .ir-state {
+    gap: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .ir nav a:not(.brand) {
+    font-size: 10px;
+  }
+  .ir nav .brand {
+    font-size: 14px;
+  }
+}

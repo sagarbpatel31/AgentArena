@@ -13,12 +13,12 @@
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2027-01-01T00:28:21Z
+- **Last updated:** 2027-01-01T07:03:03Z
 
 ## Partner evidence
 
 - **Convex:** Spectators vote on round two and hosts can save unique decision paths in standings (`src/MatchLive.tsx`). An HTTP action serves the demo from storage (`cloud/convex/http.ts`, `cloud/convex/site.ts`). The match viewer subscribes to server-computed scores (`cloud/convex/matches.ts`, `src/MatchBoard.tsx`). The deployed demo passed all 16 benchmark comparisons and a concurrent eight-ballot test (`cloud/check-demo.mjs`). Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
-- **Daytona:** Build tooling runs an independent Python judge inside a temporary v2 sandbox and compares 108 cases with the TypeScript scorer (`cloud/judge/check.mjs`, `cloud/judge/check.py`, `src/duel.ts`).
+- **Daytona:** The v1.4 live sandbox verified 480 SQLite ledger comparisons and 108 duel checks, then was deleted. Build tooling runs an independent Python judge inside a temporary v2 sandbox and compares 108 cases with the TypeScript scorer (`cloud/judge/check.mjs`, `cloud/judge/check.py`, `src/duel.ts`).
 - **Mastra:** Llama generates bounded refund and inventory scenarios for model battles (`cloud/lab/battle.ts`). Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
 - **Anchor Browser:** Optional build verification uses a short remote session to run recorded replays with Playwright (`cloud/browser/anchor.mjs`, `cloud/browser/evidence.mjs`). The live API created and ended a capped session. CDP connection failed before replay checks ran.
 
@@ -83,7 +83,11 @@ Added v1.2 Python and JavaScript recorders, local rankings and regression report
 Verified 16 protected simulations and 48 tasks against the reference. A fresh local Mastra run with Llama repeated the 40-credit excess on the second refund. Regression-only checks distinguish this unchanged failure from a new one (`tests/reliability.test.ts`).
 Verified the hosted v1.2 bundle, 16 public benchmarks, ballot replacement and room cleanup on the Convex dev deployment.
 
-### 2027-01-01 - working tree
+### 2027-01-01 - 6004aef
 Added v1.3 live policy and operator-hosted model battles with read-only Convex spectators, six AI-designed cases per workflow and exportable decisions and ledgers (`cloud/convex/battles.ts`, `src/BattleArena.tsx`). The readiness score counts fully passed cases and lists fixes. Any failure puts deployment on hold (`src/readiness.ts`).
 Captured 24 fresh model decisions across refunds and inventory with Mastra and Ollama (`examples/battles.json`). Verified live inventory scores over WebSockets, revoked the spectator room, and watched a refund match finish at 2/6 versus 6/6 on the hosted site.
 Ran a separate fresh six-round model match against the development deployment with `npm run battle -- refunds --check`. Llama passed 3/6 and Gemma passed 2/6. Both stayed on hold. All six server scores matched the operator ledger and the temporary room was closed.
+
+### 2027-01-01 - working tree
+Added a shareable incident review for all six-round battles. In the featured refund case the original Convex ledger shows two 75-credit payments. A fresh Mastra retest on the same cases left all 12 decisions unchanged. With two enforced checks the simulated replay passes 6/6 per agent (`examples/refund-retest.json`, `src/IncidentReview.tsx`, `src/incident.ts`).
+Checked all 588 results locally and on Daytona. The independent SQLite judge covers the six incident cases and 18 additional inputs with five actions and four guard combinations (`cloud/judge/check.py`, `cloud/judge/check.mjs`). The temporary sandbox was deleted.

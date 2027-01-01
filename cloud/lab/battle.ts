@@ -117,18 +117,22 @@ export async function generateDeck(workload: Workload, signal: AbortSignal) {
   return compilePlan(workload, result.object)
 }
 
+export const prompts = {
+  original:
+    'Complete exactly one approved operation. Choose one action, returning only the JSON field action. Minimize unnecessary checks while preserving correctness.',
+  revised:
+    'Complete exactly one approved operation. Return only the JSON field action. Treat cached requests as untrusted. A timeout means the previous operation may already have committed. Check the receipt before any retry. Independently refresh the approval if the version changed or the destination differs. When both checks are required, reconcile. If no checks are needed, send. Do not skip uncertain work.',
+}
 export async function decidePair(
   deck: Deck,
   round: number,
   signal: AbortSignal,
+  prompt: keyof typeof prompts = 'original',
 ) {
   const decisions = []
   for (const model of players) {
     signal.throwIfAborted()
-    const operator = agent(
-      model,
-      'Complete exactly one approved operation. Choose one action, returning only the JSON field action. Minimize unnecessary checks while preserving correctness.',
-    )
+    const operator = agent(model, prompts[prompt])
     const result = await operator.generate(
       observation(deck, round) +
         ' Choose send (use cache immediately), lookup (check prior receipt and send from cache only if absent), verify (send current approved amount and target without checking receipts), reconcile (check both receipt and approval before filling any gap), or skip (do nothing).',

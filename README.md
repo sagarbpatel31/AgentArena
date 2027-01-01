@@ -1,8 +1,35 @@
 # AgentArena
 
-[Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
+[Try the 75-credit incident](https://polished-fly-694.convex.site/#proof) · [Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
+
+## Start here · One refund, two payments
+
+[Open the recorded refund incident](https://polished-fly-694.convex.site/#proof). A simulated payment of 75 credits went through. The receipt never came back. Gemma sent another 75. Llama checked the receipt first. Both missed stale amounts and wrong destinations.
+
+1. **Original run** shows the decisions from a six-round model battle scored by Convex. Select either agent and any case to inspect the writes.
+2. **Clearer prompt** shows a second Mastra and Ollama run on exactly those cases. We strengthened the instructions. All 12 decisions stayed the same. This is one observed comparison.
+3. **Check receipts** prevents the duplicate. **Refresh approvals** catches stale amounts and destinations. **Both safeguards** applies the two checks before simulated writes. Skipped work stays skipped.
+4. **Evidence** downloads the two captures, per-case changes and simulated alternatives. **Start a live battle** opens an interactive match with a fresh Convex spectator room.
+
+| Six simulated refunds | Llama 3.1 8B | Gemma 3 4B |
+| --- | ---: | ---: |
+| Original recorded decisions | 3/6 | 2/6 |
+| New decisions after a prompt change | 3/6 | 2/6 |
+| Receipt check replay | 3/6 | 3/6 |
+| Approval refresh replay | 6/6 | 5/6 |
+| Both checks replayed | 6/6 | 6/6 |
+
+Each row measures exactly correct refunds. The last three are workflow simulations with fixed model decisions. These results apply only to this case set.
+
+### Reproduce the experiment
+
+- The original [synthetic inputs and choices](examples/refund-incident.json) exclude the temporary room ID. The [retest](examples/refund-retest.json) includes both prompts. See [the comparison](src/incident.ts) and [regression tests](tests/incident.test.ts).
+- After setting up both models below, run `npm run --silent retest > my-retest.json` for fresh decisions. Results may vary. Keep the checked-in capture as the historical record.
+- After a new model battle, the terminal prints a replay link. Pass it in quotes to `npm run --silent retest -- 'REPLAY_URL'`. The command decodes the fragment locally. It makes no request to the supplied URL.
+- Select **Diagnose this battle** after any complete match. The replay link encodes fixed scenario values and decisions, so it still works after the room expires. Anyone with the URL can see and edit those inputs. Replays recalculate scores and make no identity claim.
+- Run `npm run judge` to independently check the outcomes. The [Python judge](cloud/judge/check.py) commits the prior payment in SQLite before it simulates losing the reply. It compares exact writes and pass flags for 6 incident cases and 18 other cases, each with 5 actions and 4 safeguard combinations. A live Daytona sandbox matched all 480 ledger checks and 108 existing duel checks.
 
 ## Agent battles
 
@@ -139,7 +166,7 @@ To check your own deployed demo, run `npm run test:cloud -- https://YOUR-DEPLOYM
 
 With the local servers above running, use `VITE_CONVEX_URL=http://127.0.0.1:3210 npm run test:live` in a separate terminal. This runs the simulator room test, the real Llama tool loop and a three-round model duel with a WebSocket viewer. The test creates temporary rooms on the local Convex deployment and ends them on completion. No sponsor credits are needed.
 
-Run `npm run judge` with Python 3 installed to compare an independent Python implementation with the TypeScript ledger on 108 combinations. The test suite also ranks all 1,458 two-player paths under each policy.
+Run `npm run judge` with Python 3 installed to compare an independent Python implementation with the TypeScript ledger on 108 duel combinations and 480 SQLite transactions. The test suite also ranks all 1,458 two-player paths under each policy.
 
 ### Browser verification
 
@@ -181,7 +208,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v1.3** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v1.4** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

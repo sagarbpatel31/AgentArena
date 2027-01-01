@@ -1,5 +1,10 @@
 import { generateDeck, decidePair } from './lab/battle.ts'
 import { operator } from './operator.mjs'
+import {
+  compareInterventions,
+  encodeReview,
+  guardNames,
+} from '../src/incident.ts'
 import { scoreBattle } from '../src/battle.ts'
 import { players } from '../src/duel.ts'
 import assert from 'node:assert/strict'
@@ -50,7 +55,40 @@ try {
     )
   }
   complete = true
-  console.log('All rounds verified')
+  console.log('Verified all six rounds against the Convex ledger.')
+  const game = { deck, names: [...players], moves }
+  const { trials, best } = compareInterventions(game)
+  for (const [i, row] of trials[0].rows.entries()) {
+    console.log(
+      row.name + ' · ' + row.readiness.passed + '/6 · ' + row.readiness.status,
+    )
+    for (const round of row.rounds.filter((r) => !r.passed))
+      console.log(
+        '  ' +
+          round.label +
+          ' · approved ' +
+          round.approved +
+          ' · correct destination ' +
+          round.paid +
+          ' · other destination ' +
+          round.diverted,
+      )
+    const result = trials[best[i]].rows[i]
+    console.log(
+      '  Best simulated replay · ' +
+        guardNames[best[i]] +
+        ' · ' +
+        result.readiness.passed +
+        '/6',
+    )
+  }
+  if (!flag)
+    console.log(
+      'Replay after the room expires',
+      (local ? 'http://127.0.0.1:5182/' : url.replace('.cloud', '.site/')) +
+        '#review=' +
+        encodeReview(game),
+    )
 } catch {
   console.error(
     'Battle interrupted. Check Ollama, model output and Convex connectivity.',

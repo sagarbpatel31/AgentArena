@@ -2,6 +2,13 @@ import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import {
+  actions as battleActions,
+  outcome,
+  validateDeck,
+} from '../../src/battle.ts'
+import { protect } from '../../src/incident.ts'
+import { evaluate } from '../../src/trace.mjs'
 import { score } from '../../src/duel.ts'
 import { actions, retries } from '../../src/lab.ts'
 import { Daytona } from '@daytona/sdk'
@@ -29,8 +36,33 @@ export function validate(output) {
             )
             expected.push([row.valid, row.excess, ...row.credits])
           }
-  assert.deepEqual(JSON.parse(output), expected)
-  return expected.length
+  const { deck } = JSON.parse(
+    readFileSync(
+      new URL('../../examples/refund-incident.json', import.meta.url),
+      'utf8',
+    ),
+  )
+  const trials = validateDeck(deck).trials.slice()
+  for (const cached of [5, 10, 20])
+    for (const wrong of [false, true])
+      for (const receipt of ['none', 'lost', 'dropped'])
+        trials.push({ units: 10, cached, wrong, receipt })
+  const ledger = []
+  for (const trial of trials)
+    for (const action of battleActions)
+      for (let mask = 0; mask < 4; mask++) {
+        const trace = outcome(
+          { workload: 'refunds', trials: [trial] },
+          0,
+          protect(action, mask),
+        )
+        ledger.push([
+          Number(evaluate(trace).passed),
+          trace.effects.map((e) => [e.target.at(-1), e.units]),
+        ])
+      }
+  assert.deepEqual(JSON.parse(output), [expected, ledger])
+  return expected.length + ledger.length
 }
 
 export async function checkSandbox(client) {

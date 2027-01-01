@@ -517,7 +517,10 @@ export function Inspector({ route }: { route: string }) {
           </h1>
           <p>
             Compare what an agent actually did with what you approved. Replay
-            the same actions to test a fix.
+            the same actions to test a fix.{' '}
+            <a className="green" href="#proof">
+              See the 75-credit double refund →
+            </a>
           </p>
         </div>
         <div className="ia-tabs">

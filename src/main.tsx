@@ -1,3 +1,4 @@
+import { Incident } from './IncidentReview'
 import { BattleArena } from './BattleArena'
 import { Reliability } from './Leaderboard'
 import { StressLab } from './StressLab'
@@ -575,6 +576,8 @@ function App({start}:{start?:keyof typeof shortcuts}) {
 function Route() {
   const hash = location.hash.slice(1)
   const params = new URLSearchParams(hash)
+  if (hash === 'proof') return <Incident/>
+  if (params.has('review')) return <Incident code={params.get('review')!}/>
   if (hash === 'battle' || params.has('battle')) return <BattleArena id={hash==='battle'?undefined:params.get('battle')||'invalid'}/>
   if (hash === 'reliability' || params.has('reliability')) return <Reliability code={hash==='reliability'?null:params.get('reliability')}/>
   if (hash === 'regression') return <Reliability sampleFirst/>
