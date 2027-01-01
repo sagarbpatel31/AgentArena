@@ -1,0 +1,9 @@
+{
+  "name": "agentarena-local-inference",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "node-llama-cpp": "3.22.5"
+  }
+}

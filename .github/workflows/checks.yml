@@ -48,6 +48,11 @@ jobs:
       - run: npm run test:backend
       - name: Test repaired external agent with the strict gate
         run: npm run --silent agent -- examples/repaired.mjs Fixed --strict > /tmp/repaired.json
+      - name: Check inventory adapter and regression gate
+        run: |
+          npm run --silent agent -- examples/warehouse.mjs Stock --inventory > /tmp/stock.json
+          npm run --silent agent -- examples/repaired.mjs Fixed --inventory --strict > /tmp/fixed.json
+          npm run regression -- /tmp/stock.json /tmp/fixed.json --strict
       - run: npm run judge
       - run: npm run build
       - run: npx playwright install --with-deps chromium
@@ -61,6 +66,6 @@ jobs:
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v2.0
+          name: AgentArena-v2.1
           path: dist/AgentArena.html
           if-no-files-found: error

@@ -302,3 +302,25 @@
     font-size: 11px;
   }
 }
+.homeNew {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .landing .hideSmall {
+    display: none;
+  }
+  .homeNew {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    color: var(--mint);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .homeNew a {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}

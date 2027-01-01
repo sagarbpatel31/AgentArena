@@ -20,6 +20,7 @@ const decide = file.endsWith('.py')
 const report = await testAgent(
   decide,
   options.find((x) => !x.startsWith('--')),
+  options.includes('--inventory') ? 'inventory' : 'refunds',
 )
 console.log(JSON.stringify(report, null, 2))
 if (options.includes('--strict') && report.readiness.failed.length)

@@ -68,13 +68,18 @@ export function observations() {
     })),
   )
 }
-export function encode(actions: unknown) {
-  if (!Array.isArray(actions) || actions.length !== deck.length)
+export function encodeWorkers(
+  prefix: 'F2' | 'I1',
+  cases: readonly { workers: number }[],
+  actions: unknown,
+) {
+  if (!Array.isArray(actions) || actions.length !== cases.length)
     throw Error('Missing decisions')
   return (
-    'F2-' +
+    prefix +
+    '-' +
     Array.from(actions, (row, i) => {
-      if (!Array.isArray(row) || row.length !== deck[i].workers)
+      if (!Array.isArray(row) || row.length !== cases[i].workers)
         throw Error('Expected one action per worker')
       return Array.from(row, (a) => {
         const index = tools.indexOf(a)
@@ -84,18 +89,29 @@ export function encode(actions: unknown) {
     }).join('')
   )
 }
-export function decode(code: string): Tool[][] {
-  const length = deck.reduce((n, t) => n + t.workers, 0)
+export function decodeWorkers(
+  prefix: 'F2' | 'I1',
+  cases: readonly { workers: number }[],
+  code: string,
+): Tool[][] {
+  const length = cases.reduce((n, t) => n + t.workers, 0)
   if (
     typeof code !== 'string' ||
     code.length !== length + 3 ||
-    !/^F2-[0-4]+$/.test(code)
+    !code.startsWith(prefix + '-') ||
+    !/^[0-4]+$/.test(code.slice(3))
   )
     throw Error('Invalid test plan')
   let p = 3
-  return deck.map((t) =>
+  return cases.map((t) =>
     Array.from({ length: t.workers }, () => tools[Number(code[p++])]),
   )
+}
+export function encode(actions: unknown) {
+  return encodeWorkers('F2', deck, actions)
+}
+export function decode(code: string) {
+  return decodeWorkers('F2', deck, code)
 }
 export function preset(action: Tool) {
   return encode(deck.map((t) => Array(t.workers).fill(action)))

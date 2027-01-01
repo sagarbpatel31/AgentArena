@@ -488,3 +488,22 @@ test('public storage budget is isolated, bounded and allows duplicates at capaci
   assert.equal(await save('H2-000'), first)
   assert.equal((await db.query(api.profiles.board, {})).length, 10)
 })
+test('inventory and refund profiles share quota but have separate boards and ledgers', async () => {
+  const db = createTest()
+  const save = (input) => db.mutation(api.profiles.publish, { input })
+  const refund = await save('H2-333')
+  const inventory = await save('W1-222')
+  const { report } = await db.query(api.profiles.read, { id: inventory })
+  assert.equal(report.result.passed, 8)
+  assert.equal(report.rows[8].state.East.held, 2)
+  assert.equal(await save(report.code), inventory)
+  assert.deepEqual(
+    (await db.query(api.profiles.board, {})).map((r) => r.id),
+    [refund],
+  )
+  assert.deepEqual(
+    (await db.query(api.profiles.board, { inventory: true })).map((r) => r.id),
+    [inventory],
+  )
+  await assert.rejects(save('W1-666'))
+})

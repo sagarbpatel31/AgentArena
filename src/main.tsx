@@ -1,3 +1,5 @@
+import {Compare} from './Compare'
+import {resolveWorkflow} from './workflows'
 import {Workbench} from './Workbench'
 import {Race} from './Race'
 import {Home} from './Home'
@@ -580,6 +582,16 @@ function Route() {
   const hash = location.hash.slice(1)
   const params = new URLSearchParams(hash)
   if (!hash || hash==='home') return <Home/>
+  if (hash==='compare'||hash==='compare-inventory') return <Compare inventory={hash==='compare-inventory'}/>
+  if (params.has('plan')) {
+    try {
+      const {code}=resolveWorkflow(params.get('plan')!)
+      const n=Number(params.get('case')??1)
+      if(!Number.isInteger(n)||n<1||n>12) throw Error()
+      return <Workbench initial={code} initialCase={n-1}/>
+    } catch { return <main className="wrap"><p role="alert">Invalid comparison link.</p><a href="#compare">Compare models</a></main> }
+  }
+  if(hash==='inventory') return <Workbench inventory/>
   if (hash==='test') return <Workbench/>
   if (params.has('profile')) return <Workbench id={params.get('profile')!}/>
   if (hash==='race') return <Race/>

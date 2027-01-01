@@ -1,4 +1,4 @@
-import { resolvePlan } from '../src/field.ts'
+import { resolveWorkflow as resolvePlan } from '../src/workflows.ts'
 // Public API only. This test never reads a deploy key or publishes scores.
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -41,6 +41,10 @@ const http = () =>
   })
 const host = http()
 for (const input of [
+  'W1-011',
+  'W1-222',
+  'W1-333',
+  resolvePlan('W1-011').code,
   'H2-011',
   'H2-222',
   'H2-333',
@@ -51,12 +55,15 @@ for (const input of [
     resolvePlan(input),
   )
 }
-const profiles = await host.query('profiles:board', {})
-assert.ok(profiles.length <= 10)
-for (const row of profiles) {
-  const { report } = await host.query('profiles:read', { id: row.id })
-  assert.deepEqual(report, resolvePlan(report.code))
-  assert.equal(report.result.passed, row.passed)
+for (const category of [{}, { inventory: true }]) {
+  const profiles = await host.query('profiles:board', category)
+  assert.ok(profiles.length <= 10)
+  for (const row of profiles) {
+    const { report } = await host.query('profiles:read', { id: row.id })
+    assert.equal(report.code.slice(0, 2), category.inventory ? 'I1' : 'F2')
+    assert.deepEqual(report, resolvePlan(report.code))
+    assert.equal(report.result.passed, row.passed)
+  }
 }
 console.log('Hosted agent tests and published profiles verified')
 const saved = await host.query('benchmarks:recentStress', {})

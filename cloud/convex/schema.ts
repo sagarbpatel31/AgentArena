@@ -63,11 +63,13 @@ export const battleAction = v.union(
 )
 export default defineSchema({
   profiles: defineTable({
+    inventory: v.optional(v.literal(true)),
     code: v.string(),
     passed: v.number(),
   })
     .index('by_code', ['code'])
-    .index('by_passed', ['passed']),
+    .index('by_passed', ['passed'])
+    .index('by_workflow_passed', ['inventory', 'passed']),
   profileBudget: defineTable({
     minute: v.number(),
     used: v.number(),

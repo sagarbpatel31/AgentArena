@@ -68,6 +68,12 @@ export function Home() {
           <a className="right" href="#battle">
             Battles
           </a>
+          <a className="hideSmall" href="#inventory">
+            Inventory
+          </a>
+          <a className="hideSmall" href="#compare">
+            Compare models
+          </a>
           <a className="hideSmall" href="#reliability">
             Leaderboard
           </a>
@@ -98,6 +104,14 @@ export function Home() {
               <a href="#battle">
                 <Swords />
                 Start a battle
+              </a>
+            </div>
+            <div className="homeNew">
+              <a href="#inventory">
+                Inventory lab <ArrowUpRight />
+              </a>
+              <a href="#compare">
+                Model comparison <ArrowUpRight />
               </a>
             </div>
           </section>

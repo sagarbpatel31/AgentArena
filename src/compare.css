@@ -1,0 +1,240 @@
+.compare main.wrap {
+  max-width: 1100px;
+}
+.compare nav a.right,
+.cmpActions a,
+.cmpHeading span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cmpControls,
+.cmpLegend,
+.cmpFocus,
+.cmpActions,
+.cmpHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cmpControls {
+  margin: 26px 0 16px;
+}
+.cmpControls .raceButtons {
+  margin: 0 auto 0 0;
+}
+.compare select {
+  max-width: 100%;
+  font-size: 13px;
+}
+.cmpChart {
+  background: linear-gradient(145deg, #141c25, #10151e);
+  border: 1px solid #303c4e;
+  border-radius: 16px;
+  padding: 8px 24px;
+}
+.cmpRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.15fr 0.82fr 0.85fr 1.86fr;
+  gap: 24px;
+  padding: 19px 0;
+  border-bottom: 1px solid #293340;
+}
+.cmpHeader,
+.cmpLegend,
+.cmpDetails small,
+.cmpName small {
+  color: #acbbce;
+  font-size: 13px;
+}
+.cmpHeader {
+  font-weight: 600;
+  padding-block: 14px;
+}
+.cmpName {
+  display: grid;
+  gap: 6px;
+}
+.cmpName strong {
+  font-size: 15px;
+}
+.cmpMetric b {
+  font: 600 19px var(--mono);
+  letter-spacing: -0.045em;
+}
+.cmpMetric small {
+  display: none;
+  color: var(--muted);
+}
+.cmpMetric > div {
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 5px;
+  background: #283645;
+  overflow: hidden;
+}
+.cmpMetric > div span {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  border-radius: 5px;
+}
+.cmpTime > div span {
+  background: #99affd;
+}
+.cmpCells {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+.cmpCells button,
+.cmpLegend b {
+  border-radius: 5px;
+  height: 30px;
+  font: 700 14px var(--mono);
+  display: grid;
+  place-content: center;
+}
+.cmpCells [aria-pressed='true'] {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.cmpCells button:hover {
+  filter: brightness(1.35);
+}
+.casePass {
+  color: #65ecc3;
+  background: #144538;
+}
+.caseMissing {
+  color: #ffc56a;
+  background: #49381f;
+}
+.caseRepeated {
+  color: #ff9d8a;
+  background: #532e2b;
+}
+.caseMismatch {
+  color: #c8acff;
+  background: #362d54;
+}
+.cmpLegend {
+  gap: 10px 20px;
+  padding: 14px 0;
+}
+.cmpLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.cmpLegend span:last-child {
+  margin-left: auto;
+}
+.cmpLegend b {
+  width: 20px;
+  height: 20px;
+}
+.cmpFocus {
+  margin-top: 40px;
+  justify-content: space-between;
+}
+.cmpFocus h2 {
+  font-size: 26px;
+  letter-spacing: -0.035em;
+  margin: 8px 0 0;
+}
+.cmpDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.cmpDetails section {
+  padding: 20px;
+  border: 1px solid #2c3848;
+  border-radius: 14px;
+  background: #141b24;
+}
+.cmpHeading {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cmpDetails p,
+.cmpDetails li {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.cmpDetails summary,
+.cmpActions {
+  font-size: 13px;
+  cursor: pointer;
+  color: #afbed0;
+}
+.cmpActual {
+  background: #0b1018;
+  font: 14px/1.55 var(--mono);
+  padding: 12px;
+  border-radius: 7px;
+  margin-bottom: 14px;
+}
+.cmpActions {
+  margin-top: 20px;
+}
+.cmpActions a,
+.compare .coach a {
+  color: var(--mint);
+  margin-right: auto;
+}
+.compare input {
+  max-width: 100%;
+}
+@media (max-width: 960px) {
+  .cmpHeader {
+    display: none;
+  }
+  .cmpRow.cmpRun {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 16px;
+  }
+  .cmpCells {
+    grid-column: 1/-1;
+    gap: 6px;
+  }
+  .cmpMetric small {
+    display: inline;
+  }
+}
+@media (max-width: 720px) {
+  .cmpDetails {
+    grid-template-columns: 1fr;
+  }
+  .cmpControls .raceButtons {
+    width: 100%;
+  }
+  .cmpChart {
+    padding: 0 16px;
+  }
+  .cmpRow.cmpRun {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cmpName {
+    grid-column: 1/-1;
+  }
+  .cmpCells {
+    gap: 4px;
+  }
+  .cmpLegend span:last-child {
+    margin-left: 0;
+  }
+  .cmpControls {
+    gap: 8px;
+  }
+  .compare select {
+    padding: 10px;
+  }
+  .cmpMetric b {
+    font-size: 16px;
+  }
+}
