@@ -110,7 +110,9 @@ function Board({ runs, demo }: { runs: Suite[]; demo: boolean }) {
               </strong>{' '}
               tasks
             </div>
-            <div className="rb-grid">
+            <div
+              className={s.cases.length <= 2 ? 'rb-grid rb-named' : 'rb-grid'}
+            >
               {s.cases.map((c, i) => (
                 <button
                   key={c.id}
@@ -133,6 +135,7 @@ function Board({ runs, demo }: { runs: Suite[]; demo: boolean }) {
                   }}
                 >
                   {c.passed ? <Check /> : <X />}
+                  {s.cases.length <= 2 && <span>{c.id}</span>}
                 </button>
               ))}
             </div>

@@ -112,6 +112,12 @@ try {
     await click('Hidden regression')
     await exactText('Blocked · 1 regressed case')
     await exactText('New failure · receipt')
+    assert.deepEqual(await page.locator('.rb-named span').allTextContents(), [
+      'refunds',
+      'delivery',
+      'refunds',
+      'delivery',
+    ])
     const [markdownFile] = await Promise.all([
       page.waitForEvent('download'),
       click('Markdown'),
@@ -168,11 +174,11 @@ try {
     await page.getByLabel(/Final order/).selectOption('skip')
     await scenarios(0)
     await exactText('Change the agent’s decisions')
+    await fits()
     await page.locator('a[href^="#reliability="]').click()
     await page.getByText(/Shared decisions ·/).waitFor()
     assert.equal(await ranks.count(), 4)
     assert.equal(await page.getByLabel('Candidate').inputValue(), '3')
-    await fits()
     await fits()
     await page.goto(
       pathToFileURL('dist/AgentArena.html').href + '#stress=100007.3',

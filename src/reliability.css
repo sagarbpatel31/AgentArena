@@ -82,7 +82,7 @@
 .rb-actions label:hover {
   border-color: var(--mint);
 }
-.rb-actions button[aria-pressed='true'] {
+.reliability .rb-actions button[aria-pressed='true'] {
   background: var(--mint);
   color: #09201e;
   border-color: transparent;
@@ -153,6 +153,20 @@
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
+}
+.rb-grid.rb-named {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.rb-grid.rb-named button {
+  grid-row: 1;
+  padding: 0 8px;
+  min-width: 0;
+}
+.rb-named span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 .rb-grid button {
   height: 34px;
