@@ -15,6 +15,7 @@ const load = (name) => vite.ssrLoadModule('/cloud/convex/' + name + '.ts')
 const { api, createTest } = defineTestApp({
   schema: (await load('schema')).default,
 }).defineModules({
+  profiles: await load('profiles'),
   battles: await load('battles'),
   rooms: await load('rooms'),
   site: await load('site'),
@@ -449,4 +450,41 @@ test('model battle enforces ordered paired actions, preserves ties and expires',
   assert.equal(result.score.rows[0].readiness.score, 100)
   await db.finishAllScheduledFunctions(() => mock.timers.tick(1800001))
   assert.equal(await db.query(api.battles.watch, { id }), null)
+})
+
+test('hosted profiles execute on the server, deduplicate equal plans and rank immutable scores', async () => {
+  const db = createTest()
+  const preview = await db.query(api.profiles.test, { input: 'H2-222' })
+  assert.equal(preview.result.passed, 9)
+  assert.deepEqual(await db.query(api.profiles.board, {}), [])
+  const ids = await Promise.all(
+    ['H2-222', preview.code, 'H2-222'].map((input) =>
+      db.mutation(api.profiles.publish, { input }),
+    ),
+  )
+  assert.equal(new Set(ids).size, 1)
+  const read = await db.query(api.profiles.read, { id: ids[0] })
+  assert.deepEqual(read.report, preview)
+  await db.mutation(api.profiles.publish, { input: 'H2-333' })
+  const scores = await db.query(api.profiles.board, {})
+  assert.deepEqual(
+    scores.map((s) => s.passed),
+    [12, 9],
+  )
+  assert.deepEqual(Object.keys(scores[0]).sort(), ['id', 'passed', 'saved'])
+  await assert.rejects(db.mutation(api.profiles.publish, { input: 'H2-555' }))
+  await assert.rejects(
+    db.mutation(api.profiles.publish, { input: 'H2-333', score: 0 }),
+  )
+  await assert.rejects(db.query(api.profiles.test, { input: 'F2-1234' }))
+})
+test('public storage budget is isolated, bounded and allows duplicates at capacity', async () => {
+  const db = createTest()
+  const save = (input) => db.mutation(api.profiles.publish, { input })
+  const first = await save('H2-000')
+  for (let i = 1; i < 20; i++)
+    await save('H2-' + i.toString(5).padStart(3, '0'))
+  await assert.rejects(save('H2-444'), /capacity/)
+  assert.equal(await save('H2-000'), first)
+  assert.equal((await db.query(api.profiles.board, {})).length, 10)
 })

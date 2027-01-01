@@ -1,3 +1,4 @@
+import { resolvePlan } from '../src/field.ts'
 // Public API only. This test never reads a deploy key or publishes scores.
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -39,6 +40,25 @@ const http = () =>
       fetch(url, { ...init, signal: AbortSignal.timeout(30000) }),
   })
 const host = http()
+for (const input of [
+  'H2-011',
+  'H2-222',
+  'H2-333',
+  resolvePlan('H2-011').code,
+]) {
+  assert.deepEqual(
+    await host.query('profiles:test', { input }),
+    resolvePlan(input),
+  )
+}
+const profiles = await host.query('profiles:board', {})
+assert.ok(profiles.length <= 10)
+for (const row of profiles) {
+  const { report } = await host.query('profiles:read', { id: row.id })
+  assert.deepEqual(report, resolvePlan(report.code))
+  assert.equal(report.result.passed, row.passed)
+}
+console.log('Hosted agent tests and published profiles verified')
 const saved = await host.query('benchmarks:recentStress', {})
 assert.ok(Array.isArray(saved) && saved.length <= 8)
 for (const { code, saved: time, ...summary } of saved) {

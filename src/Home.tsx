@@ -71,7 +71,7 @@ export function Home() {
           <a className="hideSmall" href="#reliability">
             Leaderboard
           </a>
-          <a href="#inspect" className="homeTest">
+          <a href="#test" className="homeTest">
             Test my agent <ArrowUpRight />
           </a>
         </div>

@@ -46,6 +46,8 @@ jobs:
       - run: npm --prefix cloud run reports && git diff --exit-code -- src/impact.json
       - run: npm test
       - run: npm run test:backend
+      - name: Test repaired external agent with the strict gate
+        run: npm run --silent agent -- examples/repaired.mjs Fixed --strict > /tmp/repaired.json
       - run: npm run judge
       - run: npm run build
       - run: npx playwright install --with-deps chromium
@@ -58,6 +60,6 @@ jobs:
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v1.4
+          name: AgentArena-v2.0
           path: dist/AgentArena.html
           if-no-files-found: error

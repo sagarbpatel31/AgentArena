@@ -171,3 +171,47 @@ export function runPlan(code: string) {
   }
   return { code, moves, rows, suite, result: readiness(suite) }
 }
+
+export const events = ['new', 'timeout', 'restart'] as const
+export function policyPlan(code: string) {
+  if (
+    typeof code !== 'string' ||
+    code.length !== 6 ||
+    !/^H2-[0-4]{3}$/.test(code)
+  )
+    throw Error('Invalid hosted policy')
+  return encode(
+    observations().map((group) =>
+      group.map(({ event }) => {
+        const i = events.findIndex((e) => e === event)
+        if (i < 0) throw Error('Unknown event')
+        return tools[Number(code[i + 3])]
+      }),
+    ),
+  )
+}
+export function resolvePlan(input: string) {
+  return runPlan(input.startsWith('H2-') ? policyPlan(input) : input)
+}
+export function exportPlan(plan: string) {
+  const report = runPlan(plan)
+  return { ...report.suite, plan, readiness: report.result }
+}
+export function importPlan(source: string) {
+  if (source.length > 1048576) throw Error('Report too large')
+  const data = JSON.parse(source)
+  const report = exportPlan(data.plan)
+  // Disallow changes to the recorded ledger. Scores are always recomputed.
+  if (
+    data.version !== 1 ||
+    !Array.isArray(data.cases) ||
+    data.cases.length !== deck.length ||
+    report.cases.some(
+      ({ id, trace }, i) =>
+        data.cases[i]?.id !== id ||
+        JSON.stringify(data.cases[i]?.trace) !== JSON.stringify(trace),
+    )
+  )
+    throw Error('Report does not match the simulated writes')
+  return report.plan
+}

@@ -96,3 +96,22 @@ test('real simultaneous SQLite writes with isolated worker connections', () => {
     /40 SQLite races passed/,
   )
 })
+
+import { policyPlan, importPlan, exportPlan } from '../src/field.ts'
+test('125 bounded agent policies can be replayed and round-tripped without trusting metrics', () => {
+  const codes = new Set()
+  for (let i = 0; i < 125; i++) {
+    const code = policyPlan('H2-' + i.toString(5).padStart(3, '0'))
+    codes.add(code)
+    const report = exportPlan(code)
+    assert.equal(
+      importPlan(JSON.stringify({ ...report, readiness: { score: 999 } })),
+      code,
+    )
+    report.cases[0].trace.tasks[0].units = 1
+    assert.throws(() => importPlan(JSON.stringify(report)))
+  }
+  assert.equal(codes.size, 125)
+  assert.throws(() => policyPlan('H2-0000'))
+  assert.throws(() => policyPlan('H2-555'))
+})

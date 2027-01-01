@@ -79,7 +79,7 @@ export function Race() {
           with real simultaneous writes.
         </p>
         <div className="homeButtons">
-          <a href="#inspect">
+          <a href="#test">
             Test my agent <ArrowRight />
           </a>
           <a href="#demo">Inspect a trace</a>

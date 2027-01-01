@@ -33,6 +33,28 @@ try {
     await click('Commit once')
     await exactText('75 credits')
     await exactText('12/12 passed')
+    await navigate('Test my agent')
+    await exactText('6/12 passed')
+    await fits()
+    await click('Check then pay')
+    await exactText('9/12 passed')
+    await click('Commit once')
+    await exactText('12/12 passed')
+    const [external] = await Promise.all([
+      page.waitForEvent('download'),
+      click('Download report'),
+    ])
+    await click('Support agent')
+    await page.locator('.wbImport summary').click()
+    await page
+      .getByLabel('Import SDK report')
+      .setInputFiles(await external.path())
+    await exactText('Imported agent · 16 decisions')
+    await exactText('12/12 passed')
+    await page.locator('.coach>summary').click()
+    await page.locator('.coach details summary').first().click()
+    await page.getByRole('button', { name: 'Try on all cases' }).first().click()
+    await exactText('9/12 passed')
     await fits()
     await navigate('AgentArena home')
     await fits()

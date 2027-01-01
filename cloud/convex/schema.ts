@@ -62,6 +62,17 @@ export const battleAction = v.union(
   v.literal('skip'),
 )
 export default defineSchema({
+  profiles: defineTable({
+    code: v.string(),
+    passed: v.number(),
+  })
+    .index('by_code', ['code'])
+    .index('by_passed', ['passed']),
+  profileBudget: defineTable({
+    minute: v.number(),
+    used: v.number(),
+    total: v.number(),
+  }),
   battles: defineTable({
     control: v.string(),
     expires: v.number(),

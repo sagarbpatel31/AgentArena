@@ -1,0 +1,144 @@
+.wbControls {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 28px 0;
+}
+.wbRules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.wbRules label {
+  display: grid;
+  gap: 10px;
+  color: #c6d1da;
+  font-weight: 600;
+}
+.wbRules select {
+  color: white;
+}
+.wbControls .raceButtons {
+  margin-top: 16px;
+}
+.wbImport {
+  padding-top: 10px;
+  color: #b1bfcb;
+}
+.wbImport summary {
+  color: var(--mint);
+  cursor: pointer;
+}
+.wbImport svg {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.wbImport input {
+  max-width: 100%;
+}
+.wbResults,
+.wbProfiles {
+  margin-top: 32px;
+  border-top: 1px solid #364150;
+  padding-top: 24px;
+}
+.wbScore {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font: 600 clamp(18px, 3.4vw, 26px) var(--mono);
+  letter-spacing: -0.045em;
+}
+.wbLayout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.85fr) 1.35fr;
+  gap: 18px;
+  margin-top: 24px;
+  align-items: start;
+}
+.wbCases {
+  display: grid;
+  gap: 4px;
+}
+.wbCases button,
+.wbProfiles a {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  background: #141b23;
+  border-radius: 8px;
+}
+.wbCases button[aria-pressed='true'] {
+  background: #172c2e;
+  border-color: #458a7f;
+}
+.wbCases small {
+  font: 12px var(--mono);
+}
+.wbDetail {
+  border: 1px solid #344250;
+  background: #131921;
+  padding: 24px;
+  border-radius: 14px;
+  position: sticky;
+  top: 20px;
+}
+.wbDetail h2,
+.wbProfiles h2 {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+.wbDetail ol {
+  color: #c6d0dc;
+  line-height: 1.6;
+  padding-left: 20px;
+}
+.wbDetail li {
+  padding: 5px 0;
+}
+.wbDetail a,
+.wbImport a {
+  color: var(--mint);
+}
+.wbProfiles a {
+  justify-content: flex-start;
+  gap: 14px;
+  margin-top: 6px;
+}
+.wbProfiles b {
+  margin-left: auto;
+}
+.wbProfiles small {
+  color: #a5b7c9;
+}
+@media (max-width: 670px) {
+  .wbRules,
+  .wbLayout {
+    grid-template-columns: 1fr;
+  }
+  .wbCases {
+    max-height: 192px;
+    overflow: auto;
+  }
+  .wbDetail {
+    position: static;
+    padding: 16px;
+  }
+  .wbProfiles small {
+    display: none;
+  }
+  .wbProfiles a {
+    font-size: 13px;
+  }
+  .workbench nav a.right {
+    font-size: 12px;
+  }
+  .workbench main.wrap {
+    padding-top: 30px;
+  }
+}
