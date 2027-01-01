@@ -1,6 +1,6 @@
 {
   "name": "agentarena",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,7 +25,8 @@
     "benchmark": "node --experimental-strip-types scripts/benchmark.mjs",
     "battle": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/host-battle.mjs",
     "capture:battles": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/capture-battles.mjs",
-    "retest": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/retest.mjs"
+    "retest": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/retest.mjs",
+    "agent": "node --experimental-strip-types scripts/agent.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",
