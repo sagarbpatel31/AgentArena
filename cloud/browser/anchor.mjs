@@ -1,6 +1,6 @@
 // Only this Node process receives the API key. Keep signed browser URLs out of logs.
 const endpoint = 'https://api.anchorbrowser.io/v1/sessions'
-export async function withAnchor(key, connect, run, request = fetch) {
+export async function withAnchor(key, connect, run, request = fetch, fallback) {
   if (!key?.trim())
     throw Error('Set ANCHORBROWSER_API_KEY in cloud/.env.anchor')
   const headers = { 'anchor-api-key': key, 'content-type': 'application/json' }
@@ -27,11 +27,20 @@ export async function withAnchor(key, connect, run, request = fetch) {
       const url = new URL(data.cdp_url)
       if (
         url.protocol !== 'wss:' ||
+        url.username ||
+        url.password ||
+        (url.port && url.port !== '443') ||
         !url.hostname.endsWith('.anchorbrowser.io')
       )
         throw Error()
-      browser = await connect(data.cdp_url, { timeout: 20000 })
     } catch {
+      throw Error('Anchor browser connection failed')
+    }
+    try {
+      browser = await connect(data.cdp_url, { timeout: 15000 })
+    } catch {
+      // No second create. Use Anchor's HTTP execution API for this session only.
+      if (fallback) return await fallback(request, options, data.id)
       throw Error('Anchor browser connection failed')
     }
     return await run(browser)

@@ -1,3 +1,4 @@
+import { hostedReplay, probe, checkProbe } from './hosted.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -100,11 +101,31 @@ if (remote) {
   const { enableProxy } = await import('../network.mjs')
   const { connect } = await import('./connect.mjs')
   enableProxy()
-  await withAnchor(process.env.ANCHORBROWSER_API_KEY, connect, verify)
+  const rows = await withAnchor(
+    process.env.ANCHORBROWSER_API_KEY,
+    connect,
+    verify,
+    fetch,
+    hostedReplay,
+  )
+  if (rows) {
+    await writeFile(
+      folder + '/checks.json',
+      JSON.stringify({ runner: 'Anchor hosted Playwright', rows }, null, 2) +
+        '\n',
+    )
+    console.log(
+      'Anchor HTTPS verified four hosted replay views and worker race. Session ended.',
+    )
+  } else console.log('Anchor CDP verified replays. Session ended.')
 } else {
   const browser = await chromium.launch()
   try {
     await verify(browser)
+    const page = await browser.newPage()
+    const { pathToFileURL } = await import('node:url')
+    checkProbe(await probe(page, pathToFileURL('dist/AgentArena.html').href))
+    console.log('Verified hosted probe against local build')
   } finally {
     await browser.close()
   }

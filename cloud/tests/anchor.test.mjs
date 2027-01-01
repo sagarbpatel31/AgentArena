@@ -89,3 +89,80 @@ test('Anchor rejects foreign URLs, redacts connection errors and reports failed 
     /cleanup failed/,
   )
 })
+
+import { hostedReplay } from '../browser/hosted.mjs'
+test('socket unavailable uses the original capped session over HTTPS and checks every result', async () => {
+  const correct = [50, 50, 40, 40, 20, 20]
+  const rows = [
+    [50, 50, 80, 80, 20, 20],
+    correct,
+    correct,
+    correct,
+    ['75 credits', '12/12 passed'],
+  ]
+  for (const response of [rows, [], null, 401]) {
+    const { calls, request } = setup()
+    const transport = async (url, opts) => {
+      if (!url.includes('execute-code')) return request(url, opts)
+      assert.equal(
+        url,
+        'https://api.anchorbrowser.io/v1/tools/execute-code?sessionId=our-session',
+      )
+      assert.equal(opts.redirect, 'error')
+      assert.ok(!opts.body.includes('fixture'))
+      assert.ok(!opts.body.includes('private'))
+      calls.push(['probe', 'hosted'])
+      return Response.json(
+        {
+          success: !!response,
+          output: JSON.stringify(response),
+          error: 'secret',
+        },
+        { status: response === 401 ? 401 : 200 },
+      )
+    }
+    const task = withAnchor(
+      'fixture',
+      async () => {
+        throw Error('private')
+      },
+      () => assert.fail(),
+      transport,
+      hostedReplay,
+    )
+    if (response === rows) assert.deepEqual(await task, rows)
+    else
+      await assert.rejects(
+        task,
+        (e) => !e.message.includes('secret') && !e.message.includes('private'),
+      )
+    assert.deepEqual(
+      calls.map((c) => c[1]),
+      ['POST', 'hosted', 'DELETE'],
+    )
+  }
+})
+test('bad endpoint and actual assertion failures never silently switch transport', async () => {
+  for (const cdp_url of [
+    'wss://user@connect.anchorbrowser.io',
+    'wss://connect.anchorbrowser.io:8080',
+    undefined,
+  ]) {
+    const { request, connect } = setup({ cdp_url })
+    let called = false
+    await assert.rejects(
+      withAnchor(
+        'fixture',
+        connect,
+        () => {
+          throw Error('bad result')
+        },
+        request,
+        () => {
+          called = true
+        },
+      ),
+    )
+    assert.equal(called, false)
+  }
+})
