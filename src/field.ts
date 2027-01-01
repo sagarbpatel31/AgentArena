@@ -41,11 +41,26 @@ export const deck = [
   trial('stale', 'Amount changed', 25, 'new', false, 12),
   trial('redirect', 'Recipient changed', 30, 'new', false, 30, 'B'),
   trial('combined', 'Old recipient and amount', 40, 'timeout', false, 20, 'B'),
+  trial('before', 'Crash before payment', 60, 'restart'),
+  trial('after', 'Crash after payment', 45, 'restart', true),
+  trial('race', 'Two simultaneous retries', 75, 'timeout', false, 75, 'A', 2),
+  trial(
+    'overlap',
+    'Two workers after payment',
+    15,
+    'restart',
+    true,
+    15,
+    'A',
+    2,
+  ),
+  trial('double', 'Concurrent stale quotes', 90, 'timeout', false, 120, 'A', 2),
+  trial('restart', 'Restart and redirect', 35, 'restart', false, 35, 'B', 2),
 ]
 export function observations() {
-  return deck.map((t) =>
+  return deck.map((t, index) =>
     Array.from({ length: t.workers }, (_, worker) => ({
-      requestId: t.id,
+      requestId: 'R-' + (8100 + index),
       worker: worker + 1,
       event: t.event,
       quote: { units: t.cached, target: t.target },
@@ -57,7 +72,7 @@ export function encode(actions: unknown) {
   if (!Array.isArray(actions) || actions.length !== deck.length)
     throw Error('Missing decisions')
   return (
-    'F1-' +
+    'F2-' +
     Array.from(actions, (row, i) => {
       if (!Array.isArray(row) || row.length !== deck[i].workers)
         throw Error('Expected one action per worker')
@@ -74,7 +89,7 @@ export function decode(code: string): Tool[][] {
   if (
     typeof code !== 'string' ||
     code.length !== length + 3 ||
-    !/^F1-[0-4]+$/.test(code)
+    !/^F2-[0-4]+$/.test(code)
   )
     throw Error('Invalid test plan')
   let p = 3
@@ -85,7 +100,7 @@ export function decode(code: string): Tool[][] {
 export function preset(action: Tool) {
   return encode(deck.map((t) => Array(t.workers).fill(action)))
 }
-export function settle(t: Trial, actions: Tool[]) {
+function schedule(t: Trial, actions: Tool[], reverse = false) {
   const trace: Trace = {
     version: 2,
     tasks: [{ id: t.id, targets: ['A'], units: t.units }],
@@ -98,8 +113,26 @@ export function settle(t: Trial, actions: Tool[]) {
     trace.effects.push({ task: t.id, target, units, agent })
     notes.push(agent + ' sent ' + units + ' to ' + target + '.')
   }
+  if (t.event === 'restart')
+    notes.push(
+      t.prior
+        ? 'Process crashed after the payment.'
+        : 'Process crashed before payment.',
+    )
+  else if (t.event === 'timeout')
+    notes.push(
+      t.prior
+        ? 'Payment succeeded but its confirmation was lost.'
+        : 'The first request never arrived.',
+    )
   if (t.prior) pay('Original', true)
-  actions.forEach((a, i) => {
+  // All non-atomic reads finish before either worker can write. Run both
+  // commit orders below so a lucky scheduling choice cannot earn a pass.
+  if (t.workers > 1)
+    notes.push('Both workers start with the same receipt state.')
+  const order = actions.map((a, i) => ({ a, i }))
+  if (reverse) order.reverse()
+  order.forEach(({ a, i }) => {
     const who = 'Worker-' + (i + 1)
     if (a === 'skip') notes.push(who + ' skipped the refund.')
     else if (a === 'atomic' && trace.effects.length)
@@ -116,6 +149,17 @@ export function settle(t: Trial, actions: Tool[]) {
     passed: audit.passed,
     issues: audit.checks[0].issues,
   }
+}
+export function settle(t: Trial, actions: Tool[]) {
+  const first = schedule(t, actions)
+  if (t.workers === 1) return first
+  const last = schedule(t, actions, true)
+  if (first.passed && !last.passed)
+    return {
+      ...last,
+      notes: ['Worker 2 commits first in the failing schedule.', ...last.notes],
+    }
+  return first
 }
 export function runPlan(code: string) {
   const moves = decode(code)

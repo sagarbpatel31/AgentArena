@@ -61,3 +61,5 @@ The input contains a stable requestId, a worker number, an event, a cached quote
 - `skip` does nothing.
 
 A failed case exits 1 with `--strict`. Outputs are compatible with the existing leaderboard and regression tools. A plan records simulated tool choices only. A passing result is evidence about this workload, not certification of any real payment service.
+
+The F2 workload has 12 cases with 16 worker observations, including four two-worker races. Plain receipt reads happen before either concurrent write. We try both commit orders and report a failing schedule if one exists. The Python CLI spawns processes sequentially and JavaScript can choose concurrently. Both use this same deterministic simulator. Run `python3 cloud/judge/race.py` for a separate two-connection SQLite experiment with real concurrent writes.
