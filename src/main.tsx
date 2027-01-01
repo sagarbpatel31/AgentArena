@@ -1,3 +1,4 @@
+import { Reliability } from './Leaderboard'
 import { StressLab } from './StressLab'
 import { Inspector } from './Inspector'
 import { BroadcastPage } from './Broadcast'
@@ -573,6 +574,8 @@ function App({start}:{start?:keyof typeof shortcuts}) {
 function Route() {
   const hash = location.hash.slice(1)
   const params = new URLSearchParams(hash)
+  if (hash === 'reliability' || params.has('reliability')) return <Reliability code={hash==='reliability'?null:params.get('reliability')}/>
+  if (hash === 'regression') return <Reliability sampleFirst/>
   if (hash === 'stress' || params.has('stress')) return <StressLab code={hash==='stress'?null:params.get('stress')}/>
   if (params.has('replay')) return <ReplayViewer code={params.get('replay')!}/>
   if (params.has('match')) return <MatchViewer id={params.get('match')!}/>

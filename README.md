@@ -1,6 +1,6 @@
 # AgentArena
 
-[Open the demo](https://polished-fly-694.convex.site/) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
+[Open the demo](https://polished-fly-694.convex.site/) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
 
@@ -10,6 +10,29 @@ AgentArena checks what a tool-using agent actually changed. It compares committe
 2. **Test recommended fix.** The replay keeps the first successful write and caps each payment at its approval. All three orders match. **Verify on Convex** checks the original and recovered benchmark results for this built-in simulation.
 3. **Try [email delivery](https://polished-fly-694.convex.site/#email).** Four messages went out for four orders, yet one customer got two and another got none. Blocking a retry gets to 3/4. The missing receipt still needs investigation.
 4. **Verify a new run.** Import a second observation with the same expectations to see which tasks improved, regressed or remain broken. Download **Report** for the original evidence, projected changes, ranked trials and optional second observation.
+
+## Compare agents and catch hidden regressions
+
+Open the [hidden regression](https://polished-fly-694.convex.site/#regression). Both builds pass 1/2 cases. The second build fixes a double refund but loses a receipt. The report flags the delivery regression even though the score stayed flat. Switch the candidate to reverse the comparison, or download Markdown and JSON.
+
+The [reliability leaderboard](https://polished-fly-694.convex.site/#reliability) compares a scripted bot and two recorded strategies across the same eight refund scenarios. Each check or cross opens case evidence. Try **Apply all safeguards** or choose **Rank this strategy** in the stress test to include your own decisions. The shared strategy uses the same safeguards as its competitors.
+
+**Compare files** scores 2–8 files locally in the tab. Pick named suites from the [Python and JavaScript SDK](sdk/) or individual v2 traces. Use unique run names, matching case IDs and identical approvals. Each passed case counts equally. Correct tasks, fewer unplanned writes and fewer duplicate targets break ties in order. The leaderboard never adds different workloads’ units together. Files are discarded on leaving the page.
+
+### Automated reports
+
+From the repository root, use Node 22.19+ and Python 3 for the examples.
+
+```sh
+mkdir -p test-results
+python3 sdk/example.py > test-results/before.json
+node sdk/example.mjs > test-results/after.json
+npm run regression -- test-results/before.json test-results/after.json --out test-results/comparison
+```
+
+The example intentionally exits 1. A regression includes a newly failing task, increased overpayment or shortfall, more repeated or wrong-amount writes, a new wrong or duplicate target on a failing task, or an increase in unplanned writes or units per task and target. Unchanged failures stay visible. Exit 0 means no regressions, exit 1 blocks the comparison and exit 2 indicates invalid inputs or an execution error. Add `--strict` to block any failing candidate case. Markdown goes to stdout. With `--out`, both report.md and report.json are written even for a blocked comparison. Reports contain task IDs and can include target IDs.
+
+On every push and pull request, [GitHub Actions](.github/workflows/checks.yml) regenerates all 16 protected refund and booking scenarios, checks them against [the checked-in reference](examples/benchmark.json) in strict mode and publishes a job summary and the **AgentArena-regression** artifact. The three low bits in each case suffix represent a lost reply, stale data and a crash, respectively. Review any reference changes independently. This job tests the deterministic simulator. To test a deployed agent, supply its confirmed observations through the SDK.
 
 ## Stress test a refund agent
 
@@ -119,7 +142,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v1.1** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v1.2** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

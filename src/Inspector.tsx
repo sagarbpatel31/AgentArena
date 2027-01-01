@@ -17,6 +17,7 @@ import {
   TriangleAlert,
   X,
   Bot,
+  Trophy,
   ReceiptText,
 } from 'lucide-react'
 import { Brand } from './Challenge'
@@ -504,6 +505,9 @@ export function Inspector({ route }: { route: string }) {
         <div className="ia-intro">
           <div className="ia-kicker">
             <i /> Agent reliability lab
+            <a className="ia-board" href="#reliability">
+              <Trophy /> Leaderboard <ArrowRight />
+            </a>
           </div>
           <h1>
             Catch costly <em>AI mistakes.</em>

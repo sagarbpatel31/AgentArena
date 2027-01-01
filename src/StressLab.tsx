@@ -200,6 +200,9 @@ function Lab({
         <div className="ia-kicker">
           <FlaskConical />
           Refund stress test
+          <a className="green right" href={'#reliability=' + suite.code}>
+            Rank this strategy →
+          </a>
         </div>
         <h1>
           Would you <em>ship this agent?</em>

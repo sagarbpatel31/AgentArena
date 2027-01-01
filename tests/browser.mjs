@@ -91,6 +91,47 @@ try {
     await page.getByRole('alert').waitFor()
     assert.equal(await page.locator('.ia-actual').count(), 0)
     await fits()
+    await navigate('Leaderboard')
+    await exactText('Reliability leaderboard')
+    await fits()
+    const ranks = page.locator('.rb-name b')
+    assert.deepEqual(await ranks.allTextContents(), ['#1', '#1', '#3'])
+    assert.equal(await page.locator('.rb-grid .rb-pass').count(), 5)
+    await page.getByLabel('Require every case to pass').check()
+    await exactText('Blocked · Strict check failed')
+    await page.getByLabel('Apply all safeguards').check()
+    await exactText('Accepted · All cases passed')
+    assert.deepEqual(await ranks.allTextContents(), ['#1', '#1', '#1'])
+    assert.equal(await page.locator('.rb-grid .rb-pass').count(), 24)
+    await page.locator('.rb-grid button').last().click()
+    const replayLink = await page
+      .locator('.rb-evidence a')
+      .last()
+      .getAttribute('href')
+    assert.match(replayLink, /^#stress=1[012]{4}7[.]7$/)
+    await click('Hidden regression')
+    await exactText('Blocked · 1 regressed case')
+    await exactText('New failure · receipt')
+    const [reportFile] = await Promise.all([
+      page.waitForEvent('download'),
+      click('Markdown'),
+    ])
+    assert.match(
+      await readFile(await reportFile.path(), 'utf8'),
+      /receipt · Missing effect/,
+    )
+    await fits()
+    const upload = page.getByLabel('Compare files')
+    await upload.setInputFiles(['examples/before.json', 'examples/after.json'])
+    await page.getByText(/Local comparison/).waitFor()
+    await page.getByLabel('Candidate').selectOption('0')
+    await exactText('New failure · refund')
+    await upload.setInputFiles([
+      'examples/before.json',
+      'examples/notifications.json',
+    ])
+    await page.getByRole('alert').waitFor()
+    await fits()
     await navigate('Stress test')
     await exactText('Would you ship this agent?')
     const scenarios = async (n) =>
@@ -127,6 +168,11 @@ try {
     await page.getByLabel(/Final order/).selectOption('skip')
     await scenarios(0)
     await exactText('Change the agent’s decisions')
+    await navigate('Rank this strategy →')
+    await page.getByText(/Shared decisions ·/).waitFor()
+    assert.equal(await ranks.count(), 4)
+    assert.equal(await page.getByLabel('Candidate').inputValue(), '3')
+    await fits()
     await fits()
     await page.goto(
       pathToFileURL('dist/AgentArena.html').href + '#stress=100007.3',

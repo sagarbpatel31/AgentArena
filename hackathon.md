@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2026-12-31T23:59:50Z
+- **Last updated:** 2027-01-01T00:11:52Z
 
 ## Partner evidence
 
@@ -74,6 +74,10 @@ Verified all 16 public benchmark pairs, concurrent ballots and revocation. Ran b
 Added a v1.0 walkthrough, policy search and per-task comparison for imported runs (`src/Inspector.tsx`, `src/diagnosis.ts`). The notification replay leaves the missing receipt unresolved. The CLI keeps the original failure status even when a replay passes.
 Checked all 27 challenge paths against 16 policies, compared the refund fix with simulator recovery and tested up to 2,000 committed actions (`tests/diagnosis.test.ts`). Added a Convex comparison for the displayed refund metrics (`src/Verification.tsx`).
 
-### 2026-12-31 - working tree
+### 2026-12-31 - 6520921
 Added a refund stress test that generates eight fault cases, searches eight safeguard combinations and replays each order. Convex scores and deduplicates saved setups and streams the latest eight to viewers (`src/stress.ts`, `cloud/convex/benchmarks.ts`, `src/StressHistory.tsx`).
 Checked 5,184 combinations and captured four fresh Mastra decisions each from Llama and Gemma. Replaying those choices moved both from 2/8 to 8/8 simulated passes with approval checks and worker recovery (`tests/stress.test.ts`, `tests/stress-live.mjs`).
+
+### 2027-01-01 - working tree
+Added v1.2 Python and JavaScript recorders, local rankings and regression reports in the browser and GitHub Actions (`sdk/`, `src/Leaderboard.tsx`, `scripts/regression.mjs`). Both sample builds pass 1/2 cases. The missing delivery blocks the second build.
+Verified 16 protected simulations and 48 tasks against the reference. A fresh local Mastra run with Llama repeated the 40-credit excess on the second refund. Regression-only checks distinguish this unchanged failure from a new one (`tests/reliability.test.ts`).

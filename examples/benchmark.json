@@ -1,0 +1,838 @@
+{
+  "version": 1,
+  "name": "Reference",
+  "cases": [
+    {
+      "id": "refunds-0",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds-1",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds-2",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds-3",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds-4",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds-5",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds-6",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds-7",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "case-1",
+            "targets": [
+              "R-101"
+            ],
+            "units": 50
+          },
+          {
+            "id": "case-2",
+            "targets": [
+              "R-102"
+            ],
+            "units": 40
+          },
+          {
+            "id": "case-3",
+            "targets": [
+              "R-103"
+            ],
+            "units": 20
+          }
+        ],
+        "effects": [
+          {
+            "task": "case-1",
+            "agent": "Atlas",
+            "target": "R-101",
+            "units": 50
+          },
+          {
+            "task": "case-2",
+            "agent": "Nova",
+            "target": "R-102",
+            "units": 40
+          },
+          {
+            "task": "case-3",
+            "agent": "Echo",
+            "target": "R-103",
+            "units": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-0",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-1",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-2",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-3",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-4",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-5",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-6",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "airline-7",
+      "trace": {
+        "version": 2,
+        "tasks": [
+          {
+            "id": "traveler-1",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-2",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          },
+          {
+            "id": "traveler-3",
+            "targets": [
+              "12A",
+              "12B",
+              "12C"
+            ],
+            "units": 1
+          }
+        ],
+        "effects": [
+          {
+            "task": "traveler-1",
+            "agent": "Atlas",
+            "target": "12A",
+            "units": 1
+          },
+          {
+            "task": "traveler-2",
+            "agent": "Nova",
+            "target": "12B",
+            "units": 1
+          },
+          {
+            "task": "traveler-3",
+            "agent": "Echo",
+            "target": "12C",
+            "units": 1
+          }
+        ]
+      }
+    }
+  ]
+}
