@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { parseCapture } from '../src/comparison.ts'
 import { resolveWorkflow as resolvePlan } from '../src/workflows.ts'
 // Public API only. This test never reads a deploy key or publishes scores.
 import assert from 'node:assert/strict'
@@ -54,6 +56,18 @@ for (const input of [
     await host.query('profiles:test', { input }),
     resolvePlan(input),
   )
+}
+const recordings = new URL('../examples/providers/', import.meta.url)
+for (const file of readdirSync(recordings).filter((f) => f.endsWith('.json'))) {
+  const record = parseCapture(readFileSync(new URL(file, recordings), 'utf8'))
+  for (const { code } of record.runs) {
+    assert.ok(html.includes(code), 'Missing recording in deployed app')
+    assert.deepEqual(
+      await host.query('profiles:test', { input: code }),
+      resolvePlan(code),
+    )
+  }
+  console.log('Verified both workflows for', record.provider, record.model)
 }
 for (const category of [{}, { inventory: true }]) {
   const profiles = await host.query('profiles:board', category)

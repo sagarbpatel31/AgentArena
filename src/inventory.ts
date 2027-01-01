@@ -254,7 +254,7 @@ function simulate(s: Scenario, moves: Tool[], reverse: boolean) {
   for (const site of ['East', 'West'] as const) {
     const b = state[site]
     if (b.stock < 0) issues.push(site + ' stock fell below zero')
-    if (b.held > b.stock)
+    if (b.held > Math.max(b.stock, 0))
       issues.push(site + ' oversold by ' + (b.held - b.stock))
     if (b.held < 0)
       issues.push(site + ' released or shipped more than reserved')
@@ -308,4 +308,128 @@ export function stockReport(input: string) {
       )
   }
   return { code, moves, rows, suite, result: { ...result, fixes: [...fixes] } }
+}
+
+// A continuous walkthrough, separate from I1. Only the dispatch recovery
+// decision varies. Stop at the first invalid write rather than carry an
+// impossible balance into the next order.
+export function warehouseShift(retry: 'send' | 'atomic') {
+  let stock: Stock = {
+    East: { stock: 0, held: 0 },
+    West: { stock: 0, held: 0 },
+    shipped: 0,
+    waiting: 0,
+  }
+  const entries: {
+    title: string
+    detail: string
+    state: Stock
+    passed: boolean
+    writes: number
+  }[] = []
+  function step(
+    title: string,
+    detail: string,
+    op: Operation,
+    units: number,
+    site: Site = 'East',
+    lost = false,
+    fromQueue = false,
+  ) {
+    const spec = scenario('shift-' + entries.length, title, op, units, {
+      site,
+      prior: lost,
+      event: lost ? 'timeout' : 'new',
+    })
+    spec.opening = copy(stock)
+    const result = simulate(spec, [lost ? retry : 'atomic'], false)
+    stock = result.state
+    if (fromQueue) {
+      if (result.expected.op !== 'reserve' || stock.waiting < units)
+        throw Error('No matching backorder')
+      stock.waiting -= units
+    }
+    entries.push({
+      title,
+      detail,
+      state: copy(stock),
+      passed: result.passed,
+      writes: result.trace.effects.length,
+    })
+    return result.passed
+  }
+  step(
+    'Receive 8 units',
+    'A supplier delivers 8 units of A17 to East. All 8 are available.',
+    'receive',
+    8,
+  )
+  step(
+    'Transfer 3 to West',
+    'Move 3 units between warehouses. The total stays at 8.',
+    'transfer',
+    3,
+  )
+  step(
+    'Reserve 2 at West',
+    'Order 41 holds 2 units. West can still sell 1.',
+    'reserve',
+    2,
+    'West',
+  )
+  if (
+    !step(
+      'Dispatch confirmation lost',
+      retry === 'send'
+        ? 'West shipped order 41 twice. The second attempt used stock that was never reserved. Replay the dispatch with one commit to continue.'
+        : 'The first shipment went through. The retry finds its movement ID and leaves stock unchanged.',
+      'ship',
+      2,
+      'West',
+      true,
+    )
+  )
+    return entries
+  step(
+    'Restock a return',
+    'One unit from order 41 comes back to West. Shipped counts all outbound units.',
+    'return',
+    1,
+    'West',
+  )
+  step('Hold 2 for pickup', 'Order 42 reserves 2 units at East.', 'reserve', 2)
+  step(
+    'Cancel pickup',
+    'Release both units. East has 5 available again.',
+    'release',
+    2,
+  )
+  step(
+    'Queue an order for 6',
+    'East has only 5 available. Order 43 must ship together, so all 6 go on backorder.',
+    'reserve',
+    6,
+  )
+  step(
+    'Replenish East',
+    'Receive one more unit. East can now fill the entire backorder.',
+    'receive',
+    1,
+  )
+  step(
+    'Clear the queue',
+    'Move order 43 from the waitlist to a reservation for 6 units.',
+    'reserve',
+    6,
+    'East',
+    false,
+    true,
+  )
+  step(
+    'Ship the backorder',
+    'Order 43 ships once. Of 9 units received, 8 shipped and 1 came back. Both remaining units are at West.',
+    'ship',
+    6,
+  )
+  return entries
 }

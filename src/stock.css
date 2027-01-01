@@ -101,3 +101,113 @@
     font-size: 13px;
   }
 }
+.shift {
+  margin-top: 22px;
+  padding: 18px;
+  background: #101b21;
+  border: 1px solid #33474b;
+  border-radius: 14px;
+}
+.shift summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-weight: 600;
+}
+.shift h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.shift .raceButtons {
+  margin: 16px 0 0;
+}
+.shift .raceButtons button {
+  font-size: 14px;
+}
+.shift .raceButtons .shiftNext {
+  color: #0e1917;
+  background: var(--mint);
+  font-weight: 600;
+}
+.shift button:disabled {
+  opacity: 0.45;
+}
+.shiftTrack,
+.shiftMetrics {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 6px;
+}
+.shiftTrack span {
+  height: 5px;
+  background: #293846;
+  border-radius: 6px;
+}
+.shiftTrack .done {
+  background: var(--mint);
+}
+.shiftTrack .blocked {
+  background: #ff9382;
+}
+.shiftMetrics {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.shiftMetrics div {
+  display: grid;
+  gap: 6px;
+  background: #0b1219;
+  padding: 12px;
+  border-radius: 10px;
+}
+.shiftMetrics small {
+  color: #b8c9db;
+}
+.shiftMetrics b {
+  font: 600 16px var(--mono);
+}
+@media (max-width: 650px) {
+  .shiftMetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shiftMetrics b {
+    font-size: 14px;
+  }
+  .shift {
+    padding: 12px;
+  }
+}
+.stockLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+  color: #b8c7d7;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+.stockLegend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.stockLegend span::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--mint);
+}
+.stockLegend span:nth-child(2)::before {
+  background: #8ea8fa;
+}
+.stockLegend span:nth-child(3)::before {
+  background: #ff9382;
+}
+.workbench .stockDetail h2 {
+  margin: 10px 0 18px;
+}
+.stockDetail .stockLines + p {
+  margin: 16px 0 10px;
+}
+.workbench .stockDetail li {
+  font-size: 14px;
+}

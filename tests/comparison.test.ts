@@ -166,3 +166,22 @@ test('hosted calls require explicit credentials and restrict destinations, outpu
   })
   assert.equal(await local.decide('test'), 'refresh')
 })
+
+test('paid CLI stops before setup or network calls without explicit opt-in', async () => {
+  const { spawnSync } = await import('node:child_process')
+  for (const provider of ['openai', 'anthropic']) {
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--experimental-strip-types',
+        'scripts/compare.mjs',
+        provider,
+        'model',
+        'test-results/should-not-exist.json',
+      ],
+      { encoding: 'utf8', env: {} },
+    )
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /Add --allow-paid/)
+  }
+})

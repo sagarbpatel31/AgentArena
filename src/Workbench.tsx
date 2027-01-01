@@ -1,4 +1,4 @@
-import { InventoryResults } from './InventoryResults'
+import { InventoryResults, WarehouseShift } from './InventoryResults'
 import { stockReport, stockTools, stockEvents } from './inventory'
 import {
   resolveWorkflow,
@@ -325,6 +325,7 @@ export function Workbench({
               decisions from the SDK. Changes update the local preview
               immediately.
             </p>
+            {stock && <WarehouseShift />}
             <fieldset disabled={busy} className="wbControls">
               {policy ? (
                 <div className="wbRules">

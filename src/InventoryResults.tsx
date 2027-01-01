@@ -1,6 +1,12 @@
 import { useEffect, useState, useRef } from 'react'
 import { Warehouse } from 'lucide-react'
-import { describe, inventory, stockReport, stockTools } from './inventory'
+import {
+  warehouseShift,
+  describe,
+  inventory,
+  stockReport,
+  stockTools,
+} from './inventory'
 import './stock.css'
 
 type Report = ReturnType<typeof stockReport>
@@ -62,11 +68,21 @@ export function InventoryResults({
           {
             report.rows.filter(
               (r) =>
-                r.state.East.held > r.state.East.stock ||
-                r.state.West.held > r.state.West.stock,
+                r.state.East.held > Math.max(0, r.state.East.stock) ||
+                r.state.West.held > Math.max(0, r.state.West.stock),
             ).length
           }{' '}
           oversold
+        </span>
+        <span>
+          {
+            report.rows.filter(({ state }) =>
+              [state.East, state.West].some(
+                (bin) => bin.stock < 0 || bin.held < 0,
+              ),
+            ).length
+          }{' '}
+          negative balances
         </span>
       </div>
       <div className="wbLayout">
@@ -168,6 +184,11 @@ export function InventoryResults({
               )
             })}
           </div>
+          <div className="stockLegend">
+            <span>Available</span>
+            <span>Held</span>
+            <span>Oversold</span>
+          </div>
           <div className="stockLines">
             <div>
               Shipped{' '}
@@ -205,5 +226,95 @@ export function InventoryResults({
         </section>
       </div>
     </section>
+  )
+}
+
+const repairedShift = warehouseShift('atomic')
+const failedShift = warehouseShift('send')
+export function WarehouseShift() {
+  const [at, jump] = useState(0)
+  const [safe, fix] = useState(false)
+  const steps = safe ? repairedShift : failedShift
+  const entry = steps[at]
+  const { East, West, waiting, shipped } = entry.state
+  const done = entry.passed && at === steps.length - 1
+  return (
+    <details className="shift">
+      <summary>Follow one warehouse shift</summary>
+      <p className="raceNote">
+        Guided example · Balances carry forward through 11 steps. This
+        walkthrough has its own ledger and leaves the 12-case score unchanged.
+      </p>
+      <div className="shiftTrack">
+        {Array.from({ length: 11 }, (_, i) => (
+          <span
+            key={i}
+            className={
+              i > at ? '' : i === at && !entry.passed ? 'blocked' : 'done'
+            }
+          />
+        ))}
+      </div>
+      <div aria-live="polite">
+        <h2>
+          {at + 1} / 11 · {entry.title}
+        </h2>
+        <p>{entry.detail}</p>
+        <div className="shiftMetrics">
+          {[
+            ['East', East.stock + ' on hand', East.held + ' held'],
+            ['West', West.stock + ' on hand', West.held + ' held'],
+            [
+              'Shipped',
+              shipped + ' units',
+              entry.writes +
+                ' ' +
+                (entry.writes === 1 ? 'write' : 'writes') +
+                ' this step',
+            ],
+            [
+              'Backordered',
+              waiting + ' units',
+              done ? 'Reconciled' : !entry.passed ? 'Paused' : '',
+            ],
+          ].map(([name, value, info]) => (
+            <div key={name}>
+              <small>{name}</small>
+              <b className={value.startsWith('-') ? 'fail' : ''}>{value}</b>
+              <small className={info.startsWith('-') ? 'fail' : ''}>
+                {info}
+              </small>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="raceButtons">
+        <button disabled={at === 0} onClick={() => jump(at - 1)}>
+          Previous
+        </button>
+        {!entry.passed ? (
+          <button className="shiftNext" onClick={() => fix(true)}>
+            Replay with one commit
+          </button>
+        ) : done ? (
+          <button
+            className="shiftNext"
+            onClick={() => {
+              jump(0)
+              fix(false)
+            }}
+          >
+            Restart shift
+          </button>
+        ) : (
+          <button className="shiftNext" onClick={() => jump(at + 1)}>
+            Next movement
+          </button>
+        )}
+        {at === 3 && safe && (
+          <button onClick={() => fix(false)}>Retry blindly</button>
+        )}
+      </div>
+    </details>
   )
 }

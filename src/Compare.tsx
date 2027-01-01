@@ -17,7 +17,9 @@ const included = Object.values(
   }),
 ).map(validateCapture)
 const seconds = (ms: number) =>
-  ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2) + ' s'
+  ms < 1000
+    ? Math.round(ms) + ' ms'
+    : (Math.round(ms / 10) / 100).toFixed(2) + ' s'
 const glyph = { Pass: '✓', Missing: '–', Repeated: '×', Mismatch: '!' }
 const kinds = Object.keys(glyph) as (keyof typeof glyph)[]
 function download(c: Capture) {
@@ -53,7 +55,8 @@ export function Compare({ inventory = false }: { inventory?: boolean }) {
   const differing = items[0].cases.map(
     (_, i) => new Set(items.map((m) => m.cases[i].kind)).size > 1,
   )
-  const index = focus ?? Math.max(0, differing.indexOf(true))
+  const index =
+    focus ?? (stock && differing[8] ? 8 : Math.max(0, differing.indexOf(true)))
   const selected = items[0].cases[index]
   async function load(file: File) {
     try {
@@ -93,8 +96,9 @@ export function Compare({ inventory = false }: { inventory?: boolean }) {
         </div>
         <h1>Model comparison</h1>
         <p>
-          Same 12 cases, 16 decisions per run. Compare what each model did, then
-          select a case to inspect the writes.
+          Each model makes 16 decisions across the same 12 cases. Select a
+          square to see which actions changed the{' '}
+          {stock ? 'stock balance' : 'refund ledger'}.
         </p>
         <div className="cmpControls">
           <div className="raceButtons">
@@ -150,7 +154,12 @@ export function Compare({ inventory = false }: { inventory?: boolean }) {
               <div className="cmpName">
                 <strong>{m.label}</strong>
                 <small>
-                  {m.provider} · {m.custom ? 'Imported' : 'Local run'}
+                  {m.provider} ·{' '}
+                  {m.custom
+                    ? 'Imported'
+                    : m.capture.provider === 'llama.cpp'
+                      ? 'Local CPU'
+                      : 'Local run'}
                 </small>
               </div>
               <div className="cmpMetric">
@@ -205,6 +214,10 @@ export function Compare({ inventory = false }: { inventory?: boolean }) {
             </span>
           </div>
         </section>
+        <p className="raceNote">
+          Lower time is faster. Timing includes runtime overhead and depends on
+          hardware and caching. Each row is one recording.
+        </p>
         <div className="cmpFocus">
           <div>
             <div className="homeTag">Case {index + 1} of 12</div>
@@ -290,12 +303,17 @@ export function Compare({ inventory = false }: { inventory?: boolean }) {
             <Upload /> Add provider results and review the method
           </summary>
           <p>
-            The built-in recordings use Google Gemma 3 and Meta Llama 3.1 on
-            Ollama. Every runtime receives the same prompts and synthetic
-            orders. Scores are recomputed from tool choices. Each time is the
-            median of 16 sequential requests for that workflow, measured on the
-            runner. Model loading, caches, chat templates and hardware can
-            affect timings. One run per setup cannot establish a general winner.
+            The built-in runs use Google Gemma 3 and Meta Llama 3.1 locally.
+            Every runtime receives the same prompts and synthetic orders. Scores
+            are recomputed from tool choices. Each time is the median of 16
+            sequential requests for that workflow, measured on the runner. Model
+            loading, caches, chat templates and hardware can affect timings. One
+            run per setup cannot establish a general winner.
+          </p>
+          <p>
+            Missing means no write. Repeated means more than one write,
+            including any that also used the wrong details. Mismatch means a
+            single write used the wrong operation, destination or amount.
           </p>
           <p>
             Use the CLI to record another local run or explicitly opt into paid

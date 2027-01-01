@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { isDeepStrictEqual } from 'node:util'
 import {
   stockReport,
+  warehouseShift,
   inventory,
   stockInputs,
   encodeStock,
@@ -54,6 +55,8 @@ test('stale quantities, cancelled orders, overselling and double transfers are c
   assert.equal(r.rows[6].state.shipped, 3)
   assert.ok(r.rows[8].issues.includes('East oversold by 1'))
   assert.equal(r.rows[9].state.East.stock, -3)
+  assert.ok(r.rows[9].issues.includes('East stock fell below zero'))
+  assert.ok(!r.rows[9].issues.some((i) => i.includes('oversold')))
   assert.equal(r.rows[10].state.East.held, -4)
   assert.equal(stockReport('W1-222').result.passed, 8)
   assert.equal(stockReport('W1-222').rows[11].state.waiting, 8)
@@ -125,4 +128,32 @@ test('inventory plan rejects invalid tools, inconsistent counts and malformed ID
   assert.throws(() => encodeStock(moves.slice(1)))
   moves[8].pop()
   assert.throws(() => encodeStock(moves))
+})
+
+test('warehouse walkthrough stops on double dispatch and reconciles the repaired shift', () => {
+  const failed = warehouseShift('send')
+  assert.equal(failed.length, 4)
+  assert.equal(failed[3].passed, false)
+  assert.equal(failed[3].writes, 2)
+  assert.equal(failed[3].state.West.held, -2)
+  const fixed = warehouseShift('atomic')
+  assert.equal(fixed.length, 11)
+  assert.deepEqual(fixed.slice(0, 3), failed.slice(0, 3))
+  for (const [i, { state, passed, writes }] of fixed.entries()) {
+    assert.ok(passed)
+    assert.equal(writes, 1)
+    assert.equal(
+      state.East.stock + state.West.stock + state.shipped,
+      8 + Number(i >= 4) + Number(i >= 8),
+    )
+    assert.equal(state.waiting, i === 7 || i === 8 ? 6 : 0)
+    for (const bin of [state.East, state.West])
+      assert.ok(bin.held >= 0 && bin.held <= bin.stock)
+  }
+  assert.deepEqual(fixed.at(-1)?.state, {
+    East: { stock: 0, held: 0 },
+    West: { stock: 2, held: 0 },
+    shipped: 8,
+    waiting: 0,
+  })
 })
