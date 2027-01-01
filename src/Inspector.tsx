@@ -505,6 +505,9 @@ export function Inspector({ route }: { route: string }) {
         <div className="ia-intro">
           <div className="ia-kicker">
             <i /> Agent reliability lab
+            <a className="ia-board ia-battle" href="#battle">
+              <Swords /> Agent battles
+            </a>
             <a className="ia-board" href="#reliability">
               <Trophy /> Leaderboard <ArrowRight />
             </a>

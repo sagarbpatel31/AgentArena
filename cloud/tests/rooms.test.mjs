@@ -15,6 +15,7 @@ const load = (name) => vite.ssrLoadModule('/cloud/convex/' + name + '.ts')
 const { api, createTest } = defineTestApp({
   schema: (await load('schema')).default,
 }).defineModules({
+  battles: await load('battles'),
   rooms: await load('rooms'),
   site: await load('site'),
   http: await load('http'),
@@ -368,4 +369,84 @@ test('stress history computes scores on the server, deduplicates and limits the 
     'saved',
     'worst',
   ])
+})
+
+test('scheduled battles keep scores authoritative and links read-only', async () => {
+  const db = createTest()
+  const control = crypto.randomUUID()
+  const args = {
+    control,
+    workload: 'inventory',
+    left: 'Retry bot',
+    right: 'Reconciler',
+  }
+  await assert.rejects(
+    db.mutation(api.battles.create, { ...args, right: args.left }),
+    /different policies/,
+  )
+  const id = await db.mutation(api.battles.create, args)
+  const read = () => db.query(api.battles.watch, { id })
+  const view = await read()
+  assert.equal(view.score.rows[0].readiness.score, null)
+  assert.ok(!JSON.stringify(view).includes(control))
+  await assert.rejects(
+    db.mutation(api.battles.stop, { id, control: crypto.randomUUID() }),
+    /Invalid control/,
+  )
+  await assert.rejects(
+    db.mutation(api.battles.append, {
+      id,
+      control,
+      index: 0,
+      pair: ['send', 'send'],
+    }),
+    /Invalid model/,
+  )
+  await db.mutation(api.battles.tick, { id, index: 1 })
+  assert.equal((await read()).moves.length, 0)
+  for (let index = 0; index < 6; index++) {
+    mock.timers.tick(1750)
+    await db.finishInProgressScheduledFunctions()
+    await db.mutation(api.battles.tick, { id, index })
+    assert.equal((await read()).moves.length, index + 1)
+  }
+  const result = (await read()).score
+  assert.equal(result.leader, 1)
+  assert.deepEqual(
+    result.rows.map((r) => r.readiness.score),
+    [33, 100],
+  )
+  await db.mutation(api.battles.stop, { id, control })
+  assert.equal(await read(), null)
+})
+test('model battle enforces ordered paired actions, preserves ties and expires', async () => {
+  const db = createTest()
+  const control = crypto.randomUUID()
+  const fixture = await db.mutation(api.battles.create, {
+    control,
+    workload: 'refunds',
+    left: 'Retry bot',
+    right: 'Reconciler',
+  })
+  const { deck } = await db.query(api.battles.watch, { id: fixture })
+  await db.mutation(api.battles.stop, { id: fixture, control })
+  await assert.rejects(
+    db.mutation(api.battles.begin, { control, deck: { ...deck, trials: [] } }),
+    /Invalid scenario/,
+  )
+  const id = await db.mutation(api.battles.begin, { control, deck })
+  const send = (index, pair = ['reconcile', 'reconcile'], key = control) =>
+    db.mutation(api.battles.append, { id, control: key, index, pair })
+  await assert.rejects(send(0, ['send']), /Invalid model/)
+  await assert.rejects(send(0, undefined, crypto.randomUUID()), /Invalid model/)
+  await assert.rejects(send(1), /Invalid model/)
+  for (let i = 0; i < 6; i++) await send(i)
+  await assert.rejects(send(5), /Invalid model/)
+  await assert.rejects(send(6), /Invalid model/)
+  const result = await db.query(api.battles.watch, { id })
+  assert.equal(result.mode, 'models')
+  assert.equal(result.score.leader, null)
+  assert.equal(result.score.rows[0].readiness.score, 100)
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(1800001))
+  assert.equal(await db.query(api.battles.watch, { id }), null)
 })

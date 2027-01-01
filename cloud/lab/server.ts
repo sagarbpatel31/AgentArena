@@ -1,10 +1,17 @@
 import { createServer } from 'node:http'
 import { playRound } from './duel.ts'
 import { rounds, type Round } from '../../src/duel.ts'
+import { generateDeck, decidePair } from './battle.ts'
 import { runAgent } from './agent.ts'
 
 // Loopback only. No request can change the prompt, model, tool set or destination.
-export function labServer(html: string, run = runAgent, play = playRound) {
+export function labServer(
+  html: string,
+  run = runAgent,
+  play = playRound,
+  generate = generateDeck,
+  decide = decidePair,
+) {
   let busy = false
   return createServer(async (req, res) => {
     const host = '127.0.0.1:' + req.socket.localPort
@@ -26,7 +33,16 @@ export function labServer(html: string, run = runAgent, play = playRound) {
       ? req.url.slice('/api/match/'.length)
       : ''
     const match = Object.hasOwn(rounds, round)
-    if ((!match && req.url !== '/api/refunds') || req.method !== 'POST')
+    const battle =
+      req.url === '/api/battle/refunds'
+        ? 'refunds'
+        : req.url === '/api/battle/inventory'
+          ? 'inventory'
+          : null
+    if (
+      (!match && !battle && req.url !== '/api/refunds') ||
+      req.method !== 'POST'
+    )
       return res.writeHead(404).end()
     if (
       req.headers.origin !== 'http://' + host ||
@@ -45,8 +61,19 @@ export function labServer(html: string, run = runAgent, play = playRound) {
     try {
       const signal = AbortSignal.any([
         controller.signal,
-        AbortSignal.timeout(150000),
+        AbortSignal.timeout(battle ? 600000 : 150000),
       ])
+      if (battle) {
+        const deck = await generate(battle, signal)
+        send({ deck })
+        for (let index = 0; index < deck.trials.length; index++) {
+          signal.throwIfAborted()
+          const pair = await decide(deck, index, signal)
+          send({ index, pair })
+        }
+        send({ done: true })
+        return
+      }
       if (match) {
         send(await play(round as Round, signal))
         return

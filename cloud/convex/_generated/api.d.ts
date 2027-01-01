@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as battles from "../battles.js";
 import type * as benchmarks from "../benchmarks.js";
 import type * as http from "../http.js";
 import type * as matches from "../matches.js";
@@ -22,6 +23,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  battles: typeof battles;
   benchmarks: typeof benchmarks;
   http: typeof http;
   matches: typeof matches;

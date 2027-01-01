@@ -1,0 +1,251 @@
+.inspector .ia-board.ia-battle {
+  color: #e9e0ff;
+  background: #28223e;
+  border-color: #655398;
+}
+.inspector .ia-battle + .ia-board {
+  margin-left: 0;
+}
+.rb-readiness summary {
+  font-weight: 650;
+}
+.reliability .rb-label {
+  flex-wrap: wrap;
+}
+.battle main {
+  max-width: 980px;
+  padding: 36px 0 70px;
+  overflow-wrap: anywhere;
+}
+.battle h1 {
+  margin: 14px 0;
+  font-size: clamp(40px, 6vw, 66px);
+}
+.battle p {
+  color: #b6c4d6;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.battle main > p:first-of-type {
+  font-size: 17px;
+  max-width: 670px;
+  margin-bottom: 24px;
+}
+.ba-card,
+.ba-preview,
+.ba-guide {
+  border-radius: 18px;
+  border: 1px solid #324155;
+  background: #151c26;
+  padding: 22px;
+  min-width: 0;
+}
+.ba-card > p:last-child {
+  margin-bottom: 0;
+}
+.ba-setup,
+.ba-pair,
+.ba-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ba-setup label {
+  color: #b9c7d9;
+  font-size: 13px;
+}
+.ba-setup select,
+.battle button {
+  border-radius: 9px;
+  border: 1px solid #394759;
+  padding: 12px 14px;
+  background: #1a2330;
+  color: #eaf0f6;
+}
+.ba-setup select {
+  display: block;
+  margin-top: 7px;
+  width: 100%;
+  font-size: 15px;
+}
+.ba-top,
+.ba-actions,
+.ba-stat,
+.ba-caption,
+.battle .green {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ba-caption {
+  color: var(--mint);
+  font: 650 12px var(--mono);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.ba-caption b,
+.ba-caption button {
+  margin-left: auto;
+}
+.ba-caption button {
+  font-size: 11px;
+  padding: 6px 8px;
+}
+.ba-actions {
+  margin: 16px 0 8px;
+}
+.ba-actions button:first-child {
+  color: #09211f;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.battle button:hover:not(:disabled) {
+  border-color: #b2fff2;
+}
+.ba-top,
+.ba-stat {
+  justify-content: space-between;
+}
+.ba-top {
+  margin: 26px 0 14px;
+  font-size: 16px;
+}
+.ba-top span {
+  color: var(--mint);
+}
+.ba-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ba-pair > .ba-card {
+  background: linear-gradient(135deg, #12302f, #151c26 80%);
+}
+.ba-pair > .ba-card:last-child {
+  background: linear-gradient(135deg, #28253f, #151c26 80%);
+}
+.ba-pair > .ba-card:last-child .ba-caption {
+  color: #cbbaff;
+}
+.battle h2 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  margin: 12px 0;
+  display: block;
+  line-height: 1.3;
+}
+.ba-stat strong {
+  font: 700 44px var(--mono);
+}
+.ba-stat small {
+  display: inline;
+  margin: 0;
+  font-size: 20px;
+  color: #a6b6c9;
+}
+.ba-stat div {
+  color: #c1ccdb;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.ba-stat b {
+  color: white;
+  font-size: 15px;
+}
+.ba-track {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 17px;
+  gap: 7px;
+}
+.ba-track button {
+  padding: 10px 2px;
+  font: 14px var(--mono);
+}
+.ba-track .ba-bad {
+  background: #432932;
+  color: #ffa69d;
+  border-color: #754450;
+}
+.ba-track .ba-ok {
+  background: #153b35;
+  color: var(--mint);
+  border-color: #27695f;
+}
+.ba-track button[aria-pressed='true'] {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+.ba-detail,
+.ba-preview,
+.ba-guide {
+  margin-top: 18px;
+}
+.ba-detail h2 {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+.ba-detail p {
+  margin-bottom: 0;
+}
+.ba-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.ba-preview .ba-caption {
+  grid-column: 1/-1;
+  margin-bottom: 12px;
+}
+.battle summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #cfd9e8;
+}
+.ba-preview details {
+  padding: 13px 0;
+  border-top: 1px solid #2e3949;
+}
+.ba-card details {
+  margin-bottom: 12px;
+}
+.battle p[role='alert'] {
+  color: #ffa69d;
+}
+@media (max-width: 760px) {
+  .ba-setup,
+  .ba-pair,
+  .ba-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ba-card,
+  .ba-preview,
+  .ba-guide {
+    padding: 15px;
+  }
+  .ba-actions button {
+    width: 100%;
+  }
+  .battle nav .wrap {
+    gap: 8px;
+  }
+  .battle nav a:not(.brand) {
+    font-size: 11px;
+  }
+}
+@media (max-width: 560px) {
+  .inspector .ia-kicker {
+    justify-content: space-between;
+  }
+  .inspector .ia-kicker i {
+    display: none;
+  }
+  .inspector .ia-board {
+    margin: 0;
+    padding: 7px;
+    font-size: 11px;
+  }
+  .inspector .ia-kicker {
+    font-size: 0;
+    gap: 4px;
+  }
+}

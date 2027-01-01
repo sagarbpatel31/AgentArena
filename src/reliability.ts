@@ -1,3 +1,4 @@
+import { readiness } from './readiness.ts'
 import { compareRuns } from './diagnosis.ts'
 import {
   evaluate,
@@ -197,6 +198,7 @@ export function report(base: Suite, candidate: Suite, strict = false) {
   const regressions = cases.filter((c) => c.regression).length
   const failed = cases.filter((c) => !c.passed).length
   return {
+    readiness: readiness(candidate),
     baseline: score(base),
     candidate: score(candidate),
     cases,
@@ -220,6 +222,13 @@ export function markdown(r: Report) {
   const quote = (v: string) => '`' + v + '`'
   const lines = [
     '# AgentArena · ' + verdict(r),
+    '',
+    'Candidate readiness · ' +
+      r.readiness.score +
+      '/100 · ' +
+      r.readiness.status +
+      ' (case pass rate, rounded down)',
+    ...r.readiness.fixes.map((f) => '- ' + f),
     '',
     (r.blocked ? 'Blocked' : 'Accepted') +
       ' under ' +

@@ -28,6 +28,37 @@ try {
       )
     await totals(200, 110, 90)
     await fits()
+    await navigate('Agent battles')
+    await page.getByLabel('Scenario pack').selectOption('inventory')
+    assert.equal(await page.locator('.ba-preview details').count(), 6)
+    await fits()
+    await click('Run policy battle')
+    await exactText('100/100 · Ready for review')
+    await exactText('33/100 · Hold')
+    await click('Retry bot · Lost reply · failed')
+    await page
+      .getByText(/First write succeeded but its receipt was lost/)
+      .waitFor()
+    await fits()
+    const [battleFile] = await Promise.all([
+      page.waitForEvent('download'),
+      click('Export Reconciler'),
+    ])
+    const exported = JSON.parse(await readFile(await battleFile.path(), 'utf8'))
+    assert.equal(exported.cases.length, 6)
+    assert.equal(exported.readiness.score, 100)
+    assert.ok(
+      exported.cases.every(
+        (c) => evaluate(parseTrace(JSON.stringify(c.trace))).passed,
+      ),
+    )
+    if (width === 1440) {
+      await click('Replay Llama vs Gemma')
+      await page.getByText('Recorded models · Inventory').waitFor()
+      await page.getByRole('button', { name: 'Export llama3.1:8b' }).waitFor()
+    }
+    await navigate('Diagnosis')
+    await exactText('90 excess credits')
     await page.locator('.ia-task summary').first().click()
     await exactText('Repeated task')
     assert.equal(
@@ -111,6 +142,7 @@ try {
     assert.match(replayLink, /^#stress=1[012]{4}7[.]7$/)
     await click('Hidden regression')
     await exactText('Blocked · 1 regressed case')
+    await exactText('Deployment readiness · 50/100 · Hold')
     await exactText('New failure · receipt')
     assert.deepEqual(await page.locator('.rb-named span').allTextContents(), [
       'refunds',

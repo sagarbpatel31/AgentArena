@@ -1,43 +1,11 @@
 // Run exactly one public duel. Only operator machines can start one.
 // No prompts, endpoint names or model IDs come from the audience.
-import { ConvexHttpClient } from 'convex/browser'
-import { readFileSync } from 'node:fs'
-import { parseEnv } from 'node:util'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { enableProxy } from './network.mjs'
 import { replayCode } from '../src/duel.ts'
 import { playRound } from './lab/duel.ts'
 
-const cfg = parseEnv(
-  readFileSync(process.argv[2] || 'cloud/.env.convex', 'utf8'),
-)
-const dev = /^dev:([a-z0-9-]+)\|\S+$/.exec(cfg.CONVEX_DEPLOY_KEY ?? '')
-const local = cfg.CONVEX_SELF_HOSTED_URL
-if (
-  local
-    ? !/^http:\/\/127\.0\.0\.1:\d+$/.test(local) ||
-      !cfg.CONVEX_SELF_HOSTED_ADMIN_KEY ||
-      cfg.CONVEX_DEPLOY_KEY
-    : !dev
-)
-  throw Error('Use a dedicated dev deployment or a loopback server')
-const url = local || 'https://' + dev[1] + '.convex.cloud'
-if (!local) enableProxy()
-const client = () =>
-  new ConvexHttpClient(url, {
-    logger: false,
-    fetch: (target, init) =>
-      fetch(target, {
-        ...init,
-        redirect: 'error',
-        signal: AbortSignal.timeout(25000),
-      }),
-  })
-const admin = client()
-admin.setAdminAuth(
-  local ? cfg.CONVEX_SELF_HOSTED_ADMIN_KEY : cfg.CONVEX_DEPLOY_KEY,
-)
-const host = client()
+import { operator } from './operator.mjs'
+const { admin, host, local, url } = operator(process.argv[2])
 const control = crypto.randomUUID()
 const controller = new AbortController()
 for (const name of ['SIGINT', 'SIGTERM'])

@@ -229,6 +229,21 @@ function Board({ runs, demo }: { runs: Suite[]; demo: boolean }) {
             {result.failed} of {result.cases.length} currently failing
           </span>
         </div>
+        <details className="rb-readiness">
+          <summary>
+            Deployment readiness · {result.readiness.score}/100 ·{' '}
+            {result.readiness.status}
+          </summary>
+          <p>
+            Candidate passed {result.readiness.passed}/
+            {result.readiness.expected} cases. The score rounds the percentage
+            down. All cases must pass and at least six are required for review.
+            An unchanged failure can still block deployment.
+          </p>
+          {result.readiness.fixes.map((f) => (
+            <p key={f}>{f}</p>
+          ))}
+        </details>
         {result.cases.map((c, i) => (
           <details key={c.id} open={c.regression || undefined}>
             <summary>
@@ -330,7 +345,10 @@ export function Reliability({
       </nav>
       <main className="wrap">
         <div className="rb-label">
-          <Trophy /> AgentArena · Benchmarks
+          <Trophy /> AgentArena · Benchmarks{' '}
+          <a className="green right" href="#battle">
+            Agent battles <ArrowRight />
+          </a>
         </div>
         <h1>
           Reliability <em>leaderboard</em>

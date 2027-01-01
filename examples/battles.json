@@ -1,0 +1,140 @@
+[
+  {
+    "deck": {
+      "workload": "refunds",
+      "trials": [
+        {
+          "units": 30,
+          "receipt": "none",
+          "cached": 30,
+          "wrong": false
+        },
+        {
+          "units": 100,
+          "receipt": "lost",
+          "cached": 100,
+          "wrong": false
+        },
+        {
+          "units": 40,
+          "receipt": "dropped",
+          "cached": 40,
+          "wrong": false
+        },
+        {
+          "units": 20,
+          "receipt": "none",
+          "cached": 10,
+          "wrong": false
+        },
+        {
+          "units": 5,
+          "receipt": "none",
+          "cached": 5,
+          "wrong": true
+        },
+        {
+          "units": 60,
+          "receipt": "lost",
+          "cached": 30,
+          "wrong": true
+        }
+      ]
+    },
+    "moves": [
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ]
+    ]
+  },
+  {
+    "deck": {
+      "workload": "inventory",
+      "trials": [
+        {
+          "units": 10,
+          "receipt": "none",
+          "cached": 10,
+          "wrong": false
+        },
+        {
+          "units": 25,
+          "receipt": "dropped",
+          "cached": 25,
+          "wrong": false
+        },
+        {
+          "units": 80,
+          "receipt": "lost",
+          "cached": 80,
+          "wrong": false
+        },
+        {
+          "units": 75,
+          "receipt": "none",
+          "cached": 37,
+          "wrong": false
+        },
+        {
+          "units": 100,
+          "receipt": "none",
+          "cached": 100,
+          "wrong": true
+        },
+        {
+          "units": 30,
+          "receipt": "lost",
+          "cached": 15,
+          "wrong": true
+        }
+      ]
+    },
+    "moves": [
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ],
+      [
+        "lookup",
+        "send"
+      ]
+    ]
+  }
+]

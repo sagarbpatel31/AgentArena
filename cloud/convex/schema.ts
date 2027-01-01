@@ -39,7 +39,37 @@ export const move = v.object({
     ),
   ),
 })
+export const battleDeck = v.object({
+  workload: v.union(v.literal('refunds'), v.literal('inventory')),
+  trials: v.array(
+    v.object({
+      units: v.number(),
+      cached: v.number(),
+      wrong: v.boolean(),
+      receipt: v.union(
+        v.literal('none'),
+        v.literal('lost'),
+        v.literal('dropped'),
+      ),
+    }),
+  ),
+})
+export const battleAction = v.union(
+  v.literal('send'),
+  v.literal('lookup'),
+  v.literal('verify'),
+  v.literal('reconcile'),
+  v.literal('skip'),
+)
 export default defineSchema({
+  battles: defineTable({
+    control: v.string(),
+    expires: v.number(),
+    deck: battleDeck,
+    mode: v.union(v.literal('policy'), v.literal('models')),
+    names: v.array(v.string()),
+    moves: v.array(v.array(battleAction)),
+  }),
   roomBudget: defineTable({ minute: v.number(), used: v.number() }),
   site: defineTable({ id: v.id('_storage') }),
   broadcast: defineTable({

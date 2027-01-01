@@ -2,7 +2,7 @@
 
 - **Project:** AgentArena
 - **Event:** Build Break
-- **What it does:** Checks committed agent actions, tests 16 combinations of safeguards and compares reruns for regressions.
+- **What it does:** Tests agent actions against approvals, hosts live battles and reports readiness and regressions.
 - **Live app:** https://polished-fly-694.convex.site/
 - **Repo:** https://github.com/sagarbpatel31/AgentArena
 - **Frontend:** Convex static hosting
@@ -13,13 +13,13 @@
 - **Auth:** none
 - **AI models:** llama3.1:8b and gemma3:4b via local Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2027-01-01T00:13:29Z
+- **Last updated:** 2027-01-01T00:28:21Z
 
 ## Partner evidence
 
 - **Convex:** Spectators vote on round two and hosts can save unique decision paths in standings (`src/MatchLive.tsx`). An HTTP action serves the demo from storage (`cloud/convex/http.ts`, `cloud/convex/site.ts`). The match viewer subscribes to server-computed scores (`cloud/convex/matches.ts`, `src/MatchBoard.tsx`). The deployed demo passed all 16 benchmark comparisons and a concurrent eight-ballot test (`cloud/check-demo.mjs`). Recomputes the ledger for read-only live rooms, expires sessions and verifies paired benchmark results (`cloud/convex/rooms.ts`, `cloud/convex/benchmarks.ts`, `src/Live.tsx`).
 - **Daytona:** Build tooling runs an independent Python judge inside a temporary v2 sandbox and compares 108 cases with the TypeScript scorer (`cloud/judge/check.mjs`, `cloud/judge/check.py`, `src/duel.ts`).
-- **Mastra:** Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
+- **Mastra:** Llama generates bounded refund and inventory scenarios for model battles (`cloud/lab/battle.ts`). Both models make structured decisions in `cloud/lab/duel.ts`. Agent and validated tools run the local refund challenge (`cloud/lab/agent.ts`, `src/AgentLab.tsx`). Build-time workflow runs fault isolation and ranks impact for the offline and connected interfaces (`cloud/workflows/impact.ts`, `src/impact.json`, `src/Live.tsx`).
 - **Anchor Browser:** Optional build verification uses a short remote session to run recorded replays with Playwright (`cloud/browser/anchor.mjs`, `cloud/browser/evidence.mjs`). The live API created and ended a capped session. CDP connection failed before replay checks ran.
 
 ## Log
@@ -82,3 +82,8 @@ Checked 5,184 combinations and captured four fresh Mastra decisions each from Ll
 Added v1.2 Python and JavaScript recorders, local rankings and regression reports in the browser and GitHub Actions (`sdk/`, `src/Leaderboard.tsx`, `scripts/regression.mjs`). Both sample builds pass 1/2 cases. The missing delivery blocks the second build.
 Verified 16 protected simulations and 48 tasks against the reference. A fresh local Mastra run with Llama repeated the 40-credit excess on the second refund. Regression-only checks distinguish this unchanged failure from a new one (`tests/reliability.test.ts`).
 Verified the hosted v1.2 bundle, 16 public benchmarks, ballot replacement and room cleanup on the Convex dev deployment.
+
+### 2027-01-01 - working tree
+Added v1.3 live policy and operator-hosted model battles with read-only Convex spectators, six AI-designed cases per workflow and exportable decisions and ledgers (`cloud/convex/battles.ts`, `src/BattleArena.tsx`). The readiness score counts fully passed cases and lists fixes. Any failure puts deployment on hold (`src/readiness.ts`).
+Captured 24 fresh model decisions across refunds and inventory with Mastra and Ollama (`examples/battles.json`). Verified live inventory scores over WebSockets, revoked the spectator room, and watched a refund match finish at 2/6 versus 6/6 on the hosted site.
+Ran a separate fresh six-round model match against the development deployment with `npm run battle -- refunds --check`. Llama passed 3/6 and Gemma passed 2/6. Both stayed on hold. All six server scores matched the operator ledger and the temporary room was closed.

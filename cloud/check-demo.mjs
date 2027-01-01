@@ -5,6 +5,7 @@ import { ConvexClient, ConvexHttpClient } from 'convex/browser'
 import makeAgent from 'https-proxy-agent'
 import WS from 'ws'
 import { benchmark, simulate } from '../src/engine.ts'
+import { scoreBattle } from '../src/battle.ts'
 import { stressScore } from '../src/stress.ts'
 import { readReplay, score } from '../src/duel.ts'
 import { enableProxy } from './network.mjs'
@@ -106,6 +107,20 @@ async function withRoom(kind, initial, check) {
   }
 }
 try {
+  await withRoom(
+    'battles',
+    { workload: 'inventory', left: 'Retry bot', right: 'Reconciler' },
+    async (room, until) => {
+      const live = await until((row) => row?.moves.length > 0)
+      assert.equal(live.mode, 'policy')
+      assert.deepEqual(live.score, scoreBattle(live))
+      const finished = await until((row) => row?.score.complete)
+      assert.deepEqual(finished.score, scoreBattle(finished))
+      assert.equal(finished.score.leader, 1)
+      assert.equal(finished.score.rows[1].readiness.score, 100)
+      console.log('Live inventory battle and readiness verified')
+    },
+  )
   const config = {
     scenario: 'refunds',
     timeout: true,

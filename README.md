@@ -1,8 +1,47 @@
 # AgentArena
 
-[Open the demo](https://polished-fly-694.convex.site/) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
+[Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#inspect) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
+
+## Agent battles
+
+[Open a battle](https://polished-fly-694.convex.site/#battle), choose refunds or inventory, then **Start live battle**. Open the spectator link on a second screen. Select the lost reply and the dropped request after the match. Both agents saw a timeout. Retrying a confirmed payment issues it twice, while skipping a dropped request leaves the customer unpaid. Each round uses a fresh simulated ledger. No real payments or transfers occur.
+
+| Mode | Where decisions come from | How to try it |
+| --- | --- | --- |
+| Live policies | Convex runs both selected rules every 1.75 seconds, updates the score and streams it to viewers. Retry bot always sends, Receipt checker looks up uncertain writes, Reconciler checks receipts and approvals. | Start live battle on the hosted page. The standalone version runs the same rules locally. |
+| Model replay | Frozen Llama 3.1 and Gemma 3 decisions from the checked-in [captures](examples/battles.json). | Select **Replay Llama vs Gemma**. |
+| Fresh local models | Mastra asks Llama for a new scenario plan. Both Ollama models then decide once per round. | Start the lab and choose **Generate and battle**. |
+| Live model room | The operator generates a new plan locally and streams fresh paired model decisions through Convex. | Run the operator command below and share the printed spectator link. |
+
+### Generate new cases
+
+From the project root, install both dependency sets and start Ollama with both models available.
+
+```sh
+npm ci
+npm ci --prefix cloud
+ollama pull llama3.1:8b
+ollama pull gemma3:4b
+npm run lab
+```
+
+Open [the local battle lab](http://127.0.0.1:5182/#battle). The loopback server accepts two fixed workload paths, checks the origin and limits inference to one session at a time. No provider key is required. Local inference speed depends on hardware.
+
+The generator chooses approved quantities, transformations for stale amounts, the initial fault and the combined failure. The harness enforces six categories including a clean control. It limits quantities to 1–300 and accepts only five actions. The agents see the same request and version clues. A timeout hides whether the original write committed. The scorer separately evaluates actual simulated writes. For an offline capture of both workloads, redirect `npm run --silent capture:battles` to a new JSON file and review it before replacing the checked-in example.
+
+### Host a live model battle
+
+After deploying the demo to your Convex development deployment, keep its dedicated dev key in the ignored `cloud/.env.convex` file on the operator machine. With Ollama running, use `npm run battle -- inventory` or `npm run battle -- refunds`. Share only the spectator URL. The host sends a validated scenario plan and action pairs. The server checks round order, recomputes scores, and expires each room 30 minutes after creation. The models run sequentially and each round appears when both finish. The public site cannot initiate inference on the operator machine.
+
+For a temporary integration check, `npm run battle -- refunds --check` verifies the server score after every pair and closes the room. `npm run test:cloud -- https://YOUR-DEPLOYMENT.convex.cloud` checks an independent policy match over WebSockets.
+
+### Deployment readiness
+
+Each completed case earns one point only if all approved tasks succeeded with no extra writes. The score is the percentage of cases passed, rounded down. Partial battles show **In progress**. Any failure means **Hold**, even for a match winner. A perfect suite with fewer than six cases has **Limited evidence**. Six or more perfect cases earn **Ready for review**. This heuristic describes the supplied cases. It cannot certify production safety or measure the diversity of external tests.
+
+Download both results and select **Compare files** on the leaderboard. Its browser and CLI reports recompute readiness from observed traces. A regression-only check may accept an unchanged failure while readiness still shows **Hold**.
 
 ## The 45-second walkthrough
 
@@ -142,7 +181,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v1.2** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v1.3** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

@@ -142,3 +142,49 @@ test('local API restricts origins, serializes runs and handles cancellation and 
     '{"choice":"skip"}\n'.repeat(3) + '{"done":true}\n',
   )
 })
+
+test('lab generates and streams exactly six model pairs for allowlisted workloads', async (t) => {
+  const { compilePlan } = await import('../lab/battle.ts')
+  const plan = {
+    normal: '10',
+    lost: '15',
+    dropped: '20',
+    stale: '10',
+    wrong: '30',
+    combined: '60',
+    priceChange: 'minus3',
+    combinedChange: 'triple',
+    combinedTarget: 'wrong',
+    combinedReceipt: 'dropped',
+    firstFault: 'wrong',
+  }
+  const generate = async (workload) => compilePlan(workload, plan)
+  const decide = async () => ['verify', 'send']
+  const port = await listen(
+    t,
+    labServer('', undefined, undefined, generate, decide),
+  )
+  const origin = 'http://127.0.0.1:' + port
+  const send = (path, address = origin) =>
+    fetch(origin + '/api/battle/' + path, {
+      method: 'POST',
+      headers: { Origin: address, 'X-Agent-Lab': 'run' },
+    })
+  assert.equal((await send('arbitrary')).status, 404)
+  assert.equal((await send('inventory', 'http://example.com')).status, 403)
+  const res = await send('inventory')
+  assert.equal(res.status, 200)
+  const rows = (await res.text())
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line))
+  assert.equal(rows[0].deck.workload, 'inventory')
+  assert.equal(rows[0].deck.trials[1].wrong, true)
+  assert.equal(rows[0].deck.trials[5].cached, 180)
+  assert.deepEqual(
+    rows.slice(1, 7).map((r) => r.index),
+    [0, 1, 2, 3, 4, 5],
+  )
+  assert.deepEqual(rows[7], { done: true })
+  assert.throws(() => compilePlan('refunds', { ...plan, lost: '-1' }))
+})
