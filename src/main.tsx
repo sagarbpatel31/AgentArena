@@ -2,6 +2,7 @@ import {Compare} from './Compare'
 import {resolveWorkflow} from './workflows'
 import {Workbench} from './Workbench'
 import {Race} from './Race'
+import {BreakLab} from './BreakLab'
 import {Home} from './Home'
 import { Incident } from './IncidentReview'
 import { BattleArena } from './BattleArena'
@@ -582,6 +583,7 @@ function Route() {
   const hash = location.hash.slice(1)
   const params = new URLSearchParams(hash)
   if (!hash || hash==='home') return <Home/>
+  if (params.has('break')) return <BreakLab rule={hash==='break'?'H2-233':params.get('break')!}/>
   if (hash==='compare'||hash==='compare-inventory') return <Compare inventory={hash==='compare-inventory'}/>
   if (params.has('plan')) {
     try {

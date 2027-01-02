@@ -381,6 +381,7 @@ export function Workbench({
                 </button>
                 <button onClick={() => apply('atomic')}>Commit once</button>
               </div>
+              {policy && <a href={'#break=' + input}>Break my agent →</a>}
               <details className="wbImport">
                 <summary>
                   <Upload /> Bring your own agent

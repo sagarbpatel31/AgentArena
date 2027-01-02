@@ -433,3 +433,11 @@ export function warehouseShift(retry: 'send' | 'atomic') {
   )
   return entries
 }
+
+// Same event and decision on both workers, so swapping worker names cannot
+// change the inventory or the audit result.
+export function stockRace(index: number, action: Tool) {
+  const s = inventory[index]
+  if (!s || s.workers !== 1) throw Error('Expected a single-worker scenario')
+  return simulate({ ...s, workers: 2 }, [action, action], false)
+}

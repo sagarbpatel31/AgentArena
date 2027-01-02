@@ -1,0 +1,166 @@
+.breaker main.wrap {
+  padding-top: 30px;
+}
+.breaker h2,
+.breaker h3 {
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.breaker .brPanel h3 {
+  margin: 18px 0 12px;
+}
+.breaker p {
+  color: #b8c6d6;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.breaker a:not(.brand),
+.breaker .good,
+.demoNote a {
+  color: var(--mint);
+}
+.breaker .bad {
+  color: #ff9a88;
+}
+.brPanel {
+  margin-top: 20px;
+  border-radius: 18px;
+  padding: clamp(15px, 3vw, 26px);
+  border: 1px solid #2b3947;
+  background: linear-gradient(125deg, #151e26, #11161d);
+}
+.brTop,
+.brActions,
+.brCases {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brTop {
+  justify-content: space-between;
+  color: #c4d1df;
+}
+.brTop > b,
+.brGrid small {
+  font: 600 13px var(--mono);
+  color: #9cabbe;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.brGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  border-top: 1px solid #303843;
+  margin-top: 17px;
+  padding-top: 17px;
+  color: #bbcadb;
+}
+.brGrid strong {
+  display: block;
+  font-size: 19px;
+  margin: 5px 0;
+  color: white;
+}
+.brGrid .brScore strong,
+.brGrid > div > strong:is(.good, .bad) {
+  font: 600 30px var(--mono);
+  color: inherit;
+}
+.brScore > div {
+  display: flex;
+  gap: 3px;
+  margin: 10px 0;
+}
+.brScore > div span {
+  height: 6px;
+  flex: 1;
+  background: #394454;
+  border-radius: 2px;
+}
+.brScore > div .fill {
+  background: currentColor;
+}
+.brCases {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+.brCases button,
+.brActions > a,
+.brActions > button,
+.breaker button.brPrimary {
+  padding: 12px 14px;
+  border: 1px solid #354553;
+  border-radius: 9px;
+  background: #18232e;
+  min-height: 44px;
+  font-weight: 600;
+}
+.brActions > [aria-current='page'],
+.brCases button[aria-pressed='true'] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.breaker button.brPrimary {
+  background: var(--mint);
+  color: #09211c;
+  margin-top: 18px;
+}
+.breaker button.brPrimary:hover:not(:disabled) {
+  color: #09211c;
+  background: #96ffe5;
+}
+.brTrace {
+  background: #0d131b;
+  border-radius: 12px;
+  padding: 16px 18px;
+  color: #c0cfdb;
+  line-height: 1.6;
+}
+.brTrace p {
+  font-size: 14px;
+  margin: 4px 0;
+}
+.brTrace strong {
+  display: block;
+  margin-top: 8px;
+  color: white;
+}
+@media (max-width: 660px) {
+  .brCases {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .brCases button {
+    padding: 8px;
+  }
+  .brGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .brGrid > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brGrid strong,
+  .brGrid .brScore strong,
+  .brGrid > div > strong:is(.good, .bad) {
+    font-size: 16px;
+    margin: 0;
+  }
+  .brScore > div {
+    width: 100%;
+    margin: 0 0 6px;
+  }
+  .brPanel .brGrid small {
+    font-size: 11px;
+  }
+  .breaker nav .wrap {
+    gap: 6px;
+  }
+}

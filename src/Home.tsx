@@ -233,8 +233,8 @@ export function Home() {
               </button>
             </div>
             <div className="homeButtons">
-              <a href={trace}>
-                {stock ? 'Open inventory lab' : 'Investigate the refund'}{' '}
+              <a href={stock ? '#break=W1-233' : '#break'}>
+                Break my agent
                 <ArrowRight />
               </a>
               <a href="#battle">
@@ -244,7 +244,7 @@ export function Home() {
             </div>
             <div className="demoNote">
               <CircleCheck />
-              Simulated transactions · No sign-in needed
+              Simulated · No sign-in · <a href={trace}>{stock ? 'Open inventory lab' : 'Investigate the refund'} →</a>
             </div>
           </section>
           <section className="homeReceipt" aria-label="Interactive walkthrough">
