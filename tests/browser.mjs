@@ -32,7 +32,35 @@ try {
       true,
     )
     await fits()
-    await navigate(width > 1000 ? 'Inventory' : 'Inventory lab')
+    const mobileMenu = page.locator('.homeMenu summary')
+    await click('Inventory')
+    await exactText('One unit. Two reservations.')
+    await exactText('Oversold by 1')
+    const heroScore = async (expected) =>
+      assert.equal(
+        (await page.locator('.homeModels b').textContent()).trim(),
+        expected + ' passed',
+      )
+    await heroScore('4/12')
+    await click('Refresh the stock count')
+    await heroScore('8/12')
+    await click('Commit the order once')
+    await exactText('One reservation confirmed.')
+    await heroScore('12/12')
+    await fits()
+    await click('Refunds')
+    await exactText('One refund. Two payments.')
+    await click('Inventory')
+    await heroScore('12/12')
+    await click('Restart walkthrough')
+    await heroScore('4/12')
+    if (width <= 1000) {
+      await mobileMenu.click()
+      await page.keyboard.press('Escape')
+      assert.equal(await page.locator('.homeMenu').getAttribute('open'), null)
+      await mobileMenu.click()
+    }
+    await navigate('Inventory')
     await exactText('Inventory management')
     await page.locator('.shift summary').click()
     for (let i = 0; i < 3; i++) await click('Next movement')
@@ -84,7 +112,8 @@ try {
     await exactText('Decision replay · 16 decisions')
     await page.getByRole('heading', { name: 'Transfer retried' }).waitFor()
     await navigate('AgentArena home')
-    await navigate(width > 1000 ? 'Compare models' : 'Model comparison')
+    if (width <= 1000) await mobileMenu.click()
+    await navigate('Compare models')
     await page.getByLabel('Rank by').selectOption('time')
     await page.getByLabel('Filter by model').selectOption('gemma3:4b')
     await exactText('One run selected')

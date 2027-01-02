@@ -211,3 +211,13 @@
 .workbench .stockDetail li {
   font-size: 14px;
 }
+
+.workbench .shift .raceNote {
+  margin: 12px 0 16px;
+}
+.workbench .shift h2 {
+  margin: 16px 0 8px;
+}
+.shiftMetrics {
+  margin-top: 16px;
+}
