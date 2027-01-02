@@ -1,3 +1,4 @@
+import { reliabilityReport } from './reliabilityReport'
 import { useState } from 'react'
 import { Wrench, Download } from 'lucide-react'
 import captures from '../examples/repairs.json'
@@ -68,6 +69,34 @@ export function RepairPanel({ before }: { before: Inspection }) {
           </div>
           <p className="good">20/20 passed in simulation · No regressions</p>
           <div className="brActions">
+            <button
+              onClick={() =>
+                saveFile(
+                  before.rule + '-report.html',
+                  reliabilityReport(before.rule, proposal),
+                  'text/html;charset=utf-8',
+                )
+              }
+            >
+              <Download />
+              Visual report
+            </button>
+            <button
+              onClick={() =>
+                saveFile(
+                  before.rule + '-evidence.json',
+                  JSON.stringify(
+                    { before, after, source, changes, explanation },
+                    null,
+                    2,
+                  ),
+                  'application/json',
+                )
+              }
+            >
+              <Download />
+              Evidence JSON
+            </button>
             <button
               onClick={() =>
                 saveFile(
