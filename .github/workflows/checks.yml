@@ -54,6 +54,8 @@ jobs:
           npm run --silent agent -- examples/repaired.mjs Fixed --inventory --strict > /tmp/fixed.json
           npm run regression -- /tmp/stock.json /tmp/fixed.json --strict
       - run: npm run judge
+      - name: Check connected frontend without contacting a deployment
+        run: VITE_CONVEX_URL=https://test-only.convex.cloud npm run build:vercel
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: node cloud/browser/verify-capture.mjs
@@ -66,6 +68,6 @@ jobs:
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v2.1
+          name: AgentArena-v2.2
           path: dist/AgentArena.html
           if-no-files-found: error

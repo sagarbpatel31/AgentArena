@@ -1,8 +1,14 @@
-# AgentArena v2.1
+# AgentArena v2.2
 
 [Try the 75-credit incident](https://polished-fly-694.convex.site/#proof) · [Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#test) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
+
+## Start with the two replays
+
+The [home page](https://polished-fly-694.convex.site/) has two independent demos. In **Refunds**, follow a lost receipt through the original payment, a prompt change and two safeguards. The first two steps are recorded decisions. The last two replay those decisions with extra checks. The six bars per agent show the results across the six refund cases.
+
+Switch to **Inventory** and reserve the last unit twice. Try refreshing the count, then commit once. The visual score comes from the 12-case warehouse suite. Switching examples preserves each step. The reset button restarts the active walkthrough.
 
 ## Inventory management
 
@@ -306,7 +312,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v2.1** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v2.2** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.
@@ -359,6 +365,12 @@ npm run dev
 
 Run `npm run build` to type-check and build the Vite app plus the standalone file in `dist/AgentArena.html`. To run the end-to-end browser checks after building, install the Playwright browser with `npx playwright install chromium` and run `npm run test:ui`.
 
+
+## Optional Vercel frontend
+
+The existing Convex site works independently. To serve the same interface through Vercel, import the repository root as a Vite project. Set the public variable `VITE_CONVEX_URL` to `https://polished-fly-694.convex.cloud` for this demo, or use your own deployed backend. Configure it for each environment you intend to build. Keep admin keys, provider credentials and private environment files out of the frontend project.
+
+`vercel.json` builds the static files in `dist` with `npm run build:vercel`. It checks the URL in both browser bundles. The command never deploys the backend. A standard `npm run build` still produces the offline edition when no URL is set. Hash links work from the root on either host.
 
 ## Live rooms with Convex
 

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** llama3.1:8b via Ollama and llama.cpp, gemma3:4b via Ollama
 - **Started:** 2026-12-28T10:34:46Z
-- **Last updated:** 2027-01-01T22:35:07Z
+- **Last updated:** 2027-01-02T01:24:35Z
 
 ## Partner evidence
 
@@ -102,3 +102,7 @@ Ran a separate external Gemma 3 adapter and captured 16 decisions. Six refunds w
 ### 2027-01-01 - 69c9828, 339801a
 Added the I1 warehouse workload and separate Convex rankings. The warehouse adapter passed 4/12, refreshing stock passed 8/12 and committing once per request passed 12/12. The 11-step walkthrough carries balances across a dispatch retry, cancellation and backorder (`src/inventory.ts`, `tests/inventory.test.ts`).
 Compared recorded Gemma 3 and Llama 3.1 decisions on refunds and inventory. Each recording includes 32 tool decisions with timings (`examples/providers`, `src/Compare.tsx`). The Llama runs use the same local weights on Ollama and llama.cpp. OpenAI and Anthropic transports were tested with simulated responses only.
+
+### 2027-01-01 - beb765a
+Added two interactive home page walkthroughs for v2.2. The refund case shows how losing a receipt led to two payments. The warehouse case compares a cached order, a refresh and a single transaction against the same twelve cases. Added mobile menu, keyboard and replay tests (`src/Home.tsx`, `tests/browser.mjs`).
+Verified local Convex subscriptions, spectator voting, a fresh Mastra duel and both local models on the eight stress scenarios. Each went from 2/8 to 8/8 with safeguards in replay. Rechecked the 16 protected benchmarks, 588 Python comparisons and 40 SQLite races. Sentry application reporting remains opt-in with a loopback receiver test.

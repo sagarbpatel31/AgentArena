@@ -1,0 +1,7 @@
+**/.env*
+**/.convex/
+**/node_modules/
+test-results/
+dist/
+cloud/
+scripts/llama/
