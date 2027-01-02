@@ -1,3 +1,4 @@
+import { RepairPanel } from './RepairPanel'
 import { useState } from 'react'
 import { ArrowRight, Check, X, ScanSearch } from 'lucide-react'
 import { Brand } from './Challenge'
@@ -149,6 +150,7 @@ function Lab({ r }: { r: Inspection }) {
             </h3>
             <Evidence row={row} stock={r.stock} />
           </section>
+          <RepairPanel before={r} />
         </>
       )}
     </main>

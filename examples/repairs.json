@@ -1,0 +1,14 @@
+{
+  "H2-233": {
+    "rule": "H2-233",
+    "model": "llama3.1:8b",
+    "explanation": "The failure occurs because two workers can write to the database simultaneously, causing duplicate targets and repeated tasks.",
+    "repair": "atomic"
+  },
+  "W1-233": {
+    "rule": "W1-233",
+    "model": "llama3.1:8b",
+    "explanation": "The failure occurs because two workers can still write to the inventory simultaneously, leading to duplicate targets and overselling. This is prevented with a single transaction using atomic checks.",
+    "repair": "atomic"
+  }
+}

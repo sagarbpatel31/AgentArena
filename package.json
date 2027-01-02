@@ -1,6 +1,6 @@
 {
   "name": "agentarena",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,7 +29,8 @@
     "agent": "node --experimental-strip-types scripts/agent.mjs",
     "explain": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/advisor.mjs",
     "sentry": "node --env-file-if-exists=cloud/.env.sentry --experimental-strip-types cloud/report.mjs",
-    "compare": "node --experimental-strip-types scripts/compare.mjs"
+    "compare": "node --experimental-strip-types scripts/compare.mjs",
+    "repair": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/repair.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",

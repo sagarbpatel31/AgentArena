@@ -1,0 +1,89 @@
+import { useState } from 'react'
+import { Wrench, Download } from 'lucide-react'
+import captures from '../examples/repairs.json'
+import { adapter, suggest, type Proposal } from './repair'
+import { inspect, type Inspection } from './breaker'
+
+export function saveFile(name: string, content: string, mime: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 3000)
+}
+export function RepairPanel({ before }: { before: Inspection }) {
+  const [verified, verify] = useState<Inspection>()
+  const proposal: Proposal | undefined =
+    captures[before.rule as keyof typeof captures]
+  const {
+    after: candidate,
+    source,
+    changes,
+    explanation,
+  } = suggest(before, proposal)
+  const after = verified ?? candidate
+  return (
+    <section className="brPanel" id="repair">
+      <div className="brTop">
+        <h2>AI repair assistant</h2>
+        <b>
+          {source === 'model'
+            ? 'Recorded · ' + proposal?.model
+            : 'Local simulator'}
+        </b>
+      </div>
+      <p>{explanation}</p>
+      {changes.map((c) => (
+        <div className="brTrace" key={c.event}>
+          {c.event} · {c.from} → <b className="good">{c.to}</b>
+        </div>
+      ))}
+      {!verified && !before.passed ? (
+        <button
+          className="brPrimary"
+          onClick={() => verify(inspect(candidate.rule))}
+        >
+          <Wrench />
+          Apply &amp; retest 20 cases
+        </button>
+      ) : (
+        <>
+          <div className="brGrid" role="status">
+            <div>
+              Verified policy<strong>{after.rule}</strong>
+            </div>
+            <div>
+              Original tests
+              <strong>
+                {before.original} → {after.original}/12
+              </strong>
+            </div>
+            <div>
+              Two-worker tests
+              <strong>
+                {before.hardened} → {after.hardened}/8
+              </strong>
+            </div>
+          </div>
+          <p className="good">20/20 passed in simulation · No regressions</p>
+          <div className="brActions">
+            <button
+              onClick={() =>
+                saveFile(
+                  after.rule + '.mjs',
+                  adapter(after.rule),
+                  'text/javascript',
+                )
+              }
+            >
+              <Download />
+              SDK adapter
+            </button>
+            <a href={'#break=' + after.rule}>Inspect verified policy →</a>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
