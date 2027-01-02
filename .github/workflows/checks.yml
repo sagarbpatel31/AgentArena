@@ -63,6 +63,16 @@ jobs:
           test "$(wc -c < dist/AgentArena.html)" -le 1000000
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: node tests/break-ui.mjs
+      - name: Record captioned walkthrough
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          npm run video
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgentArena-demo
+          path: test-results/video/AgentArena-demo.mp4
+          if-no-files-found: error
       - run: node cloud/browser/verify-capture.mjs
       - run: npm run test:evidence
       - uses: actions/upload-artifact@v4
@@ -73,6 +83,6 @@ jobs:
       - run: npm run test:ui
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentArena-v2.2
+          name: AgentArena-v3.0
           path: dist/AgentArena.html
           if-no-files-found: error

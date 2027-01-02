@@ -208,7 +208,7 @@ export function Home() {
         <div className="homeGrid">
           <section className="homePitch">
             <div className="homeTag">
-              <span /> AI agent reliability lab
+              <span /> AgentArena 3.0 · Reliability lab
             </div>
             <h1>
               Will your agent <em>{stock ? 'oversell?' : 'pay twice?'}</em>
@@ -244,7 +244,10 @@ export function Home() {
             </div>
             <div className="demoNote">
               <CircleCheck />
-              Simulated · No sign-in · <a href={trace}>{stock ? 'Open inventory lab' : 'Investigate the refund'} →</a>
+              Simulated · No sign-in{' '}
+              <a href={trace}>
+                {stock ? 'Open inventory lab' : 'Investigate the refund'} →
+              </a>
             </div>
           </section>
           <section className="homeReceipt" aria-label="Interactive walkthrough">

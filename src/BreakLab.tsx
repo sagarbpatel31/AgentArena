@@ -1,5 +1,5 @@
 import { RepairPanel } from './RepairPanel'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { ArrowRight, Check, X, ScanSearch } from 'lucide-react'
 import { Brand } from './Challenge'
 import { inspect, validPolicy, type Inspection } from './breaker'
@@ -59,14 +59,21 @@ export function Evidence({
   )
 }
 function Lab({ r }: { r: Inspection }) {
-  const [step, setStep] = useState(0)
-  const [selected, pick] = useState(
+  const [started, start] = useState(false)
+  const [verified, verify] = useState<Inspection>()
+  const step = verified ? 2 : started ? 1 : 0
+  const [selected, pick] = useState(() =>
     Math.max(
       0,
-      r.faults.findIndex((f) => f.hidden),
-      r.hidden ? 0 : r.faults.findIndex((f) => !f.passed),
+      r.faults.findIndex((f) => (r.hidden ? f.hidden : !f.passed)),
     ),
   )
+  const scores = useRef<HTMLDivElement>(null)
+  const repair = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (step === 1) scores.current?.focus()
+    if (step === 2) repair.current?.focus()
+  }, [step])
   const row = r.faults[selected]
   return (
     <main className="wrap">
@@ -87,6 +94,17 @@ function Lab({ r }: { r: Inspection }) {
         Replay each single-worker test with a second worker starting at the same
         time.
       </p>
+      <ol className="brSteps" aria-label="Walkthrough">
+        {['Test', 'Inspect', 'Verify'].map((label, i) => (
+          <li
+            key={label}
+            aria-current={step === i ? 'step' : undefined}
+            className={step >= i ? 'active' : ''}
+          >
+            {i < step ? <Check /> : '0' + (i + 1)} {label}
+          </li>
+        ))}
+      </ol>
       <section className="brPanel">
         <div className="brTop">
           <b>{r.rule}</b>
@@ -100,7 +118,7 @@ function Lab({ r }: { r: Inspection }) {
             </div>
           ))}
         </div>
-        <div className="brGrid" aria-live="polite">
+        <div className="brGrid" aria-live="polite" ref={scores} tabIndex={-1}>
           <Score label="Original tests" score={r.original} total={12} />
           {step > 0 ? (
             <Score label="Two-worker tests" score={r.hardened} total={8} />
@@ -115,14 +133,25 @@ function Lab({ r }: { r: Inspection }) {
             </div>
           )}
         </div>
-        {step === 0 && (
-          <button className="brPrimary" onClick={() => setStep(1)}>
-            <ScanSearch />
-            Run 8 race tests
-            <ArrowRight />
-          </button>
-        )}
-        <div className="brActions" style={{ marginTop: 16 }}>
+        <div className="brActions brStart">
+          {step === 0 && (
+            <button
+              className="brPrimary"
+              onClick={() => (r.passed ? verify(r) : start(true))}
+            >
+              <ScanSearch />
+              Run 8 race tests
+              <ArrowRight />
+            </button>
+          )}
+          {step === 1 && (
+            <button
+              className="brPrimary"
+              onClick={() => repair.current?.focus()}
+            >
+              Review repair <ArrowRight />
+            </button>
+          )}
           <a href={'#arena=' + r.rule}>Play audience battle →</a>
         </div>
       </section>
@@ -151,9 +180,25 @@ function Lab({ r }: { r: Inspection }) {
               {row.title} ·{' '}
               {row.hidden ? 'Passed before, failed here' : row.event}
             </h3>
-            <Evidence row={row} stock={r.stock} />
+            <div className={step === 2 ? 'brSplit' : ''}>
+              <div>
+                {step === 2 && <h3>Before · {r.rule}</h3>}
+                <Evidence row={row} stock={r.stock} />
+              </div>
+              {verified && (
+                <div>
+                  <h3>Retest · {verified.rule}</h3>
+                  <Evidence row={verified.faults[selected]} stock={r.stock} />
+                </div>
+              )}
+            </div>
           </section>
-          <RepairPanel before={r} />
+          <RepairPanel
+            before={r}
+            panel={repair}
+            verified={verified}
+            onVerified={verify}
+          />
         </>
       )}
     </main>

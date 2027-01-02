@@ -1,8 +1,30 @@
-# AgentArena v2.2
+# AgentArena v3.0
 
 [Try the 75-credit incident](https://polished-fly-694.convex.site/#proof) · [Open the demo](https://polished-fly-694.convex.site/) · [Agent battles](https://polished-fly-694.convex.site/#battle) · [Leaderboard](https://polished-fly-694.convex.site/#reliability) · [Stress test](https://polished-fly-694.convex.site/#stress) · [Test your agent](https://polished-fly-694.convex.site/#test) · [See a recorded Llama run](https://polished-fly-694.convex.site/#llama)
 
 AgentArena checks what a tool-using agent actually changed. It compares committed actions with expected outcomes, replays the same actions under 16 combinations of safeguards, and checks a second run for regressions. The demo works without a login or model key.
+
+## Break a passing policy in one minute
+
+[Refunds](https://polished-fly-694.convex.site/#break) · [Inventory](https://polished-fly-694.convex.site/#break=W1-233) · [Audience battle](https://polished-fly-694.convex.site/#arena=H2-233) · [Judge walkthrough](SUBMISSION.md)
+
+1. Start with **Break my agent**. Both example policies score 12/12. Each rechecks new requests and commits retries and restarts once.
+2. Run eight extra tests. Each adds a second worker to a previously single-worker case. Both read before either writes. The refund example passes 5/8 with 135 excess credits. Inventory passes 4/8. These tests stay separate from the original grade.
+3. Review the trace, then apply and retest the suggestion. Both examples change only the new-request rule. Inspect all 20 checks in the printable HTML report, download JSON evidence or run the exported JavaScript adapter with the SDK.
+4. Open **Play audience battle** to practice. On Convex, host a fresh room and share the invite. Anyone with the link can choose an unused test. The server scores each test once and deletes the room after 30 minutes. The host control stays in the hosting tab.
+
+Use the workbench to choose other H2 or W1 rules. Recorded decisions lack an action for the additional worker, so these tests require three-event policies. The site includes two recorded Llama proposals in `examples/repairs.json`. Other policies use a deterministic repair. No model-generated code runs.
+
+For a fresh local repair, install root and cloud dependencies, start Ollama with `llama3.1:8b`, then run
+
+```sh
+npm run --silent repair -- H2-233 > refund-repair.json
+npm run --silent repair -- W1-233 > stock-repair.json
+```
+
+The CLI reports the accepted source and falls back to a tested simulator change if the model is unavailable or suggests a failing policy. A pass means the policy is ready for staging tests. A real payment or inventory service must implement the transaction guarantee.
+
+After the offline build, run `node tests/break-ui.mjs` with Playwright Chromium. With FFmpeg and ffprobe installed, `npm run video` renders the captioned 70-second walkthrough to `test-results/video/AgentArena-demo.mp4`. GitHub Actions publishes it as **AgentArena-demo**.
 
 ## Start with the two replays
 
@@ -312,7 +334,7 @@ To capture a fresh v2 trace from the command line, run `MASTRA_TELEMETRY_DISABLE
 
 ## Try the 90-second demo
 
-1. Download the **AgentArena-v2.2** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
+1. Download the **AgentArena-v3.0** artifact from a successful [GitHub Actions run](https://github.com/sagarbpatel31/AgentArena/actions), extract it and open `AgentArena.html`. Alternatively, build from source below.
 2. Open **Simulate failures**. Select **Refunds** and **Run simulation**. Atlas retries a committed 50-credit refund after losing the acknowledgment. Nova issues 80 credits using an outdated approval for 40. Echo issues the correct 20. The three approvals total 110, while the actual writes total 200.
 3. Select **Explain failures** to see that removing the timeout saves 50 credits and removing the stale approval saves 40. Select **Run recovery**. Reusing the request identity and checking the latest approval prevents both errors. Inspect the event log, scrub the timeline and export the trace.
 4. Switching scenarios restores the default faults with recovery off. Select **Airline** to see the same fault schedule cause a seat collision. Open **Audit trace → Load example** to inspect a separate notification workflow with four tasks and two workers.

@@ -1,5 +1,5 @@
 import { reliabilityReport } from './reliabilityReport'
-import { useState } from 'react'
+import { type RefObject } from 'react'
 import { Wrench, Download } from 'lucide-react'
 import captures from '../examples/repairs.json'
 import { adapter, suggest, type Proposal } from './repair'
@@ -13,8 +13,17 @@ export function saveFile(name: string, content: string, mime: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 3000)
 }
-export function RepairPanel({ before }: { before: Inspection }) {
-  const [verified, verify] = useState<Inspection>()
+export function RepairPanel({
+  before,
+  panel,
+  verified,
+  onVerified,
+}: {
+  before: Inspection
+  panel: RefObject<HTMLElement | null>
+  verified?: Inspection
+  onVerified: (r: Inspection) => void
+}) {
   const proposal: Proposal | undefined =
     captures[before.rule as keyof typeof captures]
   const {
@@ -25,7 +34,7 @@ export function RepairPanel({ before }: { before: Inspection }) {
   } = suggest(before, proposal)
   const after = verified ?? candidate
   return (
-    <section className="brPanel" id="repair">
+    <section className="brPanel" id="repair" ref={panel} tabIndex={-1}>
       <div className="brTop">
         <h2>AI repair assistant</h2>
         <b>
@@ -43,7 +52,9 @@ export function RepairPanel({ before }: { before: Inspection }) {
       {!verified && !before.passed ? (
         <button
           className="brPrimary"
-          onClick={() => verify(inspect(candidate.rule))}
+          onClick={() => {
+            onVerified(inspect(candidate.rule))
+          }}
         >
           <Wrench />
           Apply &amp; retest 20 cases
@@ -68,6 +79,10 @@ export function RepairPanel({ before }: { before: Inspection }) {
             </div>
           </div>
           <p className="good">20/20 passed in simulation · No regressions</p>
+          <p>
+            Next, test concurrent requests against a staging database. Check
+            that a retry with the same request ID reuses the first result.
+          </p>
           <div className="brActions">
             <button
               onClick={() =>
