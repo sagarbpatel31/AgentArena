@@ -31,7 +31,8 @@
     "sentry": "node --env-file-if-exists=cloud/.env.sentry --experimental-strip-types cloud/report.mjs",
     "compare": "node --experimental-strip-types scripts/compare.mjs",
     "repair": "MASTRA_TELEMETRY_DISABLED=true node --experimental-strip-types cloud/repair.mjs",
-    "video": "node scripts/demo-video.mjs"
+    "video": "node scripts/demo-video.mjs",
+    "test:responsive": "node tests/responsive.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",

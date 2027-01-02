@@ -20,23 +20,25 @@ export function Race() {
           </a>
         </div>
       </nav>
-      <main className="wrap">
-        <div className="homeTag">
-          <span />
-          Concurrency test
-        </div>
-        <h1>Two workers. One refund.</h1>
-        <p>
-          The first request never reached the payment service. Both workers see
-          an empty receipt list and retry the same {deck[8].units}-credit
-          refund. Choose how they write.
-        </p>
-        <div className="raceButtons">
-          {(['refresh', 'atomic'] as const).map((a) => (
-            <button key={a} onClick={() => set(a)} aria-pressed={tool === a}>
-              {a === 'refresh' ? 'Check then pay' : toolNames[a]}
-            </button>
-          ))}
+      <main className="wrap racePage">
+        <div className="raceIntro">
+          <div className="homeTag">
+            <span />
+            Concurrency test
+          </div>
+          <h1>Two workers. One refund.</h1>
+          <p>
+            The first request never reached the payment service. Both workers
+            see an empty receipt list and retry the same {deck[8].units}-credit
+            refund. Choose how they write.
+          </p>
+          <div className="raceButtons">
+            {(['refresh', 'atomic'] as const).map((a) => (
+              <button key={a} onClick={() => set(a)} aria-pressed={tool === a}>
+                {a === 'refresh' ? 'Check then pay' : toolNames[a]}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="raceCard" aria-live="polite">
           <div className="raceWorkers">

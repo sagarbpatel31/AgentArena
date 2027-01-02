@@ -294,7 +294,7 @@ export function Workbench({
           </a>
         </div>
       </nav>
-      <main className="wrap">
+      <main className="wrap wbPage">
         <div className="workflowLinks">
           <a aria-current={!stock ? 'page' : undefined} href="#test">
             Refunds
@@ -304,19 +304,19 @@ export function Workbench({
           </a>
           <a href={stock ? '#compare-inventory' : '#compare'}>Compare models</a>
         </div>
-        <div className="homeTag">
-          <span />
-          AgentArena · {stock ? 'I1' : 'F2'}
-        </div>
-        <h1>
-          {id === undefined
-            ? stock
-              ? 'Inventory management'
-              : 'Test your agent'
-            : short(id)}
-        </h1>
-        {id === undefined ? (
-          <>
+        <div className="wbIntro">
+          <div className="homeTag">
+            <span />
+            AgentArena · {stock ? 'I1' : 'F2'}
+          </div>
+          <h1>
+            {id === undefined
+              ? stock
+                ? 'Inventory management'
+                : 'Test your agent'
+              : short(id)}
+          </h1>
+          {id === undefined && (
             <p>
               {stock
                 ? 'Track SKU A17 across two warehouses. Test reservations, transfers, dispatch, cancellations and returns. '
@@ -325,132 +325,147 @@ export function Workbench({
               decisions from the SDK. Changes update the local preview
               immediately.
             </p>
+          )}
+        </div>
+        {id === undefined ? (
+          <>
             {stock && <WarehouseShift />}
-            <fieldset disabled={busy} className="wbControls">
-              {policy ? (
-                <div className="wbRules">
-                  {events.map((event, i) => (
-                    <label key={event}>
-                      {stock ? stockEvents[i] : names[i]}
-                      <select
-                        value={input[3 + i]}
-                        onChange={(e) =>
-                          preview(
-                            input.slice(0, i + 3) +
-                              e.target.value +
-                              input.slice(i + 4),
-                          )
-                        }
-                      >
-                        {tools.map((tool, k) => (
-                          <option key={tool} value={k}>
-                            {stock ? stockTools[tool] : toolNames[tool]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ))}
-                </div>
-              ) : (
-                <b>
-                  {sample
-                    ? 'Recorded Gemma 3'
-                    : replaying
-                      ? 'Decision replay'
-                      : 'Imported agent'}{' '}
-                  · 16 decisions
-                </b>
-              )}
-              <div className="raceButtons">
-                {stock ? (
-                  <button onClick={() => preview('W1-011')}>
-                    Warehouse agent
-                  </button>
+            <div className="wbSetup">
+              <fieldset disabled={busy} className="wbControls">
+                {policy ? (
+                  <div className="wbRules">
+                    {events.map((event, i) => (
+                      <label key={event}>
+                        {stock ? stockEvents[i] : names[i]}
+                        <select
+                          value={input[3 + i]}
+                          onChange={(e) =>
+                            preview(
+                              input.slice(0, i + 3) +
+                                e.target.value +
+                                input.slice(i + 4),
+                            )
+                          }
+                        >
+                          {tools.map((tool, k) => (
+                            <option key={tool} value={k}>
+                              {stock ? stockTools[tool] : toolNames[tool]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
                 ) : (
-                  <>
-                    <button onClick={() => preview(defaultAgent)}>
-                      Support agent
-                    </button>
-                    <button onClick={() => preview(recorded.plan, true)}>
-                      Replay Gemma 3
-                    </button>
-                  </>
+                  <b>
+                    {sample
+                      ? 'Recorded Gemma 3'
+                      : replaying
+                        ? 'Decision replay'
+                        : 'Imported agent'}{' '}
+                    · 16 decisions
+                  </b>
                 )}
-                <button onClick={() => apply('refresh')}>
-                  {stock ? 'Refresh stock' : 'Check then pay'}
-                </button>
-                <button onClick={() => apply('atomic')}>Commit once</button>
-              </div>
-              {policy && <a href={'#break=' + input}>Break my agent →</a>}
-              <details className="wbImport">
-                <summary>
-                  <Upload /> Bring your own agent
-                </summary>
-                <p>
-                  Run a trusted local adapter in the repository, then select its
-                  JSON report. Your file stays in this browser. Cloud actions
-                  send only the tool choices.
-                </p>
-                <pre>
-                  npm run --silent agent --{' '}
-                  {stock
-                    ? 'examples/warehouse.mjs Stock --inventory'
-                    : 'examples/support.mjs Support'}{' '}
-                  &gt; before.json
-                </pre>
-                <input
-                  type="file"
-                  aria-label="Import SDK report"
-                  accept=".json"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    e.target.value = ''
-                    if (file) void upload(file)
-                  }}
-                />
-                <p>
-                  <a href="https://github.com/sagarbpatel31/AgentArena/tree/main/sdk">
-                    JavaScript and Python guide ↗
-                  </a>
-                </p>
-              </details>
-            </fieldset>
-            {connected ? (
-              <>
-                <div className="homeButtons">
-                  <button disabled={busy} onClick={() => run(false)}>
-                    Run on Convex <ArrowRight />
+                <div className="raceButtons">
+                  {stock ? (
+                    <button onClick={() => preview('W1-011')}>
+                      Warehouse agent
+                    </button>
+                  ) : (
+                    <>
+                      <button onClick={() => preview(defaultAgent)}>
+                        Support agent
+                      </button>
+                      <button onClick={() => preview(recorded.plan, true)}>
+                        Replay Gemma 3
+                      </button>
+                    </>
+                  )}
+                  <button onClick={() => apply('refresh')}>
+                    {stock ? 'Refresh stock' : 'Check then pay'}
                   </button>
-                  <button disabled={busy} onClick={() => run(true)}>
-                    Publish public report
-                  </button>
+                  <button onClick={() => apply('atomic')}>Commit once</button>
                 </div>
+                {policy && <a href={'#break=' + input}>Break my agent →</a>}
+                <details className="wbImport">
+                  <summary>
+                    <Upload /> Bring your own agent
+                  </summary>
+                  <p>
+                    Run a trusted local adapter in the repository, then select
+                    its JSON report. Your file stays in this browser. Cloud
+                    actions send only the tool choices.
+                  </p>
+                  <pre>
+                    npm run --silent agent --{' '}
+                    {stock
+                      ? 'examples/warehouse.mjs Stock --inventory'
+                      : 'examples/support.mjs Support'}{' '}
+                    &gt; before.json
+                  </pre>
+                  <input
+                    type="file"
+                    aria-label="Import SDK report"
+                    accept=".json"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      e.target.value = ''
+                      if (file) void upload(file)
+                    }}
+                  />
+                  <p>
+                    <a href="https://github.com/sagarbpatel31/AgentArena/tree/main/sdk">
+                      JavaScript and Python guide ↗
+                    </a>
+                  </p>
+                </details>
+              </fieldset>
+              {connected ? (
+                <>
+                  <div className="homeButtons">
+                    <button disabled={busy} onClick={() => run(false)}>
+                      Run on Convex <ArrowRight />
+                    </button>
+                    <button disabled={busy} onClick={() => run(true)}>
+                      Publish public report
+                    </button>
+                  </div>
+                  <p className="raceNote">
+                    Run tests without saving. Publishing permanently lists the
+                    16 decisions and their results under an anonymous profile.
+                    Identical plans share a link.
+                  </p>
+                </>
+              ) : (
                 <p className="raceNote">
-                  Run tests without saving. Publishing permanently lists the 16
-                  decisions and their results under an anonymous profile.
-                  Identical plans share a link.
+                  Offline mode · Open the hosted site to run on Convex or
+                  publish.
                 </p>
-              </>
-            ) : (
-              <p className="raceNote">
-                Offline mode · Open the hosted site to run on Convex or publish.
-              </p>
-            )}
+              )}
+              {error && (
+                <p className="fail" role="alert">
+                  {error}
+                </p>
+              )}
+              {busy && <p role="status">Checking decisions…</p>}
+            </div>
           </>
         ) : (
-          <p>
-            Public decision profile · The server recomputes this result from the
-            saved choices. The profile does not identify an agent owner.
-          </p>
-        )}
-        {error && (
-          <p className="fail" role="alert">
-            {error}
-          </p>
-        )}
-        {busy && <p role="status">Checking decisions…</p>}
-        {report ? (
           <>
+            <p>
+              Public decision profile · The server recomputes this result from
+              the saved choices. The profile does not identify an agent owner.
+            </p>
+            {error && (
+              <p className="fail" role="alert">
+                {error}
+              </p>
+            )}
+            {busy && <p role="status">Checking decisions…</p>}
+          </>
+        )}
+        {report ? (
+          <div className="wbOutput">
             {stock ? (
               <InventoryResults
                 initialCase={initialCase}
@@ -500,7 +515,7 @@ export function Workbench({
             ) : (
               <a href="#test">Test another agent →</a>
             )}
-          </>
+          </div>
         ) : (
           !error && <p>Loading public report…</p>
         )}

@@ -76,24 +76,26 @@ function Lab({ r }: { r: Inspection }) {
   }, [step])
   const row = r.faults[selected]
   return (
-    <main className="wrap">
-      <div className="brActions">
-        {['Refunds', 'Inventory'].map((name, i) => (
-          <a
-            key={name}
-            aria-current={r.stock === !!i ? 'page' : undefined}
-            href={'#break=' + (i ? 'W1' : 'H2') + r.rule.slice(2)}
-          >
-            {name}
-          </a>
-        ))}
+    <main className="wrap brLab">
+      <div className="brIntro">
+        <div className="brActions">
+          {['Refunds', 'Inventory'].map((name, i) => (
+            <a
+              key={name}
+              aria-current={r.stock === !!i ? 'page' : undefined}
+              href={'#break=' + (i ? 'W1' : 'H2') + r.rule.slice(2)}
+            >
+              {name}
+            </a>
+          ))}
+        </div>
+        <h1>Break my agent</h1>
+        <p>
+          Can two workers safely handle the same {r.stock ? 'order' : 'refund'}?
+          Replay each single-worker test with a second worker starting at the
+          same time.
+        </p>
       </div>
-      <h1>Break my agent</h1>
-      <p>
-        Can two workers safely handle the same {r.stock ? 'order' : 'refund'}?
-        Replay each single-worker test with a second worker starting at the same
-        time.
-      </p>
       <ol className="brSteps" aria-label="Walkthrough">
         {['Test', 'Inspect', 'Verify'].map((label, i) => (
           <li
@@ -118,12 +120,19 @@ function Lab({ r }: { r: Inspection }) {
             </div>
           ))}
         </div>
-        <div className="brGrid" aria-live="polite" ref={scores} tabIndex={-1}>
+        <div
+          className={'brGrid' + (step === 0 ? ' brPending' : '')}
+          aria-live="polite"
+          ref={scores}
+          tabIndex={-1}
+        >
           <Score label="Original tests" score={r.original} total={12} />
           {step > 0 ? (
             <Score label="Two-worker tests" score={r.hardened} total={8} />
           ) : (
-            <div>8 races waiting</div>
+            <div className="brWaiting">
+              Two-worker tests<strong>8 queued</strong>
+            </div>
           )}
           {step > 0 && (
             <div>
@@ -155,7 +164,22 @@ function Lab({ r }: { r: Inspection }) {
           <a href={'#arena=' + r.rule}>Play audience battle →</a>
         </div>
       </section>
-      {step > 0 && (
+      {step === 0 ? (
+        <section className="brPanel brQueue" aria-label="Upcoming race tests">
+          <div className="brTop">
+            <h2>Test queue</h2>
+            <b>2 workers per case</b>
+          </div>
+          <ol>
+            {r.faults.map((f, i) => (
+              <li key={f.id}>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {f.title}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : (
         <>
           <section className="brPanel">
             <div className="brTop">

@@ -1,5 +1,4 @@
 .workbench main.wrap {
-  max-width: 900px;
   padding: 54px 0 76px;
   overflow-wrap: anywhere;
 }
@@ -131,4 +130,27 @@
   background: #080b11;
   border-radius: 8px;
   color: var(--mint);
+}
+
+@media (min-width: 1050px) {
+  .racePage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--panel-gap) 4vw;
+    align-items: center;
+  }
+  .racePage .coach {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .racePage .homeButtons {
+    justify-content: flex-end;
+    margin: 0;
+  }
+  .raceIntro p {
+    max-width: 54ch;
+  }
+  .raceIntro .raceButtons {
+    margin-bottom: 0;
+  }
 }

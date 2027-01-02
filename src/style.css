@@ -16,6 +16,13 @@
   --card: #14181f;
   --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
   color-scheme: dark;
+  /* Scale type gently at desktop sizes while respecting the browser preference. */
+  font-size: clamp(87.5%, 0.55vw + 36%, 150%);
+  --gutter: clamp(12px, 3.5vw, 6rem);
+  --page-width: min(166rem, 100% - 2 * var(--gutter));
+  --panel-gap: clamp(16px, 1.55vw, 2rem);
+  --panel-padding: clamp(16px, 1.9vw, 2.25rem);
+  --nav-height: clamp(64px, 5vw, 5rem);
 }
 body {
   min-height: 100vh;
@@ -86,7 +93,7 @@ i {
   box-shadow: 0 0 8px #58eac34d;
 }
 .wrap {
-  width: min(1240px, 92%);
+  width: var(--page-width);
   margin: 0 auto;
 }
 nav {
@@ -94,7 +101,7 @@ nav {
   border-bottom: 1px solid var(--line);
 }
 nav .wrap {
-  height: 68px;
+  min-height: var(--nav-height);
   gap: 30px;
 }
 .brand {
@@ -699,8 +706,8 @@ h3 {
   border-bottom: 1px solid var(--line);
 }
 @media (max-width: 1090px) {
-  .wrap {
-    width: 94%;
+  :root {
+    --gutter: max(12px, 3vw);
   }
   .grid {
     grid-template-columns: minmax(0, 1fr) 314px;
@@ -780,7 +787,7 @@ h3 {
 @media (max-width: 610px) {
   nav .wrap {
     gap: 15px;
-    height: 58px;
+    --nav-height: 58px;
   }
   .brand {
     font-size: 18px;
@@ -959,5 +966,106 @@ summary:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Use the same layout scale for controls and data panels on large displays. */
+@media (min-width: 1500px) {
+  nav .brand {
+    font-size: 1.5rem;
+  }
+  nav .brand svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  nav .wrap {
+    gap: 2rem;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr) clamp(25rem, 29%, 36rem);
+    gap: var(--panel-gap);
+  }
+  .field {
+    min-height: clamp(320px, 35svh, 32rem);
+  }
+  .agents {
+    width: clamp(179px, 21%, 15rem);
+  }
+  .tickets {
+    width: clamp(155px, 20%, 14rem);
+  }
+  .workbench h1,
+  .challenge main h1 {
+    font-size: clamp(54px, 4.25vw, 4.2rem);
+  }
+  .workbench main p,
+  .challenge .ia-intro p,
+  .battle main > p:first-of-type,
+  .ir main > p,
+  .reliability .rb-lede,
+  .air .air-caption {
+    font-size: 1.12rem;
+  }
+  .workbench main .raceNote,
+  .workbench .brTrace p,
+  .battle p,
+  .duel p {
+    font-size: 1rem;
+  }
+  .workbench main > p,
+  .challenge main > p,
+  .challenge .ia-intro p,
+  .battle main > p:first-of-type,
+  .reliability .rb-lede {
+    max-width: 76ch;
+  }
+  .wbDetail h2,
+  .cmpFocus h2,
+  .ba-card h2,
+  .brPanel h2 {
+    font-size: 1.45rem;
+  }
+  .battle .ba-setup label,
+  .cmpName small,
+  .cmpLegend,
+  .cmpHeader,
+  .cmpMetric small,
+  .reliability .rb-label,
+  .ia-kicker,
+  .ba-caption {
+    font-size: 0.9rem;
+  }
+  .ba-setup select,
+  .cmpName strong,
+  .cmpCells button,
+  .stockLines b,
+  .stockLines > div {
+    font-size: 1rem;
+  }
+  .wbDetail,
+  .ir-box,
+  .rb-board,
+  .rb-report,
+  .air-stage {
+    padding: var(--panel-padding);
+  }
+  .cmpCells button {
+    min-height: 2.85rem;
+  }
+}
+@media (pointer: coarse) {
+  nav a,
+  .brCases button,
+  .wbCases button,
+  .homeMenu summary,
+  .homeCases button,
+  .ba-actions button,
+  .raceButtons button {
+    min-height: 44px;
+  }
+  .workbench select,
+  .challenge select,
+  .workbench input:not([type='file']) {
+    font-size: max(16px, 1rem);
   }
 }

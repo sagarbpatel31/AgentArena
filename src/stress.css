@@ -3,9 +3,6 @@
   --edge: #324054;
   --bad: #ff998f;
 }
-.stress .wrap {
-  width: min(1050px, 92%);
-}
 .stress main {
   padding: 32px 0 60px;
 }

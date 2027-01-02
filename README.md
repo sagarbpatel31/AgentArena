@@ -24,7 +24,7 @@ npm run --silent repair -- W1-233 > stock-repair.json
 
 The CLI reports the accepted source and falls back to a tested simulator change if the model is unavailable or suggests a failing policy. A pass means the policy is ready for staging tests. A real payment or inventory service must implement the transaction guarantee.
 
-After the offline build, run `node tests/break-ui.mjs` with Playwright Chromium. With FFmpeg and ffprobe installed, `npm run video` renders the captioned 70-second walkthrough to `test-results/video/AgentArena-demo.mp4`. GitHub Actions publishes it as **AgentArena-demo**.
+After the offline build, run `node tests/break-ui.mjs` with Playwright Chromium. Run `npm run test:responsive` to check 15 screens at 17 viewport sizes from 320 to 3840 pixels. The shared page width, gutters and panel spacing live in `src/style.css`. Individual views choose when to stack panels based on their content. With FFmpeg and ffprobe installed, `npm run video` renders the captioned 70-second walkthrough to `test-results/video/AgentArena-demo.mp4`. GitHub Actions publishes it as **AgentArena-demo**.
 
 ## Start with the two replays
 

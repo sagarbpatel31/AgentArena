@@ -1,5 +1,4 @@
 .ir main {
-  max-width: 990px;
   padding: 32px 0 64px;
   overflow-wrap: anywhere;
 }
@@ -242,5 +241,17 @@
   }
   .ir nav .brand {
     font-size: 14px;
+  }
+}
+
+@media (min-width: 1340px) {
+  .ir main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0 var(--panel-gap);
+    align-items: start;
+  }
+  .ir main > :not(.ir-box) {
+    grid-column: 1/-1;
   }
 }

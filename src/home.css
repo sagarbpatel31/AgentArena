@@ -1,5 +1,8 @@
 .landing {
   min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   background:
     radial-gradient(ellipse at 78% 20%, #0a403a61, transparent 53%), #0a0e14;
   position: relative;
@@ -25,10 +28,6 @@
 .landing a:hover,
 .workbench a:hover {
   color: var(--mint);
-}
-.landing .wrap,
-.workbench .wrap {
-  max-width: 1152px;
 }
 .landing nav {
   background: #0b1016e8;
@@ -78,15 +77,22 @@
 .homeMenu {
   display: none;
 }
+.landing main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
 .homeGrid {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
   align-items: center;
-  gap: 6%;
-  padding: clamp(34px, 3.6vw, 62px) 0;
+  gap: 5%;
+  padding: clamp(26px, 4.5svh, 5rem) 0;
 }
 .homeGrid h1 {
-  font-size: clamp(48px, 5.35vw, 75px);
+  font-size: clamp(44px, min(5.6vw, 9.5svh), 6.2rem);
   line-height: 1.035;
   letter-spacing: -0.047em;
   margin: 22px 0;
@@ -104,9 +110,9 @@
   line-height: 1.55;
   font-size: 16px;
 }
-.homePitch > p {
-  font-size: clamp(16px, 1.46vw, 19px);
-  max-width: 465px;
+.homeIntro > p {
+  font-size: clamp(16px, 1.38vw, 1.4rem);
+  max-width: 43ch;
   min-height: 3.1em;
   text-wrap: pretty;
 }
@@ -172,7 +178,7 @@
 }
 .homeReceipt {
   min-width: 0;
-  padding: clamp(21px, 2.1vw, 30px);
+  padding: var(--panel-padding);
   background: linear-gradient(155deg, #17232b, #101720 74%);
   border: 1px solid #36555a;
   border-radius: 20px;
@@ -231,7 +237,7 @@
   opacity: 1;
 }
 .homeReceipt h2 {
-  font-size: clamp(22px, 2.08vw, 29px);
+  font-size: clamp(22px, 2.15vw, 2.2rem);
   letter-spacing: -0.044em;
   line-height: 1.15;
   margin: 0 0 8px;
@@ -394,16 +400,16 @@
 }
 .homeLinks {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--panel-gap);
 }
 .homeLinks a {
   display: grid;
   align-content: start;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 7px 14px;
   font-size: 16px;
-  padding: 19px;
+  padding: 1.35rem;
   border: 1px solid #2b3642;
   background: #111820;
   border-radius: 13px;
@@ -517,17 +523,14 @@
     gap: 28px;
     padding-top: 34px;
   }
-  .landing .wrap {
-    max-width: 610px;
-  }
   .homeLinks {
     grid-template-columns: 1fr;
   }
   .homeReceipt p,
-  .homePitch > p {
+  .homeIntro > p {
     min-height: 0;
   }
-  .homePitch > p {
+  .homeIntro > p {
     max-width: 560px;
   }
   .homePitch .homeButtons {
@@ -648,5 +651,289 @@
   }
   .homeTop {
     gap: 6px;
+  }
+}
+
+/* Keep the replay controls in reach on landscape tablets and short laptops. */
+@media (min-width: 851px) and (max-height: 960px) {
+  .homeGrid {
+    padding-block: clamp(16px, 2.7svh, 24px);
+  }
+  .homeGrid h1 {
+    margin: 14px 0;
+  }
+  .homeReceipt {
+    padding-block: 1.15rem;
+  }
+  .homeCases {
+    margin: 6px 0 10px;
+  }
+  .homePath {
+    margin-top: 10px;
+    padding-block: 10px;
+  }
+  .homeTotals {
+    padding-block: 10px;
+    margin-bottom: 10px;
+  }
+  .homeReceipt .homeButtons {
+    margin-top: 12px;
+  }
+  .homeExplore {
+    padding-block: 18px;
+  }
+  .exploreHead {
+    margin-bottom: 14px;
+  }
+  .homeFoot {
+    padding-block: 18px;
+  }
+}
+@media (min-width: 851px) and (max-width: 1120px) {
+  .homeGrid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 3%;
+  }
+  .homeGrid h1 {
+    font-size: 5.1vw;
+  }
+  .homePitch .homeButtons > * {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .homeReceipt .homeModels small {
+    display: none;
+  }
+  .homePitch .demoNote {
+    row-gap: 8px;
+  }
+}
+@media (min-width: 631px) and (max-width: 850px) {
+  .homePitch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(255px, 0.82fr);
+    gap: 1.6rem;
+    align-items: center;
+  }
+  .homeGrid h1 {
+    font-size: 5.9vw;
+  }
+  .homeLaunch {
+    display: grid;
+    gap: 12px;
+  }
+  .homeLaunch .topicSwitch,
+  .homeLaunch .homeButtons,
+  .homeLaunch .demoNote {
+    margin: 0;
+  }
+  .homeLaunch button,
+  .homeLaunch .homeButtons a {
+    flex: 1;
+  }
+  .homeLaunch .homeButtons {
+    display: grid;
+  }
+  .homeLinks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .homeLinks a {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .homeLinks span {
+    grid-column: 1;
+  }
+  .homeFoot {
+    gap: 14px;
+  }
+}
+@media (max-width: 630px) {
+  .homeGrid {
+    padding-block: clamp(20px, 3.5svh, 32px);
+    gap: 22px;
+  }
+  .homePitch .homeButtons {
+    display: grid;
+    grid-template-columns: 1.06fr 1fr;
+    gap: 8px;
+  }
+  .homePitch .homeButtons a {
+    padding-inline: 5px;
+    min-height: 44px;
+  }
+  .homePitch .topicSwitch {
+    display: flex;
+  }
+  .homePitch .topicSwitch button {
+    flex: 1;
+    min-height: 42px;
+    padding-inline: 4px;
+  }
+  .homeReceipt .homeButtons > * {
+    min-height: 44px;
+  }
+  .homeCases button {
+    height: 44px;
+  }
+  .homeLinks a {
+    min-height: 70px;
+    align-content: center;
+  }
+  .homeFoot a {
+    min-height: 36px;
+  }
+  .demoNote {
+    row-gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .homePitch .homeButtons svg {
+    display: none;
+  }
+  .landing .brand svg {
+    width: 24px;
+  }
+  .homeTag {
+    font-size: 10px;
+  }
+}
+@media (min-width: 1500px) {
+  .homeNav,
+  .landing .homeTest,
+  .homeButtons > *,
+  .topicSwitch button,
+  .landing .exploreHead a,
+  .homeLinks span {
+    font-size: 1rem;
+  }
+  .homeNav {
+    gap: 2rem;
+  }
+  .homeButtons > *,
+  .topicSwitch button {
+    padding: 0.92rem 1.35rem;
+  }
+  .homeTop,
+  .homeTag,
+  .homeTop b,
+  .homeCases button,
+  .pathNode small {
+    font-size: 0.88rem;
+  }
+  .homeCases button {
+    height: 3rem;
+  }
+  .homeReceipt p,
+  .homeLinks a {
+    font-size: 1.12rem;
+  }
+  .pathNode b,
+  .homeModels > div,
+  .homeModels b,
+  .demoNote,
+  .homeFoot,
+  .homeTotals,
+  .homeTotals strong {
+    font-size: 0.96rem;
+  }
+  .homeModels > div > span {
+    width: 6em;
+  }
+  .homeModels > div > div span {
+    height: 1.65rem;
+  }
+  .homeModels small {
+    font-size: 0.86rem;
+  }
+  .homeTotals b {
+    font-size: 2.1rem;
+  }
+  .homePath {
+    padding-block: 1.2rem;
+  }
+  .pathNode > span {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .pathNode:not(:last-child)::after {
+    top: 1.3rem;
+    left: calc(50% + 2rem);
+    width: calc(100% - 4rem);
+  }
+  .exploreHead h2 {
+    font-size: 1.6rem;
+  }
+  .homeExplore {
+    padding-block: 1.7rem;
+  }
+  .homeFoot {
+    padding-block: 1.6rem;
+  }
+}
+@media (min-width: 1500px) and (min-height: 961px) {
+  .homeGrid {
+    padding-block: clamp(24px, 2.5svh, 4rem);
+  }
+  .homeFoot {
+    padding-block: 1.25rem;
+  }
+}
+@media (min-width: 1121px) and (max-height: 805px) {
+  .homeLinks a {
+    padding: 12px 14px;
+    gap: 4px 10px;
+  }
+  .homeExplore {
+    padding-block: 12px;
+  }
+  .exploreHead {
+    margin-bottom: 10px;
+  }
+  .homeFoot {
+    padding-block: 9px;
+  }
+  .homeGrid {
+    padding-block: 14px;
+  }
+}
+/* On ultrawide screens the evidence links become a third column. */
+@media (min-width: 1780px) and (min-aspect-ratio: 2/1) {
+  .landing main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr) minmax(0, 0.75fr);
+    gap: 0 3vw;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+  }
+  .homeGrid {
+    display: contents;
+  }
+  .homeGrid h1 {
+    font-size: clamp(4rem, 3.85vw, 6.4rem);
+  }
+  .homePitch,
+  .homeReceipt {
+    margin-block: 2rem;
+  }
+  .homeExplore {
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .exploreHead {
+    display: contents;
+  }
+  .exploreHead a {
+    order: 1;
+  }
+  .homeLinks {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .homeFoot {
+    grid-column: 1/-1;
+    border-top: 1px solid var(--line);
   }
 }

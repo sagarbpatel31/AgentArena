@@ -235,9 +235,6 @@
     font-size: 16px;
   }
 }
-.workbench.compare main.wrap {
-  max-width: 1100px;
-}
 .cmpCells button {
   padding: 0;
   min-width: 0;

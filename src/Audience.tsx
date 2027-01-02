@@ -91,7 +91,7 @@ export function Audience({ id, rule }: { id?: string; rule?: string }) {
           </a>
         </div>
       </nav>
-      <main className="wrap">
+      <main className="wrap brAudience">
         <div className="brTop">
           <b>
             {id ? 'Live audience' : 'Practice room'} ·{' '}

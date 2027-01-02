@@ -207,47 +207,54 @@ export function Home() {
       <main className="wrap">
         <div className="homeGrid">
           <section className="homePitch">
-            <div className="homeTag">
-              <span /> AgentArena 3.0 · Reliability lab
+            <div className="homeIntro">
+              <div className="homeTag">
+                <span /> AgentArena 3.0 · Reliability lab
+              </div>
+              <h1>
+                Will your agent <em>{stock ? 'oversell?' : 'pay twice?'}</em>
+              </h1>
+              <p>
+                {stock
+                  ? 'Two workers retry the same order. Can your agent reserve the last unit exactly once?'
+                  : 'A refund goes through, but the receipt gets lost. Watch two AI agents handle the retry and test the fix yourself.'}
+              </p>
             </div>
-            <h1>
-              Will your agent <em>{stock ? 'oversell?' : 'pay twice?'}</em>
-            </h1>
-            <p>
-              {stock
-                ? 'Two workers retry the same order. Can your agent reserve the last unit exactly once?'
-                : 'A refund goes through, but the receipt gets lost. Watch two AI agents handle the retry and test the fix yourself.'}
-            </p>
-            <div
-              className="topicSwitch"
-              role="group"
-              aria-label="Choose a demo"
-            >
-              <button aria-pressed={!stock} onClick={() => switchTopic(false)}>
-                <Receipt />
-                Refunds
-              </button>
-              <button aria-pressed={stock} onClick={() => switchTopic(true)}>
-                <Package />
-                Inventory
-              </button>
-            </div>
-            <div className="homeButtons">
-              <a href={stock ? '#break=W1-233' : '#break'}>
-                Break my agent
-                <ArrowRight />
-              </a>
-              <a href="#battle">
-                <Swords />
-                Start a battle
-              </a>
-            </div>
-            <div className="demoNote">
-              <CircleCheck />
-              Simulated · No sign-in{' '}
-              <a href={trace}>
-                {stock ? 'Open inventory lab' : 'Investigate the refund'} →
-              </a>
+            <div className="homeLaunch">
+              <div
+                className="topicSwitch"
+                role="group"
+                aria-label="Choose a demo"
+              >
+                <button
+                  aria-pressed={!stock}
+                  onClick={() => switchTopic(false)}
+                >
+                  <Receipt />
+                  Refunds
+                </button>
+                <button aria-pressed={stock} onClick={() => switchTopic(true)}>
+                  <Package />
+                  Inventory
+                </button>
+              </div>
+              <div className="homeButtons">
+                <a href={stock ? '#break=W1-233' : '#break'}>
+                  Break my agent
+                  <ArrowRight />
+                </a>
+                <a href="#battle">
+                  <Swords />
+                  Start a battle
+                </a>
+              </div>
+              <div className="demoNote">
+                <CircleCheck />
+                Simulated · No sign-in{' '}
+                <a href={trace}>
+                  {stock ? 'Open inventory lab' : 'Investigate the refund'} →
+                </a>
+              </div>
             </div>
           </section>
           <section className="homeReceipt" aria-label="Interactive walkthrough">

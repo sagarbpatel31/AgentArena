@@ -9,9 +9,6 @@ a.brand,
     radial-gradient(ellipse at 80% 34%, #342a5444, transparent 55%),
     radial-gradient(ellipse at 12% 14%, #153a3944, transparent 55%), #0c0f14;
 }
-.challenge .wrap {
-  width: min(1090px, 92%);
-}
 .challenge nav a:not(.brand),
 .challenge .more a,
 .scores a {
@@ -298,9 +295,6 @@ a.brand,
   }
 }
 @media (max-width: 760px) {
-  .challenge .wrap {
-    max-width: 560px;
-  }
   .contest {
     grid-template-columns: 1fr;
   }

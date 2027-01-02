@@ -151,3 +151,111 @@
   padding: 12px 0;
   border-block: 1px solid var(--line);
 }
+
+.wbSetup,
+.wbOutput {
+  min-width: 0;
+}
+.wbRules select {
+  width: 100%;
+  min-width: 0;
+}
+.wbSetup .wbControls > a {
+  color: var(--mint);
+}
+.wbIntro p {
+  max-width: 72ch;
+}
+@media (min-width: 1210px) {
+  .workbench main.wbPage {
+    padding-top: clamp(24px, 4svh, 3rem);
+  }
+  .wbIntro {
+    display: grid;
+    grid-template-columns: 1fr 0.9fr;
+    gap: 0 var(--panel-gap);
+    align-items: center;
+  }
+  .workbench .wbIntro h1 {
+    margin: 0.65rem 0;
+    font-size: clamp(38px, 3.55vw, 3.9rem);
+  }
+  .wbIntro .homeTag {
+    align-self: end;
+  }
+  .wbIntro p {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+
+  .wbPage:has(.wbSetup) {
+    display: grid;
+    grid-template-columns: minmax(305px, 0.8fr) minmax(0, 2fr);
+    column-gap: var(--panel-gap);
+    align-items: start;
+  }
+  .wbPage > :not(.wbSetup, .wbOutput) {
+    grid-column: 1/-1;
+  }
+  .wbPage .wbSetup,
+  .wbPage .wbResults {
+    border: 1px solid #2d3b49;
+    border-radius: 16px;
+    padding: var(--panel-padding);
+    margin-top: var(--panel-gap);
+    background: #10171f;
+  }
+  .wbPage .wbControls {
+    margin: 0;
+  }
+  .wbPage .wbRules {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .wbSetup .raceButtons,
+  .wbSetup .homeButtons {
+    display: grid;
+    gap: 8px;
+  }
+  .wbSetup .raceButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wbSetup .raceButtons button {
+    padding-inline: 0.5rem;
+  }
+  .wbSetup .homeButtons {
+    margin: 1rem 0;
+  }
+  .wbSetup .wbImport {
+    padding-top: 1rem;
+  }
+  .wbOutput .wbLayout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr);
+  }
+  .wbOutput .wbDetail {
+    padding: 1.2rem;
+  }
+  .wbOutput .wbScore {
+    font-size: clamp(20px, 1.65vw, 1.7rem);
+  }
+  .wbOutput .wbSummary {
+    font-size: 0.94rem;
+  }
+  .wbOutput .wbCases button {
+    padding: 0.85rem 0.75rem;
+  }
+  .wbOutput .wbCases small {
+    font-size: 0.85rem;
+  }
+  .wbOutput .stockBins strong {
+    font-size: 1.4rem;
+  }
+  .wbProfiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--panel-gap);
+  }
+  .wbProfiles :is(h2, p) {
+    grid-column: 1/-1;
+  }
+}
