@@ -122,6 +122,9 @@ function Lab({ r }: { r: Inspection }) {
             <ArrowRight />
           </button>
         )}
+        <div className="brActions" style={{ marginTop: 16 }}>
+          <a href={'#arena=' + r.rule}>Play audience battle →</a>
+        </div>
       </section>
       {step > 0 && (
         <>

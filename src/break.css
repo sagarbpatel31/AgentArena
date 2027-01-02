@@ -164,3 +164,30 @@
     gap: 6px;
   }
 }
+.brChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.brChoices button {
+  padding: 14px 8px;
+  background: #183630;
+  color: var(--mint);
+  border-radius: 8px;
+  border: 1px solid #286354;
+}
+.brChoices button:disabled {
+  background: #1d2632;
+  color: #ccdaed;
+  border-color: #394454;
+}
+.brRound {
+  border-top: 1px solid #314152;
+  padding: 14px 0;
+}
+.brRound summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.6;
+}

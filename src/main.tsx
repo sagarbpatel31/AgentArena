@@ -1,3 +1,4 @@
+import {Audience} from './Audience'
 import {Compare} from './Compare'
 import {resolveWorkflow} from './workflows'
 import {Workbench} from './Workbench'
@@ -583,6 +584,8 @@ function Route() {
   const hash = location.hash.slice(1)
   const params = new URLSearchParams(hash)
   if (!hash || hash==='home') return <Home/>
+  if (params.has('join')) return <Audience id={params.get('join')||'invalid'}/>
+  if (params.has('arena')) return <Audience rule={params.get('arena')||'H2-233'}/>
   if (params.has('break')) return <BreakLab rule={hash==='break'?'H2-233':params.get('break')!}/>
   if (hash==='compare'||hash==='compare-inventory') return <Compare inventory={hash==='compare-inventory'}/>
   if (params.has('plan')) {

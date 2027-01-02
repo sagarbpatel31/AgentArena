@@ -148,6 +148,20 @@ async function withRoom(kind, initial, check) {
   }
 }
 try {
+  for (const rule of ['H2-233', 'W1-233']) {
+    await withRoom('arenas', { rule }, async ({ id }, until) => {
+      const inject = (index, client) =>
+        client.mutation('arenas:inject', { id, index })
+      const first = await Promise.all(viewers.slice(0, 2).map((v) => inject(0, v)))
+      assert.equal(first.filter(Boolean).length, 1)
+      await until((data) => data?.rounds.length === 1)
+      await Promise.all(viewers.slice(1).map((v, i) => inject(i + 1, v)))
+      const final = await until((data) => data?.complete)
+      assert.deepEqual(final.scores, [rule.startsWith('H') ? 5 : 4, 8])
+      assert.deepEqual(await viewers[0].query('arenas:watch', { id }), final)
+      console.log(rule, 'audience race, deduplication and synced scores verified')
+    })
+  }
   await withRoom(
     'battles',
     { workload: 'inventory', left: 'Retry bot', right: 'Reconciler' },

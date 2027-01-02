@@ -62,6 +62,12 @@ export const battleAction = v.union(
   v.literal('skip'),
 )
 export default defineSchema({
+  arenas: defineTable({
+    control: v.string(),
+    expires: v.number(),
+    rule: v.string(),
+    rounds: v.array(v.number()),
+  }),
   profiles: defineTable({
     inventory: v.optional(v.literal(true)),
     code: v.string(),

@@ -15,6 +15,7 @@ const load = (name) => vite.ssrLoadModule('/cloud/convex/' + name + '.ts')
 const { api, createTest } = defineTestApp({
   schema: (await load('schema')).default,
 }).defineModules({
+  arenas: await load('arenas'),
   profiles: await load('profiles'),
   battles: await load('battles'),
   rooms: await load('rooms'),
@@ -506,4 +507,31 @@ test('inventory and refund profiles share quota but have separate boards and led
     [inventory],
   )
   await assert.rejects(save('W1-666'))
+})
+
+test('audience challenges are bounded, secret-free, scored and revocable', async () => {
+  const db = createTest()
+  const control = crypto.randomUUID()
+  const create = (rule) => db.mutation(api.arenas.create, { rule, control })
+  await assert.rejects(create('F2-333'), /Invalid arena/)
+  const id = await create('H2-233')
+  const watch = () => db.query(api.arenas.watch, { id })
+  const inject = (index) => db.mutation(api.arenas.inject, { id, index })
+  for (const i of [-1, 8, 1.5]) await assert.rejects(inject(i), /Invalid challenge/)
+  assert.equal(await inject(3), true)
+  assert.equal(await inject(3), false)
+  assert.deepEqual((await watch()).scores, [0, 1])
+  await assert.rejects(db.mutation(api.arenas.stop, { id, control: crypto.randomUUID() }), /Invalid host/)
+  for (const i of [0, 1, 2, 4, 5, 6, 7]) await inject(i)
+  const final = await watch()
+  assert.deepEqual(final.rounds, [3, 0, 1, 2, 4, 5, 6, 7])
+  assert.deepEqual(final.scores, [5, 8])
+  assert.ok(final.complete && !JSON.stringify(final).includes(control))
+  assert.equal(await inject(7), false)
+  await db.mutation(api.arenas.stop, { id, control })
+  assert.equal(await watch(), null)
+  await assert.rejects(inject(0), /Arena closed/)
+  const other = await create('W1-233')
+  await db.finishAllScheduledFunctions(() => mock.timers.tick(1800001))
+  assert.equal(await db.query(api.arenas.watch, { id: other }), null)
 })
