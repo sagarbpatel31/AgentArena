@@ -9,5 +9,3 @@ test-results/
 .convex/
 
 __pycache__/
-
-.vercel/

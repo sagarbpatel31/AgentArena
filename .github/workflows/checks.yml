@@ -54,8 +54,13 @@ jobs:
           npm run --silent agent -- examples/repaired.mjs Fixed --inventory --strict > /tmp/fixed.json
           npm run regression -- /tmp/stock.json /tmp/fixed.json --strict
       - run: npm run judge
-      - name: Check connected frontend without contacting a deployment
-        run: VITE_CONVEX_URL=https://test-only.convex.cloud npm run build:vercel
+      - name: Verify the Convex site bundle without deploying
+        env:
+          VITE_CONVEX_URL: https://test-only.convex.cloud
+        run: |
+          npm run build
+          grep -Fq "$VITE_CONVEX_URL" dist/AgentArena.html
+          test "$(wc -c < dist/AgentArena.html)" -le 1000000
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: node cloud/browser/verify-capture.mjs

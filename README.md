@@ -366,11 +366,9 @@ npm run dev
 Run `npm run build` to type-check and build the Vite app plus the standalone file in `dist/AgentArena.html`. To run the end-to-end browser checks after building, install the Playwright browser with `npx playwright install chromium` and run `npm run test:ui`.
 
 
-## Optional Vercel frontend
+## Hosting
 
-The existing Convex site works independently. To serve the same interface through Vercel, import the repository root as a Vite project. Set the public variable `VITE_CONVEX_URL` to `https://polished-fly-694.convex.cloud` for this demo, or use your own deployed backend. Configure it for each environment you intend to build. Keep admin keys, provider credentials and private environment files out of the frontend project.
-
-`vercel.json` builds the static files in `dist` with `npm run build:vercel`. It checks the URL in both browser bundles. The command never deploys the backend. A standard `npm run build` still produces the offline edition when no URL is set. Hash links work from the root on either host.
+Convex hosts the [public demo](https://polished-fly-694.convex.site/) and its backend. An HTTP action serves the standalone HTML file from Convex storage. Follow [Serve the demo from Convex](#serve-the-demo-from-convex) to publish an update. For the offline edition, run `npm run build` with `VITE_CONVEX_URL` unset.
 
 ## Live rooms with Convex
 
